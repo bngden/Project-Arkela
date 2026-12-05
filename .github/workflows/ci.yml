@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --no-audit --no-fund
+      - name: Pemeriksaan konsistensi struktur
+        run: npm run check
+      - name: Migrasi lama tidak boleh diubah
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-only --diff-filter=MD origin/${{ github.base_ref }}...HEAD -- 'services/*/migrations/*.sql' || true)
+          if [ -n "$changed" ]; then echo "Migrasi yang sudah ada diubah/dihapus:"; echo "$changed"; exit 1; fi
+      - name: Uji migrasi semua service
+        env:
+          PGPASSWORD: postgres
+          POSTGRES_USER: postgres
+          PGHOST: localhost
+        run: |
+          bash infra/postgres/init/01-create-databases.sh
+          npm run migrate
+      - run: npm run lint
+      - run: npm test

@@ -1,0 +1,12 @@
+# Ganti @username dengan akun GitHub anggota tim, lalu hapus tanda # di depan baris.
+# packages/                      @pemilik-fondasi
+# gateway/                       @pemilik-fondasi
+# services/identity-service/     @anggota-1
+# services/tenant-service/       @anggota-1
+# services/masterdata-service/   @anggota-2
+# services/contract-service/     @anggota-2
+# services/scheduling-service/   @anggota-3
+# services/attendance-service/   @anggota-3
+# services/billing-service/      @anggota-4
+# services/payroll-service/      @anggota-4
+# services/notification-service/ @anggota-5

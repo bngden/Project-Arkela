@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+infra/keys/*.pem
+coverage/
+*.log
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
