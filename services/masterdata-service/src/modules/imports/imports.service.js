@@ -1,0 +1,10 @@
+'use strict';
+
+
+/**
+ * Logika bisnis modul "imports" — User & Master Data Service.
+ * Aturan bisnis & transaksi: gunakan deps.db.withTenant(tenantId, async (client) => ...),
+ * panggil repository dengan `client` yang sama, dan enqueueEvent(client, {...}) untuk event.
+ * Validasi transisi status dengan assertTransition() dari @arkela/contracts.
+ */
+module.exports = {};

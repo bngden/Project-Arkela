@@ -1,0 +1,22 @@
+{
+  "name": "@arkela/common",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fondasi bersama service Arkela: Express app, auth JWT, DB, outbox/event, klien internal",
+  "main": "src/index.js",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@arkela/contracts": "1.0.0",
+    "amqplib": "^0.10.4",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "ioredis": "^5.4.1",
+    "pg": "^8.13.1",
+    "pino": "^9.5.0",
+    "pino-http": "^10.3.0",
+    "zod": "^3.23.8"
+  }
+}

@@ -1,0 +1,35 @@
+'use strict';
+
+const { Router } = require('express');
+const { ROLES } = require('@arkela/contracts');
+const { tenantFromGateway, authenticate, requireRoles, requireTenant, notImplemented } = require('@arkela/common');
+// const controller = require('./job-orders.controller');
+
+/**
+ * Rute modul "job-orders" — Scheduling Service.
+ * Spesifikasi tiap endpoint: task/06-scheduling-service/02-api.md
+ * Cara mengerjakan: ganti notImplemented('<ID>') dengan handler controller,
+ * tambahkan validate({ body: schema }) dari ./job-orders.schemas.js. Jangan ubah path.
+ */
+module.exports = function jobOrdersRoutes(deps) { // eslint-disable-line no-unused-vars
+  const r = Router();
+  // SCH-01 — Publikasikan kontrak (status open) ke Bursa
+  r.post('/api/v1/contracts/:id/job-order', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('SCH-01'));
+  // SCH-02 — Daftar tiket + jumlah pelamar
+  r.get('/api/v1/job-orders', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('SCH-02'));
+  // SCH-03 — Pelamar tersaring & terurut (jarak, rating, beban)
+  r.get('/api/v1/job-orders/:id/applications', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('SCH-03'));
+  // SCH-04 — Teks 'Salin Format Siaran WA' (SRS Tabel 5.5)
+  r.get('/api/v1/job-orders/:id/broadcast-text', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('SCH-04'));
+  // SCH-05 — Lowongan yang memenuhi syarat untuk tentor login
+  r.get('/api/v1/tutor/job-orders', authenticate(), requireRoles(ROLES.TUTOR), requireTenant(), notImplemented('SCH-05'));
+  // SCH-06 — Tentor melamar
+  r.post('/api/v1/job-orders/:id/applications', authenticate(), requireRoles(ROLES.TUTOR), requireTenant(), notImplemented('SCH-06'));
+  // SCH-07 — Tarik lamaran (selama tiket open)
+  r.post('/api/v1/job-orders/:id/applications/:applicationId/withdraw', authenticate(), requireRoles(ROLES.TUTOR), requireTenant(), notImplemented('SCH-07'));
+  // SCH-08 — Tetapkan tentor
+  r.post('/api/v1/job-orders/:id/assign', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('SCH-08'));
+  // SCH-09 — Tautan lamaran dari siaran WhatsApp (magic apply link)
+  r.get('/j/:code', tenantFromGateway(), notImplemented('SCH-09'));
+  return r;
+};

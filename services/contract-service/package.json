@@ -1,0 +1,20 @@
+{
+  "name": "@arkela/contract-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CRM & Contract Service \u2014 Arkela",
+  "main": "src/index.js",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "migrate": "node ../../scripts/migrate.js contract",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@arkela/common": "1.0.0",
+    "@arkela/contracts": "1.0.0",
+    "express": "^4.21.2",
+    "zod": "^3.23.8"
+  }
+}

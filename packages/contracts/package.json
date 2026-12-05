@@ -1,0 +1,14 @@
+{
+  "name": "@arkela/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kontrak bersama Arkela: registry service, event, peran, kode galat, mesin status, routing gateway",
+  "main": "src/index.js",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  }
+}

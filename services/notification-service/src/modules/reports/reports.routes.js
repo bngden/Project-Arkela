@@ -1,0 +1,23 @@
+'use strict';
+
+const { Router } = require('express');
+const { ROLES, PERMISSIONS } = require('@arkela/contracts');
+const { authenticate, requireRoles, requirePermission, requireTenant, notImplemented } = require('@arkela/common');
+// const controller = require('./reports.controller');
+
+/**
+ * Rute modul "reports" — Notification & Reporting Service.
+ * Spesifikasi tiap endpoint: task/10-notification-service/02-api.md
+ * Cara mengerjakan: ganti notImplemented('<ID>') dengan handler controller,
+ * tambahkan validate({ body: schema }) dari ./reports.schemas.js. Jangan ubah path.
+ */
+module.exports = function reportsRoutes(deps) { // eslint-disable-line no-unused-vars
+  const r = Router();
+  // NTF-05 — Laporan ringkasan operasional per cabang (agregasi)
+  r.get('/api/v1/reports/operational-summary', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requirePermission(PERMISSIONS.REPORTS_VIEW), requireTenant(), notImplemented('NTF-05'));
+  // NTF-06 — Ekspor laporan XLSX/PDF (latar)
+  r.post('/api/v1/reports/exports', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requirePermission(PERMISSIONS.REPORTS_VIEW), requireTenant(), notImplemented('NTF-06'));
+  // NTF-07 — Status & signed URL hasil ekspor
+  r.get('/api/v1/reports/exports/:id', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('NTF-07'));
+  return r;
+};

@@ -1,0 +1,50 @@
+{
+  "name": "arkela-microservices",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Arkela — platform SaaS manajemen bimbel hybrid: API Gateway + 9 microservice (Express.js)",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "workspaces": [
+    "packages/*",
+    "gateway",
+    "services/*"
+  ],
+  "scripts": {
+    "setup": "npm install && npm run keys:generate && node -e \"require('fs').existsSync('.env')||require('fs').copyFileSync('.env.example','.env')\"",
+    "keys:generate": "node scripts/generate-keys.js",
+    "infra:up": "docker compose up -d postgres rabbitmq redis minio",
+    "infra:down": "docker compose down",
+    "migrate": "node scripts/migrate.js all",
+    "seed": "node scripts/seed-dev.js",
+    "dev": "concurrently -k -n gw,idn,tnt,mds,crm,sch,att,bil,pay,ntf -c auto \"npm:dev:gateway\" \"npm:dev:identity\" \"npm:dev:tenant\" \"npm:dev:masterdata\" \"npm:dev:contract\" \"npm:dev:scheduling\" \"npm:dev:attendance\" \"npm:dev:billing\" \"npm:dev:payroll\" \"npm:dev:notification\"",
+    "dev:gateway": "npm run dev -w @arkela/gateway",
+    "dev:identity": "npm run dev -w @arkela/identity-service",
+    "dev:tenant": "npm run dev -w @arkela/tenant-service",
+    "dev:masterdata": "npm run dev -w @arkela/masterdata-service",
+    "dev:contract": "npm run dev -w @arkela/contract-service",
+    "dev:scheduling": "npm run dev -w @arkela/scheduling-service",
+    "dev:attendance": "npm run dev -w @arkela/attendance-service",
+    "dev:billing": "npm run dev -w @arkela/billing-service",
+    "dev:payroll": "npm run dev -w @arkela/payroll-service",
+    "dev:notification": "npm run dev -w @arkela/notification-service",
+    "test": "npm test --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{js,json,md,yml}\"",
+    "check": "node scripts/check-structure.js",
+    "verify": "npm run check && npm run lint && npm test"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "concurrently": "^9.1.0",
+    "eslint": "^9.15.0",
+    "globals": "^15.12.0",
+    "prettier": "^3.4.1",
+    "supertest": "^7.0.0"
+  }
+}

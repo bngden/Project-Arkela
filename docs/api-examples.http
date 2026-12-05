@@ -1,0 +1,53 @@
+### Contoh request untuk REST Client (VS Code) / IntelliJ HTTP Client
+### Jalankan dulu: npm run infra:up && npm run migrate && npm run seed && npm run dev
+
+@gw = http://localhost:8080
+@tenant = demo
+
+### 1. Login Owner (tenant dipilih lewat X-Tenant-Slug saat development)
+# @name login
+POST {{gw}}/api/v1/auth/login
+Content-Type: application/json
+X-Tenant-Slug: {{tenant}}
+
+{ "email": "owner@demo.arkela.local", "password": "Owner#12345" }
+
+### 2. Profil login
+GET {{gw}}/api/v1/me
+Authorization: Bearer {{login.response.body.access_token}}
+X-Tenant-Slug: {{tenant}}
+
+### 3. Rotasi refresh token
+POST {{gw}}/api/v1/auth/refresh
+Content-Type: application/json
+X-Tenant-Slug: {{tenant}}
+
+{ "refresh_token": "{{login.response.body.refresh_token}}" }
+
+### 4. Endpoint yang belum dikerjakan → 501 NOT_IMPLEMENTED + ID tugas
+GET {{gw}}/api/v1/sessions?date=2026-12-14
+Authorization: Bearer {{login.response.body.access_token}}
+X-Tenant-Slug: {{tenant}}
+
+### 5. Login Super Admin (Konsol Platform, tanpa tenant)
+# @name sa
+POST {{gw}}/api/v1/auth/login
+Content-Type: application/json
+
+{ "email": "admin@arkela.local", "password": "Admin#12345" }
+
+### 6. Rute platform (TNT-02 belum dikerjakan → 501)
+GET {{gw}}/platform/api/v1/tenants
+Authorization: Bearer {{sa.response.body.access_token}}
+
+### 7. /internal dari luar selalu ditolak (404)
+GET {{gw}}/internal/tenants/resolve?slug=demo
+
+### 8. Token layanan (langsung ke Identity, bukan lewat gateway)
+POST http://localhost:3001/internal/oauth/token
+Content-Type: application/json
+
+{ "grant_type": "client_credentials", "client_id": "scheduling", "client_secret": "scheduling_dev_secret" }
+
+### 9. JWKS
+GET {{gw}}/.well-known/jwks.json
