@@ -16,22 +16,22 @@ Satu tugas = satu branch `feat/payroll-<ID>` dan satu Pull Request (lihat CONTRI
 | ID | Tugas | Jenis | Status |
 |---|---|---|---|
 | PAY-00 | Migrasi 001_base + 002_schema | Database | ✅ Fondasi |
-| PAY-01 | GET `/api/v1/payroll-periods` — Daftar periode & ringkasan | Endpoint (periods) | ⬜ Belum |
-| PAY-02 | GET `/api/v1/payroll-periods/:id` — Draf payroll per tentor | Endpoint (periods) | ⬜ Belum |
-| PAY-03 | POST `/api/v1/payroll-periods/:id/close` — Tutup buku manual (selain job otomatis) | Endpoint (periods) | ⬜ Belum |
-| PAY-04 | POST `/api/v1/payroll-periods/:id/approve` — Setujui payroll & terbitkan slip | Endpoint (periods) | ⬜ Belum |
-| PAY-05 | POST `/api/v1/payroll-periods/:id/mark-transferred` — Tandai sudah ditransfer | Endpoint (periods) | ⬜ Belum |
-| PAY-06 | POST `/api/v1/payrolls/:id/adjustments` — Tambah bonus/potongan (wajib alasan) | Endpoint (periods) | ⬜ Belum |
-| PAY-07 | GET `/api/v1/tutor/earnings` — Estimasi honor berjalan periode ini | Endpoint (tutor) | ⬜ Belum |
-| PAY-08 | GET `/api/v1/tutor/payslips` — Daftar slip gaji | Endpoint (tutor) | ⬜ Belum |
+| PAY-01 | GET `/api/v1/payroll-periods` — Daftar periode & ringkasan | Endpoint (periods) | 🟨 Dikerjakan (Fadly) |
+| PAY-02 | GET `/api/v1/payroll-periods/:id` — Draf payroll per tentor | Endpoint (periods) | 🟨 Dikerjakan (Fadly) |
+| PAY-03 | POST `/api/v1/payroll-periods/:id/close` — Tutup buku manual (selain job otomatis) | Endpoint (periods) | 🟨 Dikerjakan (Fadly) |
+| PAY-04 | POST `/api/v1/payroll-periods/:id/approve` — Setujui payroll & terbitkan slip | Endpoint (periods) | 🟨 Dikerjakan (Fadly) |
+| PAY-05 | POST `/api/v1/payroll-periods/:id/mark-transferred` — Tandai sudah ditransfer | Endpoint (periods) | 🟨 Dikerjakan (Fadly) |
+| PAY-06 | POST `/api/v1/payrolls/:id/adjustments` — Tambah bonus/potongan (wajib alasan) | Endpoint (periods) | 🟨 Dikerjakan (Fadly) |
+| PAY-07 | GET `/api/v1/tutor/earnings` — Estimasi honor berjalan periode ini | Endpoint (tutor) | 🟨 Dikerjakan (Fadly) |
+| PAY-08 | GET `/api/v1/tutor/payslips` — Daftar slip gaji | Endpoint (tutor) | 🟨 Dikerjakan (Fadly) |
 | PAY-09 | GET `/api/v1/tutor/payslips/:id` — Unduh slip (signed URL 15 menit) | Endpoint (tutor) | ⬜ Belum |
-| PAY-10 | GET `/internal/stats/payroll` — Biaya honor & transport per cabang/periode (laporan) | Endpoint (internal) | ⬜ Belum |
-| PAY-11 | Handler `contract.created` | Event | ⬜ Belum |
-| PAY-12 | Handler `contract.updated` | Event | ⬜ Belum |
-| PAY-13 | Handler `session.reported` | Event | ⬜ Belum |
-| PAY-14 | Handler `attendance.disputed` | Event | ⬜ Belum |
-| PAY-15 | Handler `attendance.resolved` | Event | ⬜ Belum |
-| PAY-16 | Job `close-payroll-period` (1 jam) | Job | ⬜ Belum |
+| PAY-10 | GET `/internal/stats/payroll` — Biaya honor & transport per cabang/periode (laporan) | Endpoint (internal) | 🟨 Dikerjakan (Fadly) |
+| PAY-11 | Handler `contract.created` | Event | 🟨 Dikerjakan (Fadly) |
+| PAY-12 | Handler `contract.updated` | Event | 🟨 Dikerjakan (Fadly) |
+| PAY-13 | Handler `session.reported` | Event | 🟨 Dikerjakan (Fadly) |
+| PAY-14 | Handler `attendance.disputed` | Event | 🟨 Dikerjakan (Fadly) |
+| PAY-15 | Handler `attendance.resolved` | Event | 🟨 Dikerjakan (Fadly) |
+| PAY-16 | Job `close-payroll-period` (1 jam) | Job | 🟨 Dikerjakan (Fadly) |
 | PAY-17 | Render slip PDF — Template HTML slip -> PDF, simpan di MinIO tenants/{tenant_id}/payslips/{payroll_id}.pdf. | Lainnya | ⬜ Belum |
 
 ## Langkah standar per tugas endpoint

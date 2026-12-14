@@ -1,9 +1,7 @@
 'use strict';
 
-
-/**
- * Akses data modul "reports" — Notification & Reporting Service.
- * Hanya SQL berparameter ($1, $2, ...) terhadap tabel milik service ini (lihat migrations/).
- * Setiap fungsi menerima `client` sebagai argumen pertama. Tanpa logika bisnis.
- */
-module.exports = {};
+exports.save = (c, args) =>
+  c.query(
+    `INSERT INTO report_snapshots(tenant_id,report_type,period,branch_id,data,incomplete_sources) VALUES($1,'operational',$2,$3,$4,$5) ON CONFLICT(tenant_id,report_type,period,branch_id) DO UPDATE SET data=excluded.data,incomplete_sources=excluded.incomplete_sources,generated_at=now()`,
+    args,
+  );

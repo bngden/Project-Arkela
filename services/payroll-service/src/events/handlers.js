@@ -1,7 +1,7 @@
 'use strict';
 
 const { EVENTS } = require('@arkela/contracts');
-const { notImplementedHandler } = require('@arkela/common');
+const { saveFee, report, dispute } = require('./fees');
 
 /**
  * Handler event yang DILANGGANI Payroll Service.
@@ -11,18 +11,18 @@ const { notImplementedHandler } = require('@arkela/common');
  *   - Idempotensi sudah dijamin (tabel processed_events); jangan cek ulang event_id.
  * Spesifikasi: task/09-payroll-service/03-events.md
  */
-function buildHandlers(deps) { // eslint-disable-line no-unused-vars
+function buildHandlers() {
   return {
     // PAY-11 — Simpan fee_snapshots (tutor_fee_per_session, transport_fee, transport_billing, mode) effective_from = start_date.
-    [EVENTS.CONTRACT_CREATED]: notImplementedHandler('PAY-11'),
+    [EVENTS.CONTRACT_CREATED]: saveFee,
     // PAY-12 — Bila net fee/transport berubah: tambah baris fee_snapshots baru dengan effective_from.
-    [EVENTS.CONTRACT_UPDATED]: notImplementedHandler('PAY-12'),
+    [EVENTS.CONTRACT_UPDATED]: saveFee,
     // PAY-13 — Buat payroll_items (pending) untuk tutor_id pada event: fee = snapshot berlaku saat starts_at; transport bila home_visit & transport_billing pay_tutor/both. UNIQUE session_id.
-    [EVENTS.SESSION_REPORTED]: notImplementedHandler('PAY-13'),
+    [EVENTS.SESSION_REPORTED]: report,
     // PAY-14 — Item sesi -> on_hold (tidak masuk payroll).
-    [EVENTS.ATTENDANCE_DISPUTED]: notImplementedHandler('PAY-14'),
+    [EVENTS.ATTENDANCE_DISPUTED]: dispute,
     // PAY-15 — approved -> pending kembali; cancelled -> hapus item yang belum masuk payroll approved.
-    [EVENTS.ATTENDANCE_RESOLVED]: notImplementedHandler('PAY-15'),
+    [EVENTS.ATTENDANCE_RESOLVED]: dispute,
   };
 }
 

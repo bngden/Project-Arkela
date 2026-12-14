@@ -11,7 +11,8 @@ const { notImplementedHandler } = require('@arkela/common');
  *   - Idempotensi sudah dijamin (tabel processed_events); jangan cek ulang event_id.
  * Spesifikasi: task/10-notification-service/03-events.md
  */
-function buildHandlers(deps) { // eslint-disable-line no-unused-vars
+function buildHandlers(deps) {
+  const family = require('./family').familyHandler(deps);
   return {
     // NTF-14 — N-01 OTP via template authentication ke nomor tentor (prioritas tinggi, tetap terkirim walau kuota habis).
     [EVENTS.AUTH_OTP_REQUESTED]: notImplementedHandler('NTF-14'),
@@ -30,15 +31,15 @@ function buildHandlers(deps) { // eslint-disable-line no-unused-vars
     // NTF-21 — Pemberitahuan pembatalan ke pihak terkait.
     [EVENTS.SESSION_CANCELLED]: notImplementedHandler('NTF-21'),
     // NTF-22 — N-02 Tentor Tiba ke orang tua (hanya mode home_visit).
-    [EVENTS.SESSION_CHECKED_IN]: notImplementedHandler('NTF-22'),
+    [EVENTS.SESSION_CHECKED_IN]: family,
     // NTF-23 — N-03 laporan sesi per siswa ke orang tua (< 2 menit, NFR-04); N-04 bila attendance=absent.
-    [EVENTS.SESSION_REPORTED]: notImplementedHandler('NTF-23'),
+    [EVENTS.SESSION_REPORTED]: family,
     // NTF-24 — N-06 invoice + tautan bayar ke orang tua.
-    [EVENTS.INVOICE_ISSUED]: notImplementedHandler('NTF-24'),
+    [EVENTS.INVOICE_ISSUED]: family,
     // NTF-25 — N-07 pengingat jatuh tempo.
-    [EVENTS.INVOICE_OVERDUE]: notImplementedHandler('NTF-25'),
+    [EVENTS.INVOICE_OVERDUE]: family,
     // NTF-26 — N-08 kuitansi digital.
-    [EVENTS.INVOICE_PAID]: notImplementedHandler('NTF-26'),
+    [EVENTS.INVOICE_PAID]: family,
     // NTF-27 — N-06 notifikasi in-app Admin (kuota kritis).
     [EVENTS.QUOTA_CRITICAL]: notImplementedHandler('NTF-27'),
     // NTF-28 — N-13 slip gaji terbit ke setiap tentor (push + WA).

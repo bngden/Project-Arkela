@@ -1,9 +1,8 @@
 'use strict';
 
+const { asyncHandler } = require('@arkela/common');
+const service = require('./payments.service');
 
-/**
- * Lapisan HTTP modul "payments" — Billing & Payment Service.
- * Baca req.valid / req.params / req.auth, panggil service, kirim respons JSON.
- * Jangan menulis SQL atau logika bisnis di sini. Bungkus handler dengan asyncHandler().
- */
-module.exports = {};
+for (const name of ['manual', 'intent', 'webhook'])
+  exports[name] = (deps) => asyncHandler(async (req, res) => res.json(await service[name](deps, req)));
+exports.pay = (deps) => asyncHandler(async (req, res) => res.redirect(303, (await service.pay(deps, req)).redirect_url));

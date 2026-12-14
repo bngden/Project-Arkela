@@ -2,8 +2,8 @@
 
 const { Router } = require('express');
 const { ROLES } = require('@arkela/contracts');
-const { authenticate, requireRoles, requireTenant, idempotent, notImplemented } = require('@arkela/common');
-// const controller = require('./quota.controller');
+const { authenticate, requireRoles, requireTenant, idempotent, validate } = require('@arkela/common');
+const controller = require('./quota.controller');
 
 /**
  * Rute modul "quota" — Billing & Payment Service.
@@ -11,11 +11,27 @@ const { authenticate, requireRoles, requireTenant, idempotent, notImplemented } 
  * Cara mengerjakan: ganti notImplemented('<ID>') dengan handler controller,
  * tambahkan validate({ body: schema }) dari ./quota.schemas.js. Jangan ubah path.
  */
-module.exports = function quotaRoutes(deps) { // eslint-disable-line no-unused-vars
+module.exports = function quotaRoutes(deps) {
   const r = Router();
+  const schema = require('./quota.schemas');
   // BIL-11 — Saldo & mutasi kuota (?contract_id=&student_id=)
-  r.get('/api/v1/quota', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN, ROLES.PARENT), requireTenant(), notImplemented('BIL-11'));
+  r.get(
+    '/api/v1/quota',
+    authenticate(),
+    requireRoles(ROLES.OWNER, ROLES.ADMIN, ROLES.PARENT),
+    requireTenant(),
+    validate(schema.balance),
+    controller.balance(deps),
+  );
   // BIL-12 — Penyesuaian kuota manual (wajib alasan)
-  r.post('/api/v1/quota/adjustments', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), idempotent(), notImplemented('BIL-12'));
+  r.post(
+    '/api/v1/quota/adjustments',
+    authenticate(),
+    requireRoles(ROLES.OWNER, ROLES.ADMIN),
+    requireTenant(),
+    idempotent(),
+    validate(schema.adjust),
+    controller.adjust(deps),
+  );
   return r;
 };
