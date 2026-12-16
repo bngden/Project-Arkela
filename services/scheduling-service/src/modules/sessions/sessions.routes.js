@@ -2,32 +2,33 @@
 
 const { Router } = require('express');
 const { ROLES } = require('@arkela/contracts');
-const { authenticate, requireRoles, requireTenant, idempotent, notImplemented } = require('@arkela/common');
-// const controller = require('./sessions.controller');
+const { authenticate, requireRoles, requireTenant, idempotent, validate } = require('@arkela/common');
+const schemas = require('./sessions.schemas');
+const { buildController } = require('./sessions.controller');
 
 /**
  * Rute modul "sessions" — Scheduling Service.
  * Spesifikasi tiap endpoint: task/06-scheduling-service/02-api.md
- * Cara mengerjakan: ganti notImplemented('<ID>') dengan handler controller,
- * tambahkan validate({ body: schema }) dari ./sessions.schemas.js. Jangan ubah path.
+ * Validasi dan otorisasi berada sebelum handler; jangan ubah path atau middleware.
  */
-module.exports = function sessionsRoutes(deps) { // eslint-disable-line no-unused-vars
+module.exports = function sessionsRoutes(deps) {
   const r = Router();
+  const controller = buildController(deps);
   // SCH-11 — Kalender/monitor sesi (?date=&from=&to=&branch_id=&tutor_id=&status=)
-  r.get('/api/v1/sessions', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('SCH-11'));
+  r.get('/api/v1/sessions', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), validate({ query: schemas.sessionsQuerySchema }), controller.calendar);
   // SCH-12 — Jadwal tentor (hari ini / rentang)
-  r.get('/api/v1/tutor/sessions', authenticate(), requireRoles(ROLES.TUTOR), requireTenant(), notImplemented('SCH-12'));
+  r.get('/api/v1/tutor/sessions', authenticate(), requireRoles(ROLES.TUTOR), requireTenant(), validate({ query: schemas.sessionsQuerySchema }), controller.tutorCalendar);
   // SCH-13 — Detail sesi (dibatasi kepemilikan)
-  r.get('/api/v1/sessions/:id', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN, ROLES.TUTOR, ROLES.PARENT, ROLES.STUDENT), requireTenant(), notImplemented('SCH-13'));
+  r.get('/api/v1/sessions/:id', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN, ROLES.TUTOR, ROLES.PARENT, ROLES.STUDENT), requireTenant(), validate({ params: schemas.sessionParamsSchema }), controller.detail);
   // SCH-14 — Pindah jadwal satu sesi
-  r.post('/api/v1/sessions/:id/reschedule', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), idempotent(), notImplemented('SCH-14'));
+  r.post('/api/v1/sessions/:id/reschedule', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), idempotent(), validate({ params: schemas.sessionParamsSchema, body: schemas.rescheduleBodySchema }), controller.reschedule);
   // SCH-15 — Ganti tentor untuk satu sesi (substitusi 1-klik)
-  r.post('/api/v1/sessions/:id/substitute', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('SCH-15'));
+  r.post('/api/v1/sessions/:id/substitute', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), validate({ params: schemas.sessionParamsSchema, body: schemas.substituteBodySchema }), controller.substitute);
   // SCH-16 — Batalkan sesi
-  r.post('/api/v1/sessions/:id/cancel', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('SCH-16'));
+  r.post('/api/v1/sessions/:id/cancel', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), validate({ params: schemas.sessionParamsSchema, body: schemas.cancelBodySchema }), controller.cancel);
   // SCH-17 — Pengajuan pindah jadwal/izin (FR-TTR-11, FR-ORT-08)
-  r.post('/api/v1/reschedule-requests', authenticate(), requireRoles(ROLES.TUTOR, ROLES.PARENT), requireTenant(), notImplemented('SCH-17'));
+  r.post('/api/v1/reschedule-requests', authenticate(), requireRoles(ROLES.TUTOR, ROLES.PARENT), requireTenant(), validate({ body: schemas.createRequestBodySchema }), controller.createRequest);
   // SCH-18 — Setujui/tolak pengajuan
-  r.post('/api/v1/reschedule-requests/:id/decide', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('SCH-18'));
+  r.post('/api/v1/reschedule-requests/:id/decide', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), validate({ params: schemas.requestParamsSchema, body: schemas.decideRequestBodySchema }), controller.decideRequest);
   return r;
 };

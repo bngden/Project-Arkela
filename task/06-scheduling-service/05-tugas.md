@@ -26,14 +26,14 @@ Satu tugas = satu branch `feat/scheduling-<ID>` dan satu Pull Request (lihat CON
 | SCH-08 | POST `/api/v1/job-orders/:id/assign` — Tetapkan tentor | Endpoint (job-orders) | ✅ Selesai |
 | SCH-09 | GET `/j/:code` — Tautan lamaran dari siaran WhatsApp (magic apply link) | Endpoint (job-orders) | ✅ Selesai |
 | SCH-10 | POST `/api/v1/contracts/:id/schedule/confirm` — Kunci jadwal tentatif & bangkitkan sesi | Endpoint (schedules) | ✅ Selesai |
-| SCH-11 | GET `/api/v1/sessions` — Kalender/monitor sesi (?date=&from=&to=&branch_id=&tutor_id=&status=) | Endpoint (sessions) | ⬜ Belum |
-| SCH-12 | GET `/api/v1/tutor/sessions` — Jadwal tentor (hari ini / rentang) | Endpoint (sessions) | ⬜ Belum |
-| SCH-13 | GET `/api/v1/sessions/:id` — Detail sesi (dibatasi kepemilikan) | Endpoint (sessions) | ⬜ Belum |
-| SCH-14 | POST `/api/v1/sessions/:id/reschedule` — Pindah jadwal satu sesi | Endpoint (sessions) | ⬜ Belum |
-| SCH-15 | POST `/api/v1/sessions/:id/substitute` — Ganti tentor untuk satu sesi (substitusi 1-klik) | Endpoint (sessions) | ⬜ Belum |
-| SCH-16 | POST `/api/v1/sessions/:id/cancel` — Batalkan sesi | Endpoint (sessions) | ⬜ Belum |
-| SCH-17 | POST `/api/v1/reschedule-requests` — Pengajuan pindah jadwal/izin (FR-TTR-11, FR-ORT-08) | Endpoint (sessions) | ⬜ Belum |
-| SCH-18 | POST `/api/v1/reschedule-requests/:id/decide` — Setujui/tolak pengajuan | Endpoint (sessions) | ⬜ Belum |
+| SCH-11 | GET `/api/v1/sessions` — Kalender/monitor sesi (?date=&from=&to=&branch_id=&tutor_id=&status=) | Endpoint (sessions) | ✅ Selesai |
+| SCH-12 | GET `/api/v1/tutor/sessions` — Jadwal tentor (hari ini / rentang) | Endpoint (sessions) | ✅ Selesai |
+| SCH-13 | GET `/api/v1/sessions/:id` — Detail sesi (dibatasi kepemilikan) | Endpoint (sessions) | ✅ Selesai |
+| SCH-14 | POST `/api/v1/sessions/:id/reschedule` — Pindah jadwal satu sesi | Endpoint (sessions) | ✅ Selesai |
+| SCH-15 | POST `/api/v1/sessions/:id/substitute` — Ganti tentor untuk satu sesi (substitusi 1-klik) | Endpoint (sessions) | ✅ Selesai |
+| SCH-16 | POST `/api/v1/sessions/:id/cancel` — Batalkan sesi | Endpoint (sessions) | ✅ Selesai |
+| SCH-17 | POST `/api/v1/reschedule-requests` — Pengajuan pindah jadwal/izin (FR-TTR-11, FR-ORT-08) | Endpoint (sessions) | ✅ Selesai |
+| SCH-18 | POST `/api/v1/reschedule-requests/:id/decide` — Setujui/tolak pengajuan | Endpoint (sessions) | ✅ Selesai |
 | SCH-19 | GET `/internal/sessions/:id` — Data sesi untuk presensi (status, tutor, waktu, mode, titik acuan, siswa) | Endpoint (internal) | ✅ Selesai |
 | SCH-20 | POST `/internal/conflict-check` — Cek bentrok pola jadwal sebelum kontrak disimpan | Endpoint (internal) | ✅ Selesai |
 | SCH-21 | GET `/internal/stats/sessions` — Statistik sesi per cabang & mode (laporan) | Endpoint (internal) | ✅ Selesai |
