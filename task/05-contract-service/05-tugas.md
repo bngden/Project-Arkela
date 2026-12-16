@@ -33,8 +33,8 @@ Satu tugas = satu branch `feat/contract-<ID>` dan satu Pull Request (lihat CONTR
 | CRM-15 | Handler `schedule.confirmed` | Event | ✅ Selesai |
 | CRM-16 | Handler `invoice.paid` | Event | ✅ Selesai |
 | CRM-17 | Handler `quota.exhausted` | Event | ✅ Selesai |
-| CRM-18 | Job `lead-follow-up-reminder` (1 jam) | Job | ⬜ Belum |
-| CRM-19 | Job `complete-idle-contracts` (1 hari) | Job | ⬜ Belum |
+| CRM-18 | Job `lead-follow-up-reminder` (1 jam) | Job | 🟨 Dikerjakan (fondasi dibutuhkan) |
+| CRM-19 | Job `complete-idle-contracts` (1 hari) | Job | 🟨 Dikerjakan (fondasi dibutuhkan) |
 | CRM-20 | Pembangkit kode kontrak — Fungsi nextContractCode(client, tenantId, branchCode, date) memakai contract_code_sequences dengan SELECT ... FOR UPDATE. | Lainnya | ✅ Selesai |
 
 ## Langkah standar per tugas endpoint
