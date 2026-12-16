@@ -1,9 +1,23 @@
 'use strict';
 
+const { asyncHandler } = require('@arkela/common');
+const service = require('./internal.service');
 
-/**
- * Lapisan HTTP modul "internal" — CRM & Contract Service.
- * Baca req.valid / req.params / req.auth, panggil service, kirim respons JSON.
- * Jangan menulis SQL atau logika bisnis di sini. Bungkus handler dengan asyncHandler().
- */
-module.exports = {};
+function buildController(deps) {
+  return {
+    getContract: asyncHandler(async (req, res) => {
+      const contract = await service.getContract(deps, {
+        tenantId: req.tenantId, id: req.valid.params.id,
+      });
+      res.json(contract);
+    }),
+    leadStats: asyncHandler(async (req, res) => {
+      const stats = await service.getLeadStats(deps, {
+        tenantId: req.tenantId, filters: req.valid.query,
+      });
+      res.json(stats);
+    }),
+  };
+}
+
+module.exports = { buildController };

@@ -1,9 +1,20 @@
 'use strict';
 
-const { z } = require('zod'); // eslint-disable-line no-unused-vars
+const { z } = require('zod');
 
-/**
- * Skema validasi modul "quota" — Billing & Payment Service.
- * Skema zod untuk body/query/params endpoint modul ini; dipakai validate() di routes.
- */
-module.exports = {};
+const id = z.string().uuid();
+const key = z.object({ contract_id: id, student_id: id });
+exports.balance = { query: key };
+exports.adjust = {
+  body: key
+    .extend({
+      delta: z
+        .number()
+        .int()
+        .min(-32767)
+        .max(32767)
+        .refine((n) => n !== 0),
+      reason: z.string().trim().min(1).max(500),
+    })
+    .strict(),
+};

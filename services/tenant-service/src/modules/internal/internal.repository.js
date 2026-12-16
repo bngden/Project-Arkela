@@ -17,4 +17,15 @@ async function findTenantByDomain(db, host) {
   return rows[0] || null;
 }
 
-module.exports = { findTenantBySlug, findTenantByDomain };
+/** Batas paket tenant (null = tidak terbatas). tenants/plans tanpa RLS. */
+async function findPlanLimits(db, tenantId) {
+  const { rows } = await db.query(
+    `SELECT p.code AS plan_code, p.max_branches, p.max_active_tutors, p.max_active_students
+       FROM tenants t JOIN plans p ON p.id = t.plan_id
+      WHERE t.id = $1`,
+    [tenantId],
+  );
+  return rows[0] || null;
+}
+
+module.exports = { findTenantBySlug, findTenantByDomain, findPlanLimits };

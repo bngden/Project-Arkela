@@ -1,9 +1,26 @@
 'use strict';
 
+const { asyncHandler, branchScope, errors } = require('@arkela/common');
 
-/**
- * Lapisan HTTP modul "branches" — Tenant & Subscription Service.
- * Baca req.valid / req.params / req.auth, panggil service, kirim respons JSON.
- * Jangan menulis SQL atau logika bisnis di sini. Bungkus handler dengan asyncHandler().
- */
-module.exports = {};
+/** Lapisan HTTP modul "branches" — Tenant & Subscription Service. */
+function createBranchesController(service) {
+  return {
+    list: asyncHandler(async (req, res) => {
+      res.json(await service.list(req.tenantId, { ...req.valid.query, branchIds: branchScope(req) }));
+    }),
+    create: asyncHandler(async (req, res) => {
+      res.status(201).json(await service.create({ tenantId: req.tenantId, body: req.valid.body }));
+    }),
+    update: asyncHandler(async (req, res) => {
+      res.json(await service.update({ tenantId: req.tenantId, requestId: req.id, id: req.valid.params.id, patch: req.valid.body }));
+    }),
+    addRoom: asyncHandler(async (req, res) => {
+      const { id } = req.valid.params;
+      const scope = branchScope(req); // Admin hanya boleh mengelola ruangan di cabangnya
+      if (scope && !scope.includes(id)) throw errors.forbidden('Cabang di luar cakupan Anda.');
+      res.status(201).json(await service.addRoom({ tenantId: req.tenantId, branchId: id, body: req.valid.body }));
+    }),
+  };
+}
+
+module.exports = { createBranchesController };

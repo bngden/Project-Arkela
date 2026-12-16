@@ -34,4 +34,5 @@ test('semua endpoint PRD terdaftar di router', () => {
       "GET /internal/stats/attendance"
   ];
   for (const e of expected) assert.ok(routes.includes(e), `endpoint hilang: ${e}`);
+  assert.ok(routes.indexOf('GET /api/v1/attendances/reports') < routes.indexOf('GET /api/v1/attendances/:sessionId'), 'route reports harus didaftarkan sebelum route parameter sessionId');
 });

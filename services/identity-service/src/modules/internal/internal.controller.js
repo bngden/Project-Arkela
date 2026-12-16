@@ -1,9 +1,15 @@
 'use strict';
 
+const { asyncHandler } = require('@arkela/common');
 
-/**
- * Lapisan HTTP modul "internal" — Identity & Access Service.
- * Baca req.valid / req.params / req.auth, panggil service, kirim respons JSON.
- * Jangan menulis SQL atau logika bisnis di sini. Bungkus handler dengan asyncHandler().
- */
-module.exports = {};
+/** Lapisan HTTP modul "internal" — Identity & Access Service. */
+function createInternalController(service) {
+  return {
+    createUser: asyncHandler(async (req, res) => {
+      const result = await service.createUser({ tenantId: req.tenantId, requestId: req.id, body: req.valid.body });
+      res.status(result.created ? 201 : 200).json(result);
+    }),
+  };
+}
+
+module.exports = { createInternalController };

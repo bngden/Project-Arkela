@@ -2,8 +2,10 @@
 
 const { Router } = require('express');
 const { ROLES } = require('@arkela/contracts');
-const { authenticate, requireRoles, requireTenant, notImplemented } = require('@arkela/common');
-// const controller = require('./tutors.controller');
+const { authenticate, requireRoles, requireTenant, validate } = require('@arkela/common');
+const { createTutorsService } = require('./tutors.service');
+const { createTutorsController } = require('./tutors.controller');
+const schemas = require('./tutors.schemas');
 
 /**
  * Rute modul "tutors" — User & Master Data Service.
@@ -11,23 +13,26 @@ const { authenticate, requireRoles, requireTenant, notImplemented } = require('@
  * Cara mengerjakan: ganti notImplemented('<ID>') dengan handler controller,
  * tambahkan validate({ body: schema }) dari ./tutors.schemas.js. Jangan ubah path.
  */
-module.exports = function tutorsRoutes(deps) { // eslint-disable-line no-unused-vars
+module.exports = function tutorsRoutes(deps) {
   const r = Router();
+  const ctl = createTutorsController(createTutorsService({ db: deps.db, internal: deps.internal }));
+  const staff = [authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant()];
+
   // MDS-01 — Daftar & filter tentor (status, mapel, jenjang, kecamatan)
-  r.get('/api/v1/tutors', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('MDS-01'));
+  r.get('/api/v1/tutors', ...staff, validate({ query: schemas.listQuery }), ctl.list);
   // MDS-02 — Tambah tentor (status pending)
-  r.post('/api/v1/tutors', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('MDS-02'));
+  r.post('/api/v1/tutors', ...staff, validate({ body: schemas.createBody }), ctl.create);
   // MDS-03 — Detail tentor
-  r.get('/api/v1/tutors/:id', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('MDS-03'));
+  r.get('/api/v1/tutors/:id', ...staff, validate({ params: schemas.idParams }), ctl.get);
   // MDS-04 — Ubah profil, tingkatan, area layanan
-  r.patch('/api/v1/tutors/:id', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('MDS-04'));
+  r.patch('/api/v1/tutors/:id', ...staff, validate({ params: schemas.idParams, body: schemas.updateBody }), ctl.update);
   // MDS-05 — Approve/suspend/block/archive
-  r.patch('/api/v1/tutors/:id/status', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('MDS-05'));
+  r.patch('/api/v1/tutors/:id/status', ...staff, validate({ params: schemas.idParams, body: schemas.statusBody }), ctl.changeStatus);
   // MDS-06 — Atur kompetensi mapel-jenjang
-  r.put('/api/v1/tutors/:id/competencies', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('MDS-06'));
+  r.put('/api/v1/tutors/:id/competencies', ...staff, validate({ params: schemas.idParams, body: schemas.competenciesBody }), ctl.setCompetencies);
   // MDS-07 — Profil diri tentor (PWA)
-  r.get('/api/v1/tutor/profile', authenticate(), requireRoles(ROLES.TUTOR), requireTenant(), notImplemented('MDS-07'));
+  r.get('/api/v1/tutor/profile', authenticate(), requireRoles(ROLES.TUTOR), requireTenant(), ctl.myProfile);
   // MDS-08 — Atur ketersediaan mingguan (FR-TTR-04)
-  r.put('/api/v1/tutors/:id/availabilities', authenticate(), requireRoles(ROLES.TUTOR, ROLES.ADMIN), requireTenant(), notImplemented('MDS-08'));
+  r.put('/api/v1/tutors/:id/availabilities', authenticate(), requireRoles(ROLES.TUTOR, ROLES.ADMIN), requireTenant(), validate({ params: schemas.idParams, body: schemas.availabilitiesBody }), ctl.setAvailabilities);
   return r;
 };

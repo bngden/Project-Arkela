@@ -1,9 +1,7 @@
 'use strict';
 
+const { asyncHandler } = require('@arkela/common');
+const service = require('./webhooks.service');
 
-/**
- * Lapisan HTTP modul "webhooks" — Notification & Reporting Service.
- * Baca req.valid / req.params / req.auth, panggil service, kirim respons JSON.
- * Jangan menulis SQL atau logika bisnis di sini. Bungkus handler dengan asyncHandler().
- */
-module.exports = {};
+exports.challenge = () => asyncHandler(async (req, res) => res.type('text').send(service.challenge(req.valid.query)));
+exports.receive = (deps) => asyncHandler(async (req, res) => res.json(await service.receive(deps, req)));

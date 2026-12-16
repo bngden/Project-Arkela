@@ -1,9 +1,4 @@
 'use strict';
 
-
-/**
- * Akses data modul "webhooks" — Notification & Reporting Service.
- * Hanya SQL berparameter ($1, $2, ...) terhadap tabel milik service ini (lihat migrations/).
- * Setiap fungsi menerima `client` sebagai argumen pertama. Tanpa logika bisnis.
- */
-module.exports = {};
+exports.save = (db, body) =>
+  db.query("INSERT INTO webhook_logs(provider,payload,signature_valid) VALUES('whatsapp',$1,true)", [JSON.stringify(body)]);

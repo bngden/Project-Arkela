@@ -1,9 +1,7 @@
 'use strict';
 
-
-/**
- * Lapisan HTTP modul "internal" — Billing & Payment Service.
- * Baca req.valid / req.params / req.auth, panggil service, kirim respons JSON.
- * Jangan menulis SQL atau logika bisnis di sini. Bungkus handler dengan asyncHandler().
- */
-module.exports = {};
+const { asyncHandler } = require('@arkela/common');
+const service = require('./internal.service');
+exports.revenue = (deps) => asyncHandler(async (req, res) => res.json(await service.revenue(deps, req)));
+exports.quota = (deps) => asyncHandler(async (req, res) => res.json(await service.quota(deps, req)));
+exports.migrate = (deps) => asyncHandler(async (req, res) => res.json(await service.migrate(deps, req)));

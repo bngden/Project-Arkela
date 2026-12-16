@@ -2,8 +2,9 @@
 
 const { Router } = require('express');
 const { ROLES } = require('@arkela/contracts');
-const { authenticate, requireRoles, requireTenant, idempotent, notImplemented } = require('@arkela/common');
-// const controller = require('./schedules.controller');
+const { authenticate, requireRoles, requireTenant, idempotent, validate } = require('@arkela/common');
+const schemas = require('./schedules.schemas');
+const { buildController } = require('./schedules.controller');
 
 /**
  * Rute modul "schedules" — Scheduling Service.
@@ -11,9 +12,10 @@ const { authenticate, requireRoles, requireTenant, idempotent, notImplemented } 
  * Cara mengerjakan: ganti notImplemented('<ID>') dengan handler controller,
  * tambahkan validate({ body: schema }) dari ./schedules.schemas.js. Jangan ubah path.
  */
-module.exports = function schedulesRoutes(deps) { // eslint-disable-line no-unused-vars
+module.exports = function schedulesRoutes(deps) {
   const r = Router();
+  const controller = buildController(deps);
   // SCH-10 — Kunci jadwal tentatif & bangkitkan sesi
-  r.post('/api/v1/contracts/:id/schedule/confirm', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN, ROLES.TUTOR), requireTenant(), idempotent(), notImplemented('SCH-10'));
+  r.post('/api/v1/contracts/:id/schedule/confirm', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN, ROLES.TUTOR), requireTenant(), idempotent(), validate({ params: schemas.contractParamsSchema, body: schemas.confirmScheduleBodySchema }), controller.confirm);
   return r;
 };

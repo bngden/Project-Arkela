@@ -1,0 +1,15 @@
+services:
+  minio:
+    image: bitnamilegacy/minio:2025.7.23-debian-12-r3
+    command: !reset []
+    volumes: !override
+      - arkela_pdf:/bitnami/minio/data
+    ports: !override
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    ports: ["127.0.0.1:3900:3000"]
+    command: ["gotenberg", "--chromium-disable-javascript", "--chromium-deny-list=^https?://"]
+volumes:
+  arkela_pdf:
