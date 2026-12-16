@@ -12,8 +12,10 @@ const subjectId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 const tutorA = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 const tutorB = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 const orderId = '99999999-9999-4999-8999-999999999999';
+const tutorUserId = '10101010-1010-4010-8010-101010101010';
 
-function depsFor({ contract, eligible = [], jobOrder = null, listRows = [], applications = [], workloads = [] } = {}) {
+function depsFor({ contract, eligible = [], jobOrder = null, listRows = [], applications = [], workloads = [],
+  openOrders = [], application = null, applicationById = null, codeOrder = null, rejectedIds = [], profiles = {} } = {}) {
   const queries = [];
   const client = {
     queries,
@@ -25,7 +27,17 @@ function depsFor({ contract, eligible = [], jobOrder = null, listRows = [], appl
       if (normalized.startsWith('INSERT INTO job_orders')) return { rows: [{ id: orderId, contract_id: params[2], code: params[4], ...params }] };
       if (normalized.startsWith('INSERT INTO outbox_events')) return { rows: [] };
       if (normalized.startsWith('SELECT j.*, COUNT(a.id)')) return { rows: listRows };
+      if (normalized.startsWith('SELECT * FROM job_orders WHERE code')) return { rows: codeOrder ? [codeOrder] : [] };
+      if (normalized.startsWith('SELECT id, code, status FROM job_orders')) return { rows: codeOrder ? [codeOrder] : [] };
+      if (normalized.startsWith('SELECT * FROM job_orders') && normalized.includes("status = 'open'")) return { rows: openOrders };
       if (normalized.startsWith('SELECT * FROM job_orders WHERE id')) return { rows: jobOrder ? [jobOrder] : [] };
+      if (normalized.startsWith('SELECT * FROM job_applications WHERE job_order_id = $1 AND tutor_id')) return { rows: application ? [application] : [] };
+      if (normalized.startsWith('SELECT * FROM job_applications WHERE job_order_id = $1 AND id')) return { rows: applicationById ? [applicationById] : [] };
+      if (normalized.startsWith('INSERT INTO job_applications')) return { rows: [{ id: 'app-new', status: 'submitted', job_order_id: params[2], tutor_id: params[3] }] };
+      if (normalized.startsWith("UPDATE job_applications SET status = 'withdrawn'")) return { rows: applicationById ? [{ ...applicationById, status: 'withdrawn' }] : [] };
+      if (normalized.startsWith("UPDATE job_orders SET status = 'filled'")) return { rows: jobOrder ? [{ ...jobOrder, status: 'filled', filled_tutor_id: params[1] }] : [] };
+      if (normalized.startsWith("UPDATE job_applications SET status = 'accepted'")) return { rows: [{ ...(application || {}), status: 'accepted' }] };
+      if (normalized.startsWith("UPDATE job_applications SET status = 'rejected'")) return { rows: rejectedIds.map((tutor_id) => ({ tutor_id })) };
       if (normalized.startsWith('SELECT a.id')) return { rows: applications };
       if (normalized.startsWith('SELECT tutor_id, COUNT(*)')) return { rows: workloads };
       return { rows: [] };
@@ -41,9 +53,11 @@ function depsFor({ contract, eligible = [], jobOrder = null, listRows = [], appl
         if (path.startsWith('/internal/contracts/')) return contract;
         if (path.startsWith('/internal/tutors/eligible')) return eligible;
         if (path.startsWith('/internal/tutors/')) {
+          const id = path.split('/').pop();
+          if (profiles[id]) return profiles[id];
           return path.includes(tutorA)
-            ? { id: tutorA, rating: 4.5, domicile_point: { lat: -6.2, lng: 106.8 } }
-            : { id: tutorB, rating: 4.9, domicile_point: { lat: -6.3, lng: 106.9 } };
+            ? { id: tutorA, user_id: '10101010-1010-4010-8010-101010101010', status: 'approved', rating: 4.5, domicile_point: { lat: -6.2, lng: 106.8 } }
+            : { id: tutorB, user_id: '20202020-2020-4020-8020-202020202020', status: 'approved', rating: 4.9, domicile_point: { lat: -6.3, lng: 106.9 } };
         }
         return null;
       },
@@ -123,4 +137,54 @@ test('skema job-order memvalidasi UUID dan paginasi', () => {
   assert.equal(jobOrderParamsSchema.safeParse({ id: 'bad' }).success, false);
   assert.equal(listQuerySchema.safeParse({ limit: '101' }).success, false);
   assert.equal(listQuerySchema.safeParse({ limit: '10' }).success, true);
+});
+
+test('SCH-05 hanya menampilkan tiket yang eligible untuk tutor login', async () => {
+  const order = { id: orderId, status: 'open', apply_deadline: new Date(Date.now() + 86400000), subject_ids: [subjectId],
+    eligible_tutor_ids: [tutorA] };
+  const deps = depsFor({ openOrders: [order], eligible: [{ id: tutorA, user_id: tutorUserId, status: 'approved' }] });
+  const result = await service.listTutorJobOrders(deps, { tenantId, userId: tutorUserId });
+  assert.deepEqual(result.items, [order]);
+});
+
+test('SCH-06 memvalidasi kembali eligibility dan membuat satu lamaran', async () => {
+  const order = { id: orderId, status: 'open', apply_deadline: new Date(Date.now() + 86400000), eligible_tutor_ids: [tutorA] };
+  const deps = depsFor({ jobOrder: order, eligible: [{ id: tutorA, user_id: tutorUserId, status: 'approved' }] });
+  const result = await service.applyToJobOrder(deps, {
+    tenantId, jobOrderId: orderId, userId: tutorUserId, input: { note: 'Siap mengajar' },
+  });
+  assert.equal(result.status, 'submitted');
+  assert.equal(result.tutor_id, tutorA);
+  assert.ok(deps.client.queries.some((query) => query.sql.startsWith('INSERT INTO job_applications')));
+});
+
+test('SCH-07 hanya menarik lamaran milik tutor yang login saat tiket masih open', async () => {
+  const order = { id: orderId, status: 'open' };
+  const applicationById = { id: 'app-own', job_order_id: orderId, tutor_id: tutorA, status: 'submitted' };
+  const deps = depsFor({ jobOrder: order, applicationById });
+  const result = await service.withdrawApplication(deps, {
+    tenantId, jobOrderId: orderId, applicationId: applicationById.id, userId: tutorUserId,
+  });
+  assert.equal(result.status, 'withdrawn');
+  assert.ok(deps.client.queries.some((query) => query.sql.startsWith("UPDATE job_applications SET status = 'withdrawn'")));
+});
+
+test('SCH-08 mengisi job order, menolak lamaran lain, dan mengirim event', async () => {
+  const order = { id: orderId, contract_id: contractId, branch_id: branchId, status: 'open',
+    code: 'C-2001', eligible_tutor_ids: [tutorA, tutorB] };
+  const selected = { id: 'app-own', job_order_id: orderId, tutor_id: tutorA, status: 'submitted' };
+  const deps = depsFor({ jobOrder: order, contract: { id: contractId, status: 'tentative', schedule_type: 'tentative' },
+    application: selected, rejectedIds: [tutorB] });
+  const result = await service.assignTutor(deps, { tenantId, jobOrderId: orderId, tutorId: tutorA });
+  assert.equal(result.status, 'filled');
+  assert.equal(result.filled_tutor_id, tutorA);
+  assert.ok(deps.client.queries.some((query) => query.sql.startsWith("UPDATE job_applications SET status = 'rejected'")));
+  assert.ok(deps.client.queries.some((query) => query.sql.startsWith('INSERT INTO outbox_events')));
+});
+
+test('SCH-09 mengarahkan tiket terisi ke halaman PWA berstatus filled dan tenant scoped', async () => {
+  const deps = depsFor({ codeOrder: { id: orderId, code: 'C-2001', status: 'filled' } });
+  const result = await service.resolveApplyLink(deps, { tenantId, code: 'C-2001' });
+  assert.equal(result, '/job-orders/C-2001?status=filled');
+  assert.deepEqual(deps.client.queries[0].params, ['C-2001']);
 });
