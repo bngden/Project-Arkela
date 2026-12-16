@@ -27,12 +27,12 @@ Satu tugas = satu branch `feat/contract-<ID>` dan satu Pull Request (lihat CONTR
 | CRM-09 | GET `/api/v1/contracts/:id` — Detail kontrak | Endpoint (contracts) | ✅ Selesai |
 | CRM-10 | PATCH `/api/v1/contracts/:id` — Ubah tentor permanen / harga (wajib alasan) | Endpoint (contracts) | ✅ Selesai |
 | CRM-11 | POST `/api/v1/contracts/:id/cancel` — Batalkan kontrak dengan alasan | Endpoint (contracts) | ✅ Selesai |
-| CRM-12 | GET `/internal/contracts/:id` — Data kontrak lengkap untuk service lain | Endpoint (internal) | ⬜ Belum |
-| CRM-13 | GET `/internal/stats/leads` — Statistik konversi CRM per sumber (laporan) | Endpoint (internal) | ⬜ Belum |
-| CRM-14 | Handler `job_order.filled` | Event | ⬜ Belum |
-| CRM-15 | Handler `schedule.confirmed` | Event | ⬜ Belum |
-| CRM-16 | Handler `invoice.paid` | Event | ⬜ Belum |
-| CRM-17 | Handler `quota.exhausted` | Event | ⬜ Belum |
+| CRM-12 | GET `/internal/contracts/:id` — Data kontrak lengkap untuk service lain | Endpoint (internal) | ✅ Selesai |
+| CRM-13 | GET `/internal/stats/leads` — Statistik konversi CRM per sumber (laporan) | Endpoint (internal) | ✅ Selesai |
+| CRM-14 | Handler `job_order.filled` | Event | ✅ Selesai |
+| CRM-15 | Handler `schedule.confirmed` | Event | ✅ Selesai |
+| CRM-16 | Handler `invoice.paid` | Event | ✅ Selesai |
+| CRM-17 | Handler `quota.exhausted` | Event | ✅ Selesai |
 | CRM-18 | Job `lead-follow-up-reminder` (1 jam) | Job | ⬜ Belum |
 | CRM-19 | Job `complete-idle-contracts` (1 hari) | Job | ⬜ Belum |
 | CRM-20 | Pembangkit kode kontrak — Fungsi nextContractCode(client, tenantId, branchCode, date) memakai contract_code_sequences dengan SELECT ... FOR UPDATE. | Lainnya | ✅ Selesai |

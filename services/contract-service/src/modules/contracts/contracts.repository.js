@@ -129,6 +129,20 @@ async function getContract(client, id, { forUpdate = false } = {}) {
   return rows[0] || null;
 }
 
+async function assignContractTutor(client, id, tutorId) {
+  const { rows } = await client.query(
+    'UPDATE contracts SET tutor_id = $2, updated_at = now() WHERE id = $1 RETURNING *', [id, tutorId],
+  );
+  return rows[0] || null;
+}
+
+async function changeContractStatus(client, id, status) {
+  const { rows } = await client.query(
+    'UPDATE contracts SET status = $2, updated_at = now() WHERE id = $1 RETURNING *', [id, status],
+  );
+  return rows[0] || null;
+}
+
 async function getContractStudents(client, contractId) {
   const { rows } = await client.query(
     'SELECT student_id FROM contract_students WHERE contract_id = $1 ORDER BY student_id', [contractId],
@@ -181,5 +195,5 @@ module.exports = {
   nextContractCode, findLead, findTrial, insertContract, insertContractStudents,
   insertContractSubjects, insertStatusHistory, insertLeadStatusActivity, updateLeadToConverted,
   listContracts, getContract, getContractStudents, getContractSubjects, getContractHistories,
-  getTrialEvaluation, updateContract, cancelContract,
+  getTrialEvaluation, updateContract, cancelContract, assignContractTutor, changeContractStatus,
 };
