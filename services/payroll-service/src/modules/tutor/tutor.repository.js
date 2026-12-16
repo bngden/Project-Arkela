@@ -1,4 +1,11 @@
 'use strict';
+exports.download = async (c, t, id) =>
+  (
+    await c.query("SELECT id,tutor_id,slip_pdf_key FROM payrolls WHERE tenant_id=$1 AND id=$2 AND status IN ('approved','transferred')", [
+      t,
+      id,
+    ])
+  ).rows[0];
 
 exports.earnings = (c, args) =>
   c.query(

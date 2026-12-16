@@ -3,6 +3,53 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { telegram } = require('../src/integrations/telegram');
+test('PDF dikirim satu kali dengan tombol pembayaran dan caption', async () => {
+  const bot = telegram('123:dummy', async (url, { body }) => {
+    assert.ok(url.endsWith('/sendDocument'));
+    assert.equal(body.get('caption'), 'Tagihan');
+    assert.equal(body.get('chat_id'), '99');
+    assert.equal(body.get('document').type, 'application/pdf');
+    assert.equal(await body.get('document').text(), '%PDF-test');
+    assert.equal(JSON.parse(body.get('reply_markup')).inline_keyboard[0][0].url, 'https://app.sandbox.midtrans.com/snap/test');
+    return { json: async () => ({ ok: true, result: { message_id: 12 } }) };
+  });
+  assert.equal(
+    await bot.send(99, 'Tagihan', 'https://app.sandbox.midtrans.com/snap/test', { bytes: Buffer.from('%PDF-test'), name: 'Invoice.pdf' }),
+    12,
+  );
+});
+test('Tombol Snap hanya muncul untuk invoice demo dengan domain Sandbox yang sah', async () => {
+  const { queue } = require('../src/events/telegram');
+  const { EVENTS } = require('@arkela/contracts');
+  const link = { demo: true, chat_id: 12, bot_id: 34, parent_user_id: 'u' };
+  const data = {
+    number: 'INV/DEMO',
+    total: 50000,
+    due_date: '2030-01-01',
+    pay_url: 'https://app.sandbox.midtrans.com/snap/v4/redirection/demo-123',
+  };
+  let payload;
+  const bot = telegram('123:demo', async (url, options) => {
+    payload = JSON.parse(options.body);
+    return { json: async () => ({ ok: true, result: { message_id: 1 } }) };
+  });
+  const client = {
+    query: async (sql, args) => {
+      const v = JSON.parse(args[4]);
+      await bot.send(args[2], v.text, v.checkout);
+    },
+  };
+  const send = (type) => queue(client, link, { tenant_id: 't', event_id: 'e', type, data }, 'N-06');
+  await send(EVENTS.INVOICE_ISSUED);
+  assert.equal(payload.reply_markup.inline_keyboard[0][0].url, data.pay_url);
+  data.receipt_id = 'kw-123';
+  await send(EVENTS.INVOICE_PAID);
+  assert.match(payload.text, /LUNAS[\s\S]*kw-123/);
+  assert.equal(payload.reply_markup, undefined);
+  data.pay_url = 'https://app.sandbox.midtrans.com.example.org/snap/demo';
+  await send(EVENTS.INVOICE_ISSUED);
+  assert.equal(payload.reply_markup, undefined);
+});
 
 test('Token lokal Windows tetap terbaca tanpa PSModulePath bawaan', { skip: process.platform !== 'win32' }, async (t) => {
   const fs = require('node:fs');

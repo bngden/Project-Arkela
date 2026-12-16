@@ -2,7 +2,7 @@
 
 const { Router } = require('express');
 const { ROLES } = require('@arkela/contracts');
-const { authenticate, requireRoles, requireTenant, validate, notImplemented } = require('@arkela/common');
+const { authenticate, requireRoles, requireTenant, validate } = require('@arkela/common');
 const controller = require('./tutor.controller');
 
 /**
@@ -33,6 +33,13 @@ module.exports = function tutorRoutes(deps) {
     controller.payslips(deps),
   );
   // PAY-09 — Unduh slip (signed URL 15 menit)
-  r.get('/api/v1/tutor/payslips/:id', authenticate(), requireRoles(ROLES.TUTOR), requireTenant(), notImplemented('PAY-09'));
+  r.get(
+    '/api/v1/tutor/payslips/:id',
+    authenticate(),
+    requireRoles(ROLES.TUTOR),
+    requireTenant(),
+    validate(schema.download),
+    controller.download(deps),
+  );
   return r;
 };

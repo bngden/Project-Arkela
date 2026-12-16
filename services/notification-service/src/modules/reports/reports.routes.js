@@ -2,7 +2,7 @@
 
 const { Router } = require('express');
 const { ROLES, PERMISSIONS } = require('@arkela/contracts');
-const { authenticate, requireRoles, requirePermission, requireTenant, validate, notImplemented } = require('@arkela/common');
+const { authenticate, requireRoles, requirePermission, requireTenant, validate } = require('@arkela/common');
 const controller = require('./reports.controller');
 
 /**
@@ -31,9 +31,17 @@ module.exports = function reportsRoutes(deps) {
     requireRoles(ROLES.OWNER, ROLES.ADMIN),
     requirePermission(PERMISSIONS.REPORTS_VIEW),
     requireTenant(),
-    notImplemented('NTF-06'),
+    validate(schema.exportCreate),
+    controller.exportCreate(deps),
   );
   // NTF-07 — Status & signed URL hasil ekspor
-  r.get('/api/v1/reports/exports/:id', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('NTF-07'));
+  r.get(
+    '/api/v1/reports/exports/:id',
+    authenticate(),
+    requireRoles(ROLES.OWNER, ROLES.ADMIN),
+    requireTenant(),
+    validate(schema.exportGet),
+    controller.exportGet(deps),
+  );
   return r;
 };

@@ -48,16 +48,7 @@ exports.manual = ({ db }, req) =>
     if (await repo.pending(c, i)) throw errors.conflict('Transaksi Midtrans masih aktif');
     return settle(c, i, req.valid.body, req.auth.userId);
   });
-async function snap(c, i) {
-  const active = await repo.pending(c, i);
-  if (active) return active;
-  const gross_amount = Number(BigInt(i.total) - BigInt(i.paid_total));
-  if (!Number.isSafeInteger(gross_amount) || gross_amount <= 0) throw errors.badRequest('Nominal tidak valid');
-  const order_id = i.id + '-' + (await repo.attempt(c, i));
-  const { token, redirect_url } = await midtrans.createSnapTransaction({ order_id, gross_amount });
-  if (!token || !redirect_url || !/^https:\/\/app\.(sandbox\.)?midtrans\.com\//.test(redirect_url)) throw errors.of('SERVICE_UNAVAILABLE');
-  return repo.save(c, i, order_id, gross_amount, token, redirect_url);
-}
+const snap = require('./snap');
 exports.intent = (deps, req) =>
   deps.db.withTenant(req.tenantId, async (c) => {
     const i = await invoices.find(c, req.tenantId, req.valid.params.id);
@@ -75,20 +66,24 @@ exports.pay = ({ db }, req) => {
 };
 exports.reconcile = async (db, t, id) => {
   const result = await midtrans.getStatus(id);
+  if (String(result.status_code) === '404') return 'pending';
+  if (['401', '403'].includes(String(result.status_code)))
+    throw errors.of('SERVICE_UNAVAILABLE', 'Akses status Midtrans ditolak. Cek izin Core API Read.');
   if (result.order_id !== id) throw errors.conflict('ID transaksi berbeda');
   return db.withTenant(t, async (c) => {
     const i = await invoices.find(c, t, id.split('-').slice(0, 5).join('-'));
     if (!i) return;
     const tx = await repo.pending(c, i);
-    if (!tx || tx.order_id !== id) return;
+    if (!tx || tx.order_id !== id) return i.status === 'paid' ? 'paid' : 'inactive';
     if (!/^\d+(\.00)?$/.test(result.gross_amount) || BigInt(String(result.gross_amount).split('.')[0]) !== BigInt(tx.gross_amount))
       throw errors.conflict('Nominal berbeda');
     const status = result.transaction_status;
     if (status === 'settlement' || (status === 'capture' && result.fraud_status === 'accept')) {
       payable(i);
       await settle(c, i, { amount: tx.gross_amount, paid_at: new Date() }, null, tx.id);
-    } else if (!['expire', 'cancel', 'deny', 'failure'].includes(status)) return;
+    } else if (!['expire', 'cancel', 'deny', 'failure'].includes(status)) return 'pending';
     await repo.finish(c, t, id, status, result);
+    return ['settlement', 'capture'].includes(status) ? 'paid' : status;
   });
 };
 exports.webhook = async ({ db }, req) => {

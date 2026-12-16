@@ -3,7 +3,7 @@
 const { createHash } = require('node:crypto');
 const { safeEqual, errors } = require('@arkela/common');
 function verifySignature({ order_id, status_code, gross_amount, signature_key }) {
-  const key = process.env.MIDTRANS_SERVER_KEY;
+  const key = process.env.MIDTRANS_SIGNATURE_SECRET_KEY;
   return Boolean(
     key &&
     signature_key &&
@@ -30,7 +30,15 @@ async function request(host, path, body) {
     signal: AbortSignal.timeout(10000),
     redirect: 'error',
   });
-  if (!response.ok) throw errors.of('SERVICE_UNAVAILABLE', 'Midtrans tidak tersedia');
+  if (!response.ok) {
+    if (!body && response.status === 404) return { status_code: '404' };
+    const hint = {
+      401: 'Periksa Server Key dan mode Sandbox atau Production.',
+      403: 'Periksa izin Snap Checkout dan Core API.',
+      404: 'Transaksi belum ditemukan. Pilih metode pembayaran terlebih dahulu.',
+    };
+    throw errors.of('SERVICE_UNAVAILABLE', 'Midtrans HTTP ' + response.status + '. ' + (hint[response.status] || 'Permintaan gagal.'));
+  }
   return response.json();
 }
 module.exports = {

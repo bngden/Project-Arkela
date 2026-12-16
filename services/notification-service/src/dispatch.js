@@ -21,12 +21,14 @@ async function statuses(c) {
     await c.query('UPDATE webhook_logs SET processed_at=now() WHERE id=$1', [log.id]);
   }
 }
-async function send(c, bot) {
+async function send(c, bot, storage) {
   const { rows } = bot
     ? await c.query(
         `SELECT m.* FROM outbound_messages m
-JOIN telegram_links l ON l.tenant_id=m.tenant_id AND l.family_id::text=m.variables->>'family_id'
- AND l.chat_id::text=m.recipient AND l.parent_user_id=m.recipient_user_id
+JOIN telegram_links l ON l.tenant_id=m.tenant_id
+ AND l.subject_type=CASE WHEN m.notification_code='N-13' THEN 'tutor' ELSE 'family' END
+ AND l.subject_id::text=CASE WHEN m.notification_code='N-13' THEN m.variables->>'tutor_id' ELSE m.variables->>'family_id' END
+ AND l.chat_id::text=m.recipient AND l.user_id=m.recipient_user_id
  AND l.bot_id::text=m.variables->>'bot_id' AND l.bot_id::text=$1
 WHERE m.channel='telegram' AND m.status='queued' AND m.next_attempt_at<=now() AND (NOT l.demo OR $2::boolean)
 ORDER BY m.created_at,m.id LIMIT 1 FOR UPDATE OF m SKIP LOCKED FOR SHARE OF l`,
@@ -40,8 +42,13 @@ ORDER BY m.priority,m.created_at LIMIT 1 FOR UPDATE OF m SKIP LOCKED`);
   if (!m) return false;
   let provider;
   try {
+    const document = bot && m.variables.document_id ? await require('./documents/attachment').download(storage, m) : null;
+    if (document?.waiting) {
+      await c.query("UPDATE outbound_messages SET next_attempt_at=now()+interval '5 seconds' WHERE id=$1", [m.id]);
+      return true;
+    }
     provider = bot
-      ? ['telegram', bot.id, m.recipient, await bot.api.send(m.recipient, m.variables.text)].join(':')
+      ? ['telegram', bot.id, m.recipient, await bot.api.send(m.recipient, m.variables.text, m.variables.checkout, document)].join(':')
       : await sendTemplate(m.recipient, m.provider_template_name, m.language, m.variables.components);
   } catch {
     const error = bot ? 'Pengiriman Telegram gagal' : 'Pengiriman WhatsApp gagal';
@@ -64,9 +71,9 @@ ORDER BY m.priority,m.created_at LIMIT 1 FOR UPDATE OF m SKIP LOCKED`);
   );
   return true;
 }
-exports.dispatch = async ({ db, getTelegramBot = require('./integrations/local-bot').getBot }) => {
+exports.dispatch = async ({ db, config, getTelegramBot = require('./integrations/local-bot').getBot }) => {
   await db.withSystem(statuses);
   for (let i = 0; i < 20; i++) if (!(await db.withSystem(send))) break;
   const bot = await getTelegramBot();
-  if (bot) for (let i = 0; i < 20; i++) if (!(await db.withSystem((c) => send(c, bot)))) break;
+  if (bot) for (let i = 0; i < 20; i++) if (!(await db.withSystem((c) => send(c, bot, config?.storage)))) break;
 };

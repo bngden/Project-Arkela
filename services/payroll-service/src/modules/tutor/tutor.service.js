@@ -2,6 +2,15 @@
 
 const repo = require('./tutor.repository');
 const { errors } = require('@arkela/common');
+const { signed } = require('../../documents/storage');
+exports.download = async ({ db, internal, config }, req) => {
+  const row = await db.withTenant(req.tenantId, (c) => repo.download(c, req.tenantId, req.valid.params.id));
+  if (!row) throw errors.notFound('Slip');
+  const profile = await internal.get('masterdata', '/internal/tutors/' + row.tutor_id, { tenantId: req.tenantId });
+  if (!profile?.user_id || profile.user_id !== req.auth.userId) throw errors.notFound('Slip');
+  if (row.slip_pdf_key !== 'tenants/' + req.tenantId + '/payslips/' + row.id + '.pdf') throw errors.conflict('Slip sedang disiapkan');
+  return { url: signed(config.storage, row.slip_pdf_key), expires_in: 900 };
+};
 
 function own(fn) {
   return async ({ internal, db }, req) => {

@@ -30,6 +30,21 @@ async function setup(t) {
 }
 const integration = (name, fn) => test(name, { skip: !process.env.ARKELA_PGLITE }, fn);
 const { familyHandler } = require('../src/events/family');
+integration('NTF-28 memisahkan slip tentor dari keluarga dengan ID sama', async (t) => {
+  const { sql, tenantId } = await setup(t);
+  const tutor = id(),
+    user = id(),
+    payroll = id();
+  await sql.query(
+    "INSERT INTO telegram_links(tenant_id,subject_id,user_id,chat_id,bot_id,subject_type) VALUES($1,$2,$3,101,123,'family'),($1,$2,$3,202,123,'tutor')",
+    [tenantId, tutor, user],
+  );
+  const handler = require('../src/events/payroll').approved({ internal: { get: async () => ({ user_id: user }) } });
+  const event = { event_id: id(), tenant_id: tenantId, data: { tutor_ids: [tutor], payroll_ids: [payroll] } };
+  for (let i = 0; i < 2; i++) await handler(event, { client: sql });
+  const { rows } = await sql.query("SELECT recipient,variables->>'document_id' AS file FROM outbound_messages");
+  assert.deepEqual(rows, [{ recipient: '202', file: payroll }]);
+});
 integration('NTF-24..26 dan NTF-29 membatasi Telegram ke keluarga, tenant dan bot yang terhubung', async (t) => {
   const { tenantId, req, sql, db } = await setup(t);
   const family = id(),
@@ -40,7 +55,7 @@ integration('NTF-24..26 dan NTF-29 membatasi Telegram ke keluarga, tenant dan bo
   const bot = { id: '123', api: { send: async (chat, text) => sent.push({ chat, text }) } };
   const run = () => dispatch({ db, getTelegramBot: async () => bot });
   const handler = familyHandler({ internal: { get: async () => ({ parent_user_id: user }) } });
-  await sql.query('INSERT INTO telegram_links(tenant_id,family_id,parent_user_id,chat_id,bot_id) VALUES($1,$2,$3,789,123)', [
+  await sql.query('INSERT INTO telegram_links(tenant_id,subject_id,user_id,chat_id,bot_id) VALUES($1,$2,$3,789,123)', [
     tenantId,
     family,
     user,
@@ -126,4 +141,39 @@ integration('Kotak masuk dibatasi pengguna dan tenant', async (t) => {
     assert.equal((await inbox.list({ db }, other)).data.length, 0);
     await assert.rejects(inbox.read({ db }, other), { code: 'NOT_FOUND' });
   }
+});
+
+integration('Broadcast, tiket, dan ekspor laporan bekerja dalam tenant', async (t) => {
+  const { db, req, sql, tenantId } = await setup(t);
+  const broadcast = require('../src/modules/broadcasts/broadcasts.service');
+  req.valid.body = {
+    template_code: 'N-05',
+    category: 'utility',
+    segment: { recipients: ['628111111111'] },
+  };
+  const created = await broadcast.create({ db }, req);
+  assert.equal(created.status, 'done');
+  assert.equal((await sql.query('SELECT count(*)::int AS n FROM outbound_messages')).rows[0].n, 1);
+  const report = await broadcast.report({ db }, req.valid.params ? req : { ...req, valid: { params: { id: created.id } } });
+  assert.equal(report.data.length, 1);
+
+  const tickets = require('../src/modules/tickets/tickets.service');
+  req.valid.body = { category: 'billing', subject: 'Tagihan perlu diperiksa' };
+  const ticket = await tickets.create({ db }, req);
+  req.valid.params = { id: ticket.id };
+  req.valid.body = { body: 'Mohon cek nominal tagihan.' };
+  await tickets.message({ db }, req);
+  req.valid.body = { status: 'in_progress', assigned_to: req.auth.userId };
+  const assigned = await tickets.update({ db }, req);
+  assert.equal(assigned.status, 'in_progress');
+
+  const reports = require('../src/modules/reports/reports.service');
+  req.valid.body = { report_type: 'operational', period: '2026-12', format: 'xlsx' };
+  const exportRow = await reports.exportCreate({ db, config: { storage: {} } }, req);
+  assert.equal(exportRow.status, 'queued');
+  req.valid.params = { id: exportRow.id };
+  const status = await reports.exportGet({ db, config: { storage: {} } }, req);
+  assert.equal(status.status, 'queued');
+  assert.equal((await sql.query('SELECT count(*)::int AS n FROM tickets')).rows[0].n, 1);
+  assert.equal((await sql.query('SELECT tenant_id FROM tickets')).rows[0].tenant_id, tenantId);
 });

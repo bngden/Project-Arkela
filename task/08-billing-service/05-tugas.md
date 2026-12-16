@@ -38,10 +38,10 @@ Satu tugas = satu branch `feat/billing-<ID>` dan satu Pull Request (lihat CONTRI
 | BIL-20 | Handler `attendance.disputed` | Event | 🟨 Dikerjakan (Fadly) |
 | BIL-21 | Handler `attendance.resolved` | Event | 🟨 Dikerjakan (Fadly) |
 | BIL-22 | Job `invoice-reminders-and-overdue` (1 jam) | Job | 🟨 Dikerjakan (Fadly) |
-| BIL-23 | Job `monthly-invoices` (1 jam) | Job | ⬜ Belum |
+| BIL-23 | Job `monthly-invoices` (1 jam) | Job | ✅ Selesai (Fadly) |
 | BIL-24 | Job `midtrans-reconciliation` (1 hari) | Job | 🟨 Dikerjakan (Fadly) |
 | BIL-25 | Klien Midtrans — Modul src/integrations/midtrans.js: createSnapTransaction(), verifySignature() memakai sha512 + safeEqual dari @arkela/common, getStatus(order_id). Server key dari env MIDTRANS_SERVER_KEY. | Lainnya | 🟨 Dikerjakan (Fadly) |
-| BIL-26 | PDF invoice & kuitansi — Render HTML -> PDF (Gotenberg/Puppeteer), simpan di MinIO, simpan pdf_key. | Lainnya | ⬜ Belum |
+| BIL-26 | PDF invoice & kuitansi — Render HTML -> PDF (Gotenberg/Puppeteer), simpan di MinIO, simpan pdf_key. | Lainnya | ✅ Selesai (Fadly) |
 
 ## Langkah standar per tugas endpoint
 

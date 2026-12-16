@@ -56,3 +56,24 @@ exports.summary = async ({ internal, db }, req) => {
   await db.withTenant(tenantId, (c) => repo.save(c, [tenantId, period, branch, JSON.stringify(data), incomplete_sources]));
   return { period, data, incomplete_sources };
 };
+
+exports.exportCreate = async ({ db }, req) =>
+  db.withTenant(req.tenantId, (c) =>
+    repo.createExport(c, [
+      req.tenantId,
+      req.valid.body.report_type,
+      JSON.stringify({ period: req.valid.body.period, branch_id: req.valid.body.branch_id || null }),
+      req.valid.body.format,
+      req.auth.userId,
+    ]),
+  ).then((result) => result.rows[0]);
+
+exports.exportGet = async ({ db, config }, req) =>
+  db.withTenant(req.tenantId, async (c) => {
+    const found = await repo.findExport(c, req.tenantId, req.valid.params.id);
+    if (!found.rows.length) throw errors.notFound('Ekspor laporan');
+    const row = found.rows[0];
+    if (row.status !== 'done' || !row.file_key) return row;
+    const { signed } = require('../../documents/storage');
+    return { ...row, url: signed(config.storage, row.file_key), expires_in: 900 };
+  });

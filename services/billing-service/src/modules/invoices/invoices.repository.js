@@ -29,7 +29,12 @@ exports.create = (c, args) =>
 exports.detail = async (c, i) => {
   const args = [i.tenant_id, i.id];
   const items = (await c.query('SELECT * FROM invoice_items WHERE tenant_id=$1 AND invoice_id=$2', args)).rows;
-  const payments = (await c.query('SELECT id,amount,paid_at,method FROM payments WHERE tenant_id=$1 AND invoice_id=$2', args)).rows;
+  const payments = (
+    await c.query(
+      'SELECT p.id,p.amount,p.paid_at,p.method,r.id AS receipt_id,r.number AS receipt_number,r.pdf_key FROM payments p LEFT JOIN receipts r ON r.payment_id=p.id AND r.tenant_id=p.tenant_id WHERE p.tenant_id=$1 AND p.invoice_id=$2',
+      args,
+    )
+  ).rows;
   return { ...i, items, payments };
 };
 exports.item = async (c, i, b, amount) => {
