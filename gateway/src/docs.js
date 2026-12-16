@@ -8,7 +8,10 @@ function mountDocs(app) {
   app.get('/docs/openapi.json', (_req, res) => res.json(spec));
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec, {
     customSiteTitle: 'Arkela API Docs',
-    swaggerOptions: { persistAuthorization: true, tryItOutEnabled: true, docExpansion: 'none', filter: true },
+    swaggerOptions: {
+      // Dev: bila X-Tenant-Slug belum diisi, pakai tenant demo agar login tidak salah dianggap login platform.
+      requestInterceptor: (req) => { if (!req.headers['X-Tenant-Slug']) req.headers['X-Tenant-Slug'] = 'demo'; return req; },
+      persistAuthorization: true, tryItOutEnabled: true, docExpansion: 'none', filter: true },
   }));
 }
 
