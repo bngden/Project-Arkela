@@ -20,12 +20,12 @@ Satu tugas = satu branch `feat/attendance-<ID>` dan satu Pull Request (lihat CON
 | ATT-02 | POST `/api/v1/sessions/:id/check-out` — Check-out | Endpoint (check) | ✅ Selesai |
 | ATT-03 | POST `/api/v1/sessions/:id/report` — Kirim evaluasi 45 detik (pemicu siklus tertutup) | Endpoint (check) | ✅ Selesai |
 | ATT-04 | PATCH `/api/v1/sessions/:id/report` — Ubah evaluasi (maks. 2 jam setelah kirim) | Endpoint (check) | ✅ Selesai |
-| ATT-05 | GET `/api/v1/attendances/monitor` — Monitor presensi hari ini (?date=&branch_id=) | Endpoint (monitor) | ⬜ Belum |
-| ATT-06 | GET `/api/v1/attendances/:sessionId` — Detail presensi: titik, jarak, foto (signed URL 15 menit) | Endpoint (monitor) | ⬜ Belum |
-| ATT-07 | POST `/api/v1/attendances/:sessionId/review` — Setujui/tolak presensi anomali | Endpoint (monitor) | ⬜ Belum |
-| ATT-08 | GET `/api/v1/attendances/reports` — Review jurnal & evaluasi (filter skor < 3) | Endpoint (monitor) | ⬜ Belum |
-| ATT-09 | GET `/api/v1/families/me/reports` — Riwayat laporan belajar anak (Portal Keluarga) | Endpoint (family) | ⬜ Belum |
-| ATT-10 | GET `/internal/stats/attendance` — Statistik presensi per cabang/tentor (laporan) | Endpoint (internal) | ⬜ Belum |
+| ATT-05 | GET `/api/v1/attendances/monitor` — Monitor presensi hari ini (?date=&branch_id=) | Endpoint (monitor) | ✅ Selesai |
+| ATT-06 | GET `/api/v1/attendances/:sessionId` — Detail presensi: titik, jarak, foto (signed URL 15 menit) | Endpoint (monitor) | ✅ Selesai |
+| ATT-07 | POST `/api/v1/attendances/:sessionId/review` — Setujui/tolak presensi anomali | Endpoint (monitor) | ✅ Selesai |
+| ATT-08 | GET `/api/v1/attendances/reports` — Review jurnal & evaluasi (filter skor < 3) | Endpoint (monitor) | ✅ Selesai |
+| ATT-09 | GET `/api/v1/families/me/reports` — Riwayat laporan belajar anak (Portal Keluarga) | Endpoint (family) | ✅ Selesai |
+| ATT-10 | GET `/internal/stats/attendance` — Statistik presensi per cabang/tentor (laporan) | Endpoint (internal) | ✅ Selesai |
 | ATT-11 | Handler `session.rescheduled` | Event | ⬜ Belum |
 | ATT-12 | Handler `session.cancelled` | Event | ⬜ Belum |
 | ATT-13 | Job `detect-no-show-and-auto-checkout` (10 menit) | Job | ⬜ Belum |
