@@ -78,4 +78,85 @@ async function getTutorWorkloads(client, tutorIds, at = new Date()) {
   return rows;
 }
 
-module.exports = { findByContract, nextNumber, insertJobOrder, listJobOrders, findJobOrder, listApplicants, getTutorWorkloads };
+async function listOpenOrdersForTutor(client) {
+  const { rows } = await client.query(
+    `SELECT * FROM job_orders
+      WHERE status = 'open' AND apply_deadline > now()
+      ORDER BY created_at DESC, id DESC`,
+  );
+  return rows;
+}
+
+async function findJobOrderByCode(client, code) {
+  const { rows } = await client.query('SELECT id, code, status FROM job_orders WHERE code = $1', [code]);
+  return rows[0] || null;
+}
+
+async function lockJobOrder(client, id) {
+  const { rows } = await client.query('SELECT * FROM job_orders WHERE id = $1 FOR UPDATE', [id]);
+  return rows[0] || null;
+}
+
+async function findApplication(client, jobOrderId, tutorId) {
+  const { rows } = await client.query(
+    'SELECT * FROM job_applications WHERE job_order_id = $1 AND tutor_id = $2 FOR UPDATE',
+    [jobOrderId, tutorId],
+  );
+  return rows[0] || null;
+}
+
+async function findApplicationById(client, jobOrderId, applicationId) {
+  const { rows } = await client.query(
+    'SELECT * FROM job_applications WHERE job_order_id = $1 AND id = $2 FOR UPDATE',
+    [jobOrderId, applicationId],
+  );
+  return rows[0] || null;
+}
+
+async function insertApplication(client, { id, tenantId, jobOrderId, tutorId, note, proposedTime }) {
+  const { rows } = await client.query(
+    `INSERT INTO job_applications (id, tenant_id, job_order_id, tutor_id, note, proposed_time)
+     VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
+    [id, tenantId, jobOrderId, tutorId, note || null, proposedTime || null],
+  );
+  return rows[0];
+}
+
+async function withdrawApplication(client, applicationId) {
+  const { rows } = await client.query(
+    `UPDATE job_applications SET status = 'withdrawn'
+      WHERE id = $1 AND status = 'submitted' RETURNING *`, [applicationId],
+  );
+  return rows[0] || null;
+}
+
+async function fillJobOrder(client, jobOrderId, tutorId) {
+  const { rows } = await client.query(
+    `UPDATE job_orders SET status = 'filled', filled_tutor_id = $2
+      WHERE id = $1 AND status = 'open' RETURNING *`, [jobOrderId, tutorId],
+  );
+  return rows[0] || null;
+}
+
+async function acceptApplication(client, applicationId) {
+  const { rows } = await client.query(
+    `UPDATE job_applications SET status = 'accepted'
+      WHERE id = $1 AND status = 'submitted' RETURNING *`, [applicationId],
+  );
+  return rows[0] || null;
+}
+
+async function rejectOtherApplications(client, jobOrderId, tutorId) {
+  const { rows } = await client.query(
+    `UPDATE job_applications SET status = 'rejected'
+      WHERE job_order_id = $1 AND tutor_id <> $2 AND status = 'submitted'
+      RETURNING tutor_id`, [jobOrderId, tutorId],
+  );
+  return rows.map((row) => row.tutor_id);
+}
+
+module.exports = {
+  findByContract, nextNumber, insertJobOrder, listJobOrders, findJobOrder, listApplicants, getTutorWorkloads,
+  listOpenOrdersForTutor, findJobOrderByCode, lockJobOrder, findApplication, findApplicationById,
+  insertApplication, withdrawApplication, fillJobOrder, acceptApplication, rejectOtherApplications,
+};

@@ -20,12 +20,12 @@ Satu tugas = satu branch `feat/scheduling-<ID>` dan satu Pull Request (lihat CON
 | SCH-02 | GET `/api/v1/job-orders` — Daftar tiket + jumlah pelamar | Endpoint (job-orders) | ✅ Selesai |
 | SCH-03 | GET `/api/v1/job-orders/:id/applications` — Pelamar tersaring & terurut (jarak, rating, beban) | Endpoint (job-orders) | ✅ Selesai |
 | SCH-04 | GET `/api/v1/job-orders/:id/broadcast-text` — Teks 'Salin Format Siaran WA' (SRS Tabel 5.5) | Endpoint (job-orders) | ✅ Selesai |
-| SCH-05 | GET `/api/v1/tutor/job-orders` — Lowongan yang memenuhi syarat untuk tentor login | Endpoint (job-orders) | ⬜ Belum |
-| SCH-06 | POST `/api/v1/job-orders/:id/applications` — Tentor melamar | Endpoint (job-orders) | ⬜ Belum |
-| SCH-07 | POST `/api/v1/job-orders/:id/applications/:applicationId/withdraw` — Tarik lamaran (selama tiket open) | Endpoint (job-orders) | ⬜ Belum |
-| SCH-08 | POST `/api/v1/job-orders/:id/assign` — Tetapkan tentor | Endpoint (job-orders) | ⬜ Belum |
-| SCH-09 | GET `/j/:code` — Tautan lamaran dari siaran WhatsApp (magic apply link) | Endpoint (job-orders) | ⬜ Belum |
-| SCH-10 | POST `/api/v1/contracts/:id/schedule/confirm` — Kunci jadwal tentatif & bangkitkan sesi | Endpoint (schedules) | ⬜ Belum |
+| SCH-05 | GET `/api/v1/tutor/job-orders` — Lowongan yang memenuhi syarat untuk tentor login | Endpoint (job-orders) | ✅ Selesai |
+| SCH-06 | POST `/api/v1/job-orders/:id/applications` — Tentor melamar | Endpoint (job-orders) | ✅ Selesai |
+| SCH-07 | POST `/api/v1/job-orders/:id/applications/:applicationId/withdraw` — Tarik lamaran (selama tiket open) | Endpoint (job-orders) | ✅ Selesai |
+| SCH-08 | POST `/api/v1/job-orders/:id/assign` — Tetapkan tentor | Endpoint (job-orders) | ✅ Selesai |
+| SCH-09 | GET `/j/:code` — Tautan lamaran dari siaran WhatsApp (magic apply link) | Endpoint (job-orders) | ✅ Selesai |
+| SCH-10 | POST `/api/v1/contracts/:id/schedule/confirm` — Kunci jadwal tentatif & bangkitkan sesi | Endpoint (schedules) | ✅ Selesai |
 | SCH-11 | GET `/api/v1/sessions` — Kalender/monitor sesi (?date=&from=&to=&branch_id=&tutor_id=&status=) | Endpoint (sessions) | ⬜ Belum |
 | SCH-12 | GET `/api/v1/tutor/sessions` — Jadwal tentor (hari ini / rentang) | Endpoint (sessions) | ⬜ Belum |
 | SCH-13 | GET `/api/v1/sessions/:id` — Detail sesi (dibatasi kepemilikan) | Endpoint (sessions) | ⬜ Belum |
