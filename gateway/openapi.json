@@ -1,0 +1,4891 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Arkela API Gateway",
+    "version": "1.0.0",
+    "description": "Dokumentasi interaktif (hanya mode development). Dibangkitkan dari task/*/02-api.md. Langkah: panggil `POST /api/v1/auth/login`, salin `access_token`, klik **Authorize**, isi token dan `X-Tenant-Slug` (mis. `demo`)."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Identity"
+    },
+    {
+      "name": "Tenant"
+    },
+    {
+      "name": "Master Data"
+    },
+    {
+      "name": "CRM & Contract"
+    },
+    {
+      "name": "Scheduling"
+    },
+    {
+      "name": "Attendance"
+    },
+    {
+      "name": "Billing"
+    },
+    {
+      "name": "Payroll"
+    },
+    {
+      "name": "Notification"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "tenantSlug": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Tenant-Slug",
+        "description": "Hanya dipakai mode development, mis. demo"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": [],
+      "tenantSlug": []
+    }
+  ],
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "IDN-01 — Login email + kata sandi",
+        "description": "**Akses:** Publik  \n**Status implementasi:** ✅ Fondasi\n\n`POST /api/v1/auth/login` · Modul `auth` · Akses: Publik\n\nTenant diambil dari header X-Tenant-Id (diisi gateway dari host). Tanpa tenant = login Konsol Platform (hanya super_admin). Gagal 5x -> akun terkunci 15 menit (ACCOUNT_LOCKED). Catat login_audits.\n\nContoh request:\n\n```json\n{ \"email\": \"owner@demo.arkela.local\", \"password\": \"Owner#12345\" }\n```\n\nContoh respons:\n\n```json\n{ \"access_token\": \"eyJ...\", \"token_type\": \"Bearer\", \"expires_in\": 900, \"refresh_token\": \"q3l...\", \"user\": { \"id\": \"...\", \"tenant_id\": \"...\", \"roles\": [\"owner\"] } }\n```",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/otp/request": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "IDN-02 — Minta OTP WhatsApp (Tentor)",
+        "description": "**Akses:** Publik  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/auth/otp/request` · Modul `auth` · Akses: Publik\n\nValidasi nomor terdaftar sebagai user tenant berperan tutor. Batas 3 permintaan/10 menit/nomor. Simpan hash OTP (otp_codes), terbitkan event auth.otp_requested (berisi kode, hanya di jaringan internal). Selalu jawab 202 agar nomor tidak bisa ditebak.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/otp/verify": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "IDN-03 — Tukar OTP dengan token",
+        "description": "**Akses:** Publik  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/auth/otp/verify` · Modul `auth` · Akses: Publik\n\nMaks. 5 percobaan per OTP. OTP sekali pakai. Sesi perangkat 30 hari (refresh token).",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/magic-link/consume": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "IDN-04 — Tukar magic link dengan token",
+        "description": "**Akses:** Publik  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/auth/magic-link/consume` · Modul `auth` · Akses: Publik\n\nToken sekali pakai, berlaku 24 jam, ditolak bila revoked_at terisi. Sesi portal 30 hari.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "IDN-05 — Rotasi refresh token",
+        "description": "**Akses:** Publik  \n**Status implementasi:** ✅ Fondasi\n\n`POST /api/v1/auth/refresh` · Modul `auth` · Akses: Publik\n\nRefresh token lama dicabut dan diganti (replaced_by). Pemakaian ulang token yang sudah dirotasi = indikasi pencurian: cabut seluruh family_id.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "IDN-06 — Cabut refresh token perangkat",
+        "description": "**Akses:** Semua pengguna login  \n**Status implementasi:** ✅ Fondasi\n\n`POST /api/v1/auth/logout` · Modul `auth` · Akses: Semua pengguna login",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{id}/magic-link": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "IDN-07 — Terbitkan magic link untuk Orang Tua/Siswa",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/users/:id/magic-link` · Modul `auth` · Akses: Owner, Admin/Manajer\n\nMembuat magic_link_tokens dan event auth.magic_link_issued (Notification mengirim via WhatsApp).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "IDN-08 — Profil login, peran, izin, cabang",
+        "description": "**Akses:** Semua pengguna login  \n**Status implementasi:** ✅ Fondasi\n\n`GET /api/v1/me` · Modul `users` · Akses: Semua pengguna login",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "IDN-09 — Daftar staf tenant",
+        "description": "**Akses:** Owner  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/users` · Modul `users` · Akses: Owner",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "IDN-10 — Undang staf (Admin/Manajer)",
+        "description": "**Akses:** Owner  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/users` · Modul `users` · Akses: Owner\n\nBuat user status invited + magic link aktivasi via email/WhatsApp. Cek batas paket tidak diperlukan untuk staf.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{id}/roles": {
+      "put": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "IDN-11 — Ubah peran & izin staf",
+        "description": "**Akses:** Owner  \n**Status implementasi:** ⬜ Belum\n\n`PUT /api/v1/users/:id/roles` · Modul `users` · Akses: Owner\n\nNaikkan users.token_version, tulis Redis tv:<user_id>, terbitkan user.roles_changed. Token lama langsung ditolak gateway (TOKEN_REVOKED).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{id}/branches": {
+      "put": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "IDN-12 — Atur penugasan cabang staf",
+        "description": "**Akses:** Owner  \n**Status implementasi:** ⬜ Belum\n\n`PUT /api/v1/users/:id/branches` · Modul `users` · Akses: Owner\n\nGanti isi staff_branch_assignments; naikkan token_version agar klaim bids diperbarui.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{id}/deactivate": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "IDN-13 — Nonaktifkan akun",
+        "description": "**Akses:** Owner  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/users/:id/deactivate` · Modul `users` · Akses: Owner\n\nStatus deactivated, cabut semua refresh token, naikkan token_version, event user.deactivated.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/jwks.json": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "IDN-16 — Kunci publik JWT (JWKS)",
+        "description": "**Akses:** Publik  \n**Status implementasi:** ✅ Fondasi\n\n`GET /.well-known/jwks.json` · Modul `internal` · Akses: Publik",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "security": []
+      }
+    },
+    "/platform/api/v1/tenants": {
+      "post": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "TNT-01 — Registrasi tenant baru",
+        "description": "**Akses:** Super Admin  \n**Status implementasi:** ⬜ Belum\n\n`POST /platform/api/v1/tenants` · Modul `platform-tenants` · Akses: Super Admin · Wajib header `Idempotency-Key`\n\nValidasi slug (3-30, huruf kecil/angka/tanda hubung, bukan kata cadangan admin/api/www/app/mail/help/status). Satu transaksi: tenants(trial, trial_ends_at +14 hari), branches 'Cabang Utama', subscriptions, outbox tenant.created. Lalu panggil Identity POST /internal/users untuk Owner; gagal -> owner_pending=true dan job TNT-15 mencoba ulang.\n\nContoh request:\n\n```json\n{ \"name\": \"Bimbel Cerdas\", \"slug\": \"cerdas\", \"owner_name\": \"Budi\", \"owner_email\": \"budi@cerdas.id\", \"owner_phone\": \"6281234567890\", \"city\": \"Yogyakarta\", \"timezone\": \"Asia/Jakarta\", \"plan_code\": \"reguler\", \"start_date\": \"2026-12-10\" }\n```",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "TNT-02 — Daftar tenant + filter status",
+        "description": "**Akses:** Super Admin  \n**Status implementasi:** ⬜ Belum\n\n`GET /platform/api/v1/tenants` · Modul `platform-tenants` · Akses: Super Admin",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/platform/api/v1/tenants/{id}/status": {
+      "patch": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "TNT-03 — Ubah status tenant",
+        "description": "**Akses:** Super Admin  \n**Status implementasi:** ⬜ Belum\n\n`PATCH /platform/api/v1/tenants/:id/status` · Modul `platform-tenants` · Akses: Super Admin\n\nValidasi mesin status 'tenant'. Catat tenant_status_histories + platform_audit_logs. Terbitkan tenant.status_changed.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/plans": {
+      "post": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "TNT-04 — Buat/ubah paket langganan",
+        "description": "**Akses:** Super Admin  \n**Status implementasi:** ⬜ Belum\n\n`POST /platform/api/v1/plans` · Modul `platform-tenants` · Akses: Super Admin\n\nPerubahan harga hanya berlaku periode berikutnya (subscriptions menyimpan price_snapshot).",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platform/api/v1/subscription-invoices/{id}/mark-paid": {
+      "post": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "TNT-05 — Verifikasi pembayaran langganan",
+        "description": "**Akses:** Super Admin  \n**Status implementasi:** ⬜ Belum\n\n`POST /platform/api/v1/subscription-invoices/:id/mark-paid` · Modul `platform-tenants` · Akses: Super Admin\n\nInvoice paid -> perpanjang periode; tenant past_due/suspended -> active.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/branches": {
+      "get": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "TNT-06 — Daftar cabang sesuai cakupan",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/branches` · Modul `branches` · Akses: Owner, Admin/Manajer\n\nAdmin hanya melihat cabang di klaim bids (pakai branchScope(req)).",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "TNT-07 — Tambah cabang",
+        "description": "**Akses:** Owner  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/branches` · Modul `branches` · Akses: Owner\n\nCek batas paket (max_branches) -> PLAN_LIMIT_REACHED. Kode cabang unik per tenant (dipakai nomor kontrak & invoice).",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/branches/{id}": {
+      "patch": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "TNT-08 — Ubah cabang (alamat, koordinat, jam operasional)",
+        "description": "**Akses:** Owner  \n**Status implementasi:** ⬜ Belum\n\n`PATCH /api/v1/branches/:id` · Modul `branches` · Akses: Owner\n\nTerbitkan branch.updated.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/branches/{id}/rooms": {
+      "post": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "TNT-09 — Tambah ruangan",
+        "description": "**Akses:** Owner, Admin/Manajer (+ izin rooms:manage untuk Admin)  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/branches/:id/rooms` · Modul `branches` · Akses: Owner, Admin/Manajer (+ izin rooms:manage untuk Admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "TNT-10 — Kebijakan operasional efektif",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/settings` · Modul `settings` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "TNT-11 — Ubah kebijakan operasional",
+        "description": "**Akses:** Owner  \n**Status implementasi:** ⬜ Belum\n\n`PUT /api/v1/settings` · Modul `settings` · Akses: Owner\n\nValidasi rentang nilai sesuai SRS FR-OWN-07 (mis. radius 50-1.000 m). Terbitkan settings.updated.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/features": {
+      "get": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "TNT-12 — Daftar fitur aktif tenant",
+        "description": "**Akses:** Semua pengguna tenant  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/me/features` · Modul `settings` · Akses: Semua pengguna tenant\n\nNilai efektif = override tenant > modul paket > default global (FR-SA-05).",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/public/v1/site": {
+      "get": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "TNT-13 — Konten Web Company Profile per host",
+        "description": "**Akses:** Publik  \n**Status implementasi:** ⬜ Belum\n\n`GET /public/v1/site` · Modul `site` · Akses: Publik\n\nTenant dari X-Tenant-Id (gateway). Tenant suspended -> kembalikan mode pemeliharaan.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/site/settings": {
+      "put": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "TNT-14 — Ubah konten situs",
+        "description": "**Akses:** Owner  \n**Status implementasi:** ⬜ Belum\n\n`PUT /api/v1/site/settings` · Modul `site` · Akses: Owner",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tutors": {
+      "get": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-01 — Daftar & filter tentor (status, mapel, jenjang, kecamatan)",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/tutors` · Modul `tutors` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-02 — Tambah tentor (status pending)",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/tutors` · Modul `tutors` · Akses: Owner, Admin/Manajer\n\nBuat akun login via Identity /internal/users (role tutor, phone). Nomor rekening & NIK dienkripsi AES-256-GCM.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tutors/{id}": {
+      "get": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-03 — Detail tentor",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/tutors/:id` · Modul `tutors` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-04 — Ubah profil, tingkatan, area layanan",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`PATCH /api/v1/tutors/:id` · Modul `tutors` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tutors/{id}/status": {
+      "patch": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-05 — Approve/suspend/block/archive",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`PATCH /api/v1/tutors/:id/status` · Modul `tutors` · Akses: Owner, Admin/Manajer\n\nMesin status 'tutor'. Approve dicek terhadap batas paket max_active_tutors. Terbitkan tutor.status_changed.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tutors/{id}/competencies": {
+      "put": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-06 — Atur kompetensi mapel-jenjang",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`PUT /api/v1/tutors/:id/competencies` · Modul `tutors` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tutor/profile": {
+      "get": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-07 — Profil diri tentor (PWA)",
+        "description": "**Akses:** Tentor  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/tutor/profile` · Modul `tutors` · Akses: Tentor",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/tutors/{id}/availabilities": {
+      "put": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-08 — Atur ketersediaan mingguan (FR-TTR-04)",
+        "description": "**Akses:** Tentor, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`PUT /api/v1/tutors/:id/availabilities` · Modul `tutors` · Akses: Tentor, Admin/Manajer\n\nTentor hanya boleh mengubah miliknya sendiri.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/families": {
+      "get": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-09 — Daftar keluarga",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/families` · Modul `families` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-10 — Buat keluarga + alamat",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/families` · Modul `families` · Akses: Owner, Admin/Manajer\n\nGeokode alamat via Google; bila API gagal, izinkan pin manual (SRS Tabel 10.1). Simpan consent (UU PDP).",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/families/{id}": {
+      "get": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-11 — Detail keluarga + anak",
+        "description": "**Akses:** Owner, Admin/Manajer, Orang Tua  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/families/:id` · Modul `families` · Akses: Owner, Admin/Manajer, Orang Tua\n\nOrang tua hanya keluarganya sendiri (cocokkan parent_user_id dengan req.auth.userId).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/families/{id}/addresses": {
+      "post": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-12 — Tambah alamat keluarga",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/families/:id/addresses` · Modul `families` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/students": {
+      "post": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-13 — Tambah siswa",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/students` · Modul `families` · Akses: Owner, Admin/Manajer\n\nCek batas paket max_active_students. Terbitkan student.created.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/students/{id}": {
+      "patch": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-14 — Ubah siswa & profil pedagogis",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`PATCH /api/v1/students/:id` · Modul `families` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/levels": {
+      "get": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-15 — Daftar jenjang",
+        "description": "**Akses:** Semua pengguna tenant  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/levels` · Modul `academics` · Akses: Semua pengguna tenant",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/subjects": {
+      "get": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-16 — Daftar mapel",
+        "description": "**Akses:** Semua pengguna tenant  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/subjects` · Modul `academics` · Akses: Semua pengguna tenant",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/topics": {
+      "get": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-17 — Bank bab per mapel-jenjang (untuk evaluasi 45 detik)",
+        "description": "**Akses:** Semua pengguna tenant  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/topics` · Modul `academics` · Akses: Semua pengguna tenant",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/packages": {
+      "get": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-18 — Daftar paket belajar",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/packages` · Modul `academics` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-19 — Buat paket belajar & tarif",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/packages` · Modul `academics` · Akses: Owner, Admin/Manajer\n\nMode online -> transport 0. Terbitkan package.updated saat diubah.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/v1/packages": {
+      "get": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-20 — Katalog program untuk Web Company Profile",
+        "description": "**Akses:** Publik  \n**Status implementasi:** ⬜ Belum\n\n`GET /public/v1/packages` · Modul `academics` · Akses: Publik",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/holidays": {
+      "post": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-21 — Tambah libur lembaga/cabang",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/holidays` · Modul `academics` · Akses: Owner, Admin/Manajer",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/imports": {
+      "post": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-22 — Unggah XLSX untuk pratinjau",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/imports` · Modul `imports` · Akses: Owner, Admin/Manajer\n\nMaks. 5.000 baris. Validasi per baris; hasil pratinjau + daftar galat.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/imports/{id}/confirm": {
+      "post": {
+        "tags": [
+          "Master Data"
+        ],
+        "summary": "MDS-23 — Konfirmasi impor (berjalan di latar)",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/imports/:id/confirm` · Modul `imports` · Akses: Owner, Admin/Manajer\n\nTransaksional per batch; baris galat tidak menghentikan baris valid. Sisa kuota hasil impor diteruskan ke Billing (reason migration) via /internal.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/v1/leads": {
+      "post": {
+        "tags": [
+          "CRM & Contract"
+        ],
+        "summary": "CRM-01 — Formulir pendaftaran/booking trial dari situs publik",
+        "description": "**Akses:** Publik  \n**Status implementasi:** ⬜ Belum\n\n`POST /public/v1/leads` · Modul `leads` · Akses: Publik\n\nTenant dari X-Tenant-Id (gateway). Wajib captcha + rate limit. Sumber = website.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/leads": {
+      "get": {
+        "tags": [
+          "CRM & Contract"
+        ],
+        "summary": "CRM-02 — Papan kanban prospek + filter cabang/sumber/status",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/leads` · Modul `leads` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CRM & Contract"
+        ],
+        "summary": "CRM-03 — Input prospek manual (Instagram, rujukan, walk-in, dll.)",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/leads` · Modul `leads` · Akses: Owner, Admin/Manajer",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/leads/{id}": {
+      "patch": {
+        "tags": [
+          "CRM & Contract"
+        ],
+        "summary": "CRM-04 — Ubah status/catatan prospek",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`PATCH /api/v1/leads/:id` · Modul `leads` · Akses: Owner, Admin/Manajer\n\nMesin status 'lead'. converted -> panggil Master Data /internal/families-with-students lalu terbitkan lead.converted dan kembalikan draf kontrak terisi sebagian.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trials": {
+      "post": {
+        "tags": [
+          "CRM & Contract"
+        ],
+        "summary": "CRM-05 — Jadwalkan trial class (kontrak is_trial, kuota 1)",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/trials` · Modul `leads` · Akses: Owner, Admin/Manajer",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trials/{id}/evaluation": {
+      "post": {
+        "tags": [
+          "CRM & Contract"
+        ],
+        "summary": "CRM-06 — Isi evaluasi trial (FR-ADM-08)",
+        "description": "**Akses:** Tentor, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/trials/:id/evaluation` · Modul `leads` · Akses: Tentor, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/contracts": {
+      "post": {
+        "tags": [
+          "CRM & Contract"
+        ],
+        "summary": "CRM-07 — Buat kontrak kelas",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/contracts` · Modul `contracts` · Akses: Owner, Admin/Manajer · Wajib header `Idempotency-Key`\n\nAmbil paket dari Master Data (snapshot harga). Cek bentrok ke Scheduling /internal/conflict-check sebelum simpan. Satu transaksi: contracts, contract_students, contract_subjects, riwayat status, outbox contract.created. Status: open (tanpa tentor), tentative (tentor ada, jadwal tentatif), active (tentor + jadwal terkunci).\n\nContoh request:\n\n```json\n{ \"branch_id\": \"...\", \"family_id\": \"...\", \"student_ids\": [\"...\"], \"package_id\": \"...\", \"subject_ids\": [\"...\"], \"mode\": \"home_visit\", \"family_address_id\": \"...\", \"schedule_type\": \"fixed\", \"schedule\": [{ \"weekday\": 1, \"start_time\": \"16:00\", \"end_time\": \"17:30\" }], \"start_date\": \"2026-12-14\", \"tutor_id\": null, \"custom_price_per_session\": null, \"custom_price_reason\": null }\n```\n\nContoh respons:\n\n```json\n{ \"id\": \"...\", \"code\": \"JKS-2612-0042\", \"status\": \"open\" }\n```",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "CRM & Contract"
+        ],
+        "summary": "CRM-08 — Daftar kontrak + filter status/cabang/tentor",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/contracts` · Modul `contracts` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/contracts/{id}": {
+      "get": {
+        "tags": [
+          "CRM & Contract"
+        ],
+        "summary": "CRM-09 — Detail kontrak",
+        "description": "**Akses:** Owner, Admin/Manajer, Orang Tua  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/contracts/:id` · Modul `contracts` · Akses: Owner, Admin/Manajer, Orang Tua\n\nOrang tua hanya kontrak keluarganya (cek family_id milik parent).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "CRM & Contract"
+        ],
+        "summary": "CRM-10 — Ubah tentor permanen / harga (wajib alasan)",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`PATCH /api/v1/contracts/:id` · Modul `contracts` · Akses: Owner, Admin/Manajer\n\nPerubahan tentor permanen hanya memengaruhi sesi mendatang (effective_from). Diskon di atas batas butuh persetujuan Owner (Fase 2). Terbitkan contract.updated.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/contracts/{id}/cancel": {
+      "post": {
+        "tags": [
+          "CRM & Contract"
+        ],
+        "summary": "CRM-11 — Batalkan kontrak dengan alasan",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/contracts/:id/cancel` · Modul `contracts` · Akses: Owner, Admin/Manajer\n\nTerbitkan contract.cancelled (Scheduling membatalkan sesi mendatang, Billing void invoice draf).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/contracts/{id}/job-order": {
+      "post": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-01 — Publikasikan kontrak (status open) ke Bursa",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/contracts/:id/job-order` · Modul `job-orders` · Akses: Owner, Admin/Manajer\n\nAmbil tentor layak dari Master Data. Simpan job_orders (kode {prefiks}-{urut}). Terbitkan job_order.opened berisi eligible_tutor_ids. Tiket hanya memuat kecamatan & jenjang.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/job-orders": {
+      "get": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-02 — Daftar tiket + jumlah pelamar",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/job-orders` · Modul `job-orders` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/job-orders/{id}/applications": {
+      "get": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-03 — Pelamar tersaring & terurut (jarak, rating, beban)",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/job-orders/:id/applications` · Modul `job-orders` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-06 — Tentor melamar",
+        "description": "**Akses:** Tentor  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/job-orders/:id/applications` · Modul `job-orders` · Akses: Tentor\n\nCek kelayakan ulang; satu lamaran per tentor per tiket (UNIQUE); hanya saat tiket open.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/job-orders/{id}/broadcast-text": {
+      "get": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-04 — Teks 'Salin Format Siaran WA' (SRS Tabel 5.5)",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/job-orders/:id/broadcast-text` · Modul `job-orders` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/tutor/job-orders": {
+      "get": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-05 — Lowongan yang memenuhi syarat untuk tentor login",
+        "description": "**Akses:** Tentor  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/tutor/job-orders` · Modul `job-orders` · Akses: Tentor",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/job-orders/{id}/applications/{applicationId}/withdraw": {
+      "post": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-07 — Tarik lamaran (selama tiket open)",
+        "description": "**Akses:** Tentor  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/job-orders/:id/applications/:applicationId/withdraw` · Modul `job-orders` · Akses: Tentor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "applicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/job-orders/{id}/assign": {
+      "post": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-08 — Tetapkan tentor",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/job-orders/:id/assign` · Modul `job-orders` · Akses: Owner, Admin/Manajer\n\nCek bentrok tentor terhadap pola jadwal kontrak (bila fixed). Tiket filled, lamaran lain rejected, terbitkan job_order.filled. Tiket harus hilang dari Bursa < 10 detik.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/j/{code}": {
+      "get": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-09 — Tautan lamaran dari siaran WhatsApp (magic apply link)",
+        "description": "**Akses:** Publik  \n**Status implementasi:** ⬜ Belum\n\n`GET /j/:code` · Modul `job-orders` · Akses: Publik\n\nRedirect ke PWA; tampilkan 'Terisi' bila tiket sudah filled.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/contracts/{id}/schedule/confirm": {
+      "post": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-10 — Kunci jadwal tentatif & bangkitkan sesi",
+        "description": "**Akses:** Owner, Admin/Manajer, Tentor  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/contracts/:id/schedule/confirm` · Modul `schedules` · Akses: Owner, Admin/Manajer, Tentor · Wajib header `Idempotency-Key`\n\nSimpan schedule_patterns; bangkitkan sesi; geofence aktif pada jam tersebut. Terbitkan schedule.confirmed + session.generated.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions": {
+      "get": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-11 — Kalender/monitor sesi (?date=&from=&to=&branch_id=&tutor_id=&status=)",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/sessions` · Modul `sessions` · Akses: Owner, Admin/Manajer\n\nAdmin dibatasi cabang di klaim bids.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/tutor/sessions": {
+      "get": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-12 — Jadwal tentor (hari ini / rentang)",
+        "description": "**Akses:** Tentor  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/tutor/sessions` · Modul `sessions` · Akses: Tentor",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{id}": {
+      "get": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-13 — Detail sesi (dibatasi kepemilikan)",
+        "description": "**Akses:** Owner, Admin/Manajer, Tentor, Orang Tua, Siswa  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/sessions/:id` · Modul `sessions` · Akses: Owner, Admin/Manajer, Tentor, Orang Tua, Siswa",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{id}/reschedule": {
+      "post": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-14 — Pindah jadwal satu sesi",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/sessions/:id/reschedule` · Modul `sessions` · Akses: Owner, Admin/Manajer · Wajib header `Idempotency-Key`\n\nSatu transaksi: sesi baru (rescheduled_from_id), sesi lama rescheduled, riwayat, outbox session.rescheduled. Bentrok -> SCHEDULE_CONFLICT berisi sesi penyebab.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{id}/substitute": {
+      "post": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-15 — Ganti tentor untuk satu sesi (substitusi 1-klik)",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/sessions/:id/substitute` · Modul `sessions` · Akses: Owner, Admin/Manajer\n\nis_substitution=true; sesi lain tidak berubah. Honor sesi ini milik tentor pengganti (payload session.reported memakai tutor_id sesi).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-16 — Batalkan sesi",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/sessions/:id/cancel` · Modul `sessions` · Akses: Owner, Admin/Manajer\n\nPembatalan orang tua sebelum batas (default 2 jam) tidak memotong kuota. Terbitkan session.cancelled.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reschedule-requests": {
+      "post": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-17 — Pengajuan pindah jadwal/izin (FR-TTR-11, FR-ORT-08)",
+        "description": "**Akses:** Tentor, Orang Tua  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/reschedule-requests` · Modul `sessions` · Akses: Tentor, Orang Tua",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reschedule-requests/{id}/decide": {
+      "post": {
+        "tags": [
+          "Scheduling"
+        ],
+        "summary": "SCH-18 — Setujui/tolak pengajuan",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/reschedule-requests/:id/decide` · Modul `sessions` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{id}/check-in": {
+      "post": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "ATT-01 — Check-in GPS + swafoto",
+        "description": "**Akses:** Tentor  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/sessions/:id/check-in` · Modul `check` · Akses: Tentor · Wajib header `Idempotency-Key`\n\nBody: lat, lng, accuracy_m, device_time, selfie (base64/multipart), reason (bila di luar radius), samples[] (3 pengambilan). Tombol aktif mulai 30 menit sebelum mulai. Anomali: OUT_OF_RADIUS, LOW_ACCURACY, MOCK_SUSPECTED, LATE, OFFLINE_SYNC. Mode online tanpa geofence. Terbitkan session.checked_in.\n\nContoh request:\n\n```json\n{ \"lat\": -7.7956, \"lng\": 110.3695, \"accuracy_m\": 18, \"device_time\": \"2026-12-14T09:01:10+07:00\", \"selfie_base64\": \"...\", \"samples\": [{ \"lat\": -7.79561, \"lng\": 110.36951, \"accuracy_m\": 25 }] }\n```\n\nContoh respons:\n\n```json\n{ \"session_id\": \"...\", \"status\": \"ongoing\", \"distance_m\": 42, \"anomaly_flags\": [] }\n```",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{id}/check-out": {
+      "post": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "ATT-02 — Check-out",
+        "description": "**Akses:** Tentor  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/sessions/:id/check-out` · Modul `check` · Akses: Tentor · Wajib header `Idempotency-Key`\n\nMinimal 50% durasi atau wajib alasan. Validasi lokasi sama seperti check-in. Terbitkan session.checked_out.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{id}/report": {
+      "post": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "ATT-03 — Kirim evaluasi 45 detik (pemicu siklus tertutup)",
+        "description": "**Akses:** Tentor  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/sessions/:id/report` · Modul `check` · Akses: Tentor · Wajib header `Idempotency-Key`\n\nSatu transaksi: session_reports, student_evaluations, session_runs.status=reported, outbox session.reported. Editable 2 jam (laporan WA tidak dikirim ulang).\n\nContoh request:\n\n```json\n{ \"subject_id\": \"...\", \"topic_id\": \"...\", \"material_notes\": \"Bab 3 pecahan\", \"photo_keys\": [], \"students\": [{ \"student_id\": \"...\", \"attendance\": \"present\", \"understanding_score\": 4, \"exercise_score\": 85, \"note_for_parent\": \"Sudah paham penjumlahan pecahan.\" }] }\n```",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "ATT-04 — Ubah evaluasi (maks. 2 jam setelah kirim)",
+        "description": "**Akses:** Tentor  \n**Status implementasi:** ⬜ Belum\n\n`PATCH /api/v1/sessions/:id/report` · Modul `check` · Akses: Tentor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/attendances/monitor": {
+      "get": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "ATT-05 — Monitor presensi hari ini (?date=&branch_id=)",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/attendances/monitor` · Modul `monitor` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/attendances/{sessionId}": {
+      "get": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "ATT-06 — Detail presensi: titik, jarak, foto (signed URL 15 menit)",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/attendances/:sessionId` · Modul `monitor` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/attendances/{sessionId}/review": {
+      "post": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "ATT-07 — Setujui/tolak presensi anomali",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/attendances/:sessionId/review` · Modul `monitor` · Akses: Owner, Admin/Manajer\n\nReject -> session_runs disputed + attendance.disputed (Billing kembalikan kuota, Payroll tahan honor). Approve dari disputed -> attendance.resolved.",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/attendances/reports": {
+      "get": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "ATT-08 — Review jurnal & evaluasi (filter skor < 3)",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/attendances/reports` · Modul `monitor` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/families/me/reports": {
+      "get": {
+        "tags": [
+          "Attendance"
+        ],
+        "summary": "ATT-09 — Riwayat laporan belajar anak (Portal Keluarga)",
+        "description": "**Akses:** Orang Tua, Siswa  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/families/me/reports` · Modul `family` · Akses: Orang Tua, Siswa",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/invoices": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "BIL-01 — Daftar invoice (orang tua: milik keluarganya)",
+        "description": "**Akses:** Owner, Admin/Manajer, Orang Tua  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/invoices` · Modul `invoices` · Akses: Owner, Admin/Manajer, Orang Tua\n\nAdmin perlu izin finance:manage untuk melihat seluruh invoice; orang tua dibatasi family_id miliknya.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "BIL-03 — Buat invoice draf manual",
+        "description": "**Akses:** Owner, Admin/Manajer (+ izin finance:manage untuk Admin)  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/invoices` · Modul `invoices` · Akses: Owner, Admin/Manajer (+ izin finance:manage untuk Admin)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{id}": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "BIL-02 — Detail invoice + item + pembayaran",
+        "description": "**Akses:** Owner, Admin/Manajer, Orang Tua  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/invoices/:id` · Modul `invoices` · Akses: Owner, Admin/Manajer, Orang Tua",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{id}/items": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "BIL-04 — Tambah item/potongan pada draf",
+        "description": "**Akses:** Owner, Admin/Manajer (+ izin finance:manage untuk Admin)  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/invoices/:id/items` · Modul `invoices` · Akses: Owner, Admin/Manajer (+ izin finance:manage untuk Admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{id}/issue": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "BIL-05 — Terbitkan invoice (nomor final, PDF, event invoice.issued)",
+        "description": "**Akses:** Owner, Admin/Manajer (+ izin finance:manage untuk Admin)  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/invoices/:id/issue` · Modul `invoices` · Akses: Owner, Admin/Manajer (+ izin finance:manage untuk Admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{id}/void": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "BIL-06 — Void invoice (koreksi = void + terbit ulang)",
+        "description": "**Akses:** Owner, Admin/Manajer (+ izin finance:manage untuk Admin)  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/invoices/:id/void` · Modul `invoices` · Akses: Owner, Admin/Manajer (+ izin finance:manage untuk Admin)\n\nInvoice issued tidak dapat diedit. Void tetap tercatat dengan nomor asli dan tidak masuk laporan pendapatan.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{id}/payments": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "BIL-07 — Catat & verifikasi transfer manual",
+        "description": "**Akses:** Owner, Admin/Manajer (+ izin finance:manage untuk Admin)  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/invoices/:id/payments` · Modul `payments` · Akses: Owner, Admin/Manajer (+ izin finance:manage untuk Admin) · Wajib header `Idempotency-Key`\n\nCicilan diperbolehkan; kuota bertambah hanya setelah lunas (kecuali kuota proporsional diaktifkan Owner). Lunas -> kuitansi + invoice.paid.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{id}/payment-intents": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "BIL-08 — Buat transaksi Midtrans Snap (Fase 2)",
+        "description": "**Akses:** Orang Tua  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/invoices/:id/payment-intents` · Modul `payments` · Akses: Orang Tua · Wajib header `Idempotency-Key`\n\norder_id = {invoice_id}-{attempt} unik; gross_amount = sisa tagihan. Server key hanya di Billing.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pay/{token}": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "BIL-09 — Halaman/redirect pembayaran dari tautan WhatsApp",
+        "description": "**Akses:** Publik  \n**Status implementasi:** ⬜ Belum\n\n`GET /pay/:token` · Modul `payments` · Akses: Publik\n\ntoken = pay_token invoice (hash disimpan). Kedaluwarsa saat invoice paid/void.",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/webhooks/midtrans": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "BIL-10 — Notifikasi HTTP Midtrans",
+        "description": "**Akses:** Publik  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/webhooks/midtrans` · Modul `payments` · Akses: Publik\n\nSimpan payload mentah (webhook_logs). Validasi signature_key = SHA512(order_id + status_code + gross_amount + ServerKey) dengan safeEqual; gagal -> 401 INVALID_SIGNATURE. Idempoten per (order_id, transaction_status). settlement/capture+accept -> lunas; pending dibiarkan; expire/cancel/deny -> percobaan gagal. Selalu jawab 200 setelah tersimpan.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/quota": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "BIL-11 — Saldo & mutasi kuota (?contract_id=&student_id=)",
+        "description": "**Akses:** Owner, Admin/Manajer, Orang Tua  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/quota` · Modul `quota` · Akses: Owner, Admin/Manajer, Orang Tua",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/quota/adjustments": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "BIL-12 — Penyesuaian kuota manual (wajib alasan)",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/quota/adjustments` · Modul `quota` · Akses: Owner, Admin/Manajer · Wajib header `Idempotency-Key`",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payroll-periods": {
+      "get": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "PAY-01 — Daftar periode & ringkasan",
+        "description": "**Akses:** Owner, Admin/Manajer (+ izin finance:manage untuk Admin)  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/payroll-periods` · Modul `periods` · Akses: Owner, Admin/Manajer (+ izin finance:manage untuk Admin)",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll-periods/{id}": {
+      "get": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "PAY-02 — Draf payroll per tentor",
+        "description": "**Akses:** Owner, Admin/Manajer (+ izin finance:manage untuk Admin)  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/payroll-periods/:id` · Modul `periods` · Akses: Owner, Admin/Manajer (+ izin finance:manage untuk Admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/payroll-periods/{id}/close": {
+      "post": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "PAY-03 — Tutup buku manual (selain job otomatis)",
+        "description": "**Akses:** Owner, Admin/Manajer (+ izin finance:manage untuk Admin)  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/payroll-periods/:id/close` · Modul `periods` · Akses: Owner, Admin/Manajer (+ izin finance:manage untuk Admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payroll-periods/{id}/approve": {
+      "post": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "PAY-04 — Setujui payroll & terbitkan slip",
+        "description": "**Akses:** Owner  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/payroll-periods/:id/approve` · Modul `periods` · Akses: Owner · Wajib header `Idempotency-Key`\n\nStatus approved terkunci; koreksi setelahnya hanya lewat penyesuaian periode berikutnya. Render slip PDF; terbitkan payroll.approved.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payroll-periods/{id}/mark-transferred": {
+      "post": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "PAY-05 — Tandai sudah ditransfer",
+        "description": "**Akses:** Owner, Admin/Manajer (+ izin finance:manage untuk Admin)  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/payroll-periods/:id/mark-transferred` · Modul `periods` · Akses: Owner, Admin/Manajer (+ izin finance:manage untuk Admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payrolls/{id}/adjustments": {
+      "post": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "PAY-06 — Tambah bonus/potongan (wajib alasan)",
+        "description": "**Akses:** Owner, Admin/Manajer (+ izin finance:manage untuk Admin)  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/payrolls/:id/adjustments` · Modul `periods` · Akses: Owner, Admin/Manajer (+ izin finance:manage untuk Admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tutor/earnings": {
+      "get": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "PAY-07 — Estimasi honor berjalan periode ini",
+        "description": "**Akses:** Tentor  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/tutor/earnings` · Modul `tutor` · Akses: Tentor",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/tutor/payslips": {
+      "get": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "PAY-08 — Daftar slip gaji",
+        "description": "**Akses:** Tentor  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/tutor/payslips` · Modul `tutor` · Akses: Tentor",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/tutor/payslips/{id}": {
+      "get": {
+        "tags": [
+          "Payroll"
+        ],
+        "summary": "PAY-09 — Unduh slip (signed URL 15 menit)",
+        "description": "**Akses:** Tentor  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/tutor/payslips/:id` · Modul `tutor` · Akses: Tentor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "NTF-01 — Kotak notifikasi pengguna",
+        "description": "**Akses:** Semua pengguna login  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/notifications` · Modul `notifications` · Akses: Semua pengguna login",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/{id}/read": {
+      "post": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "NTF-02 — Tandai dibaca",
+        "description": "**Akses:** Semua pengguna login  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/notifications/:id/read` · Modul `notifications` · Akses: Semua pengguna login",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/broadcasts": {
+      "post": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "NTF-03 — Buat & jadwalkan broadcast template",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/broadcasts` · Modul `broadcasts` · Akses: Owner, Admin/Manajer · Wajib header `Idempotency-Key`\n\nVariabel {nama_ortu}, {nama_anak} diisi otomatis. Laju sesuai batas BSP. Kategori marketing mengurangi kuota WA tenant; kuota habis -> broadcast ditahan.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/broadcasts/{id}/report": {
+      "get": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "NTF-04 — Laporan terkirim/diterima/dibaca/gagal per penerima",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/broadcasts/:id/report` · Modul `broadcasts` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/reports/operational-summary": {
+      "get": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "NTF-05 — Laporan ringkasan operasional per cabang (agregasi)",
+        "description": "**Akses:** Owner, Admin/Manajer (+ izin reports:view untuk Admin)  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/reports/operational-summary` · Modul `reports` · Akses: Owner, Admin/Manajer (+ izin reports:view untuk Admin)\n\nFan-out paralel ke tenant /internal/branches, scheduling /internal/stats/sessions, attendance /internal/stats/attendance, billing /internal/stats/revenue & /quota, payroll /internal/stats/payroll (Promise.allSettled). Gabung per branch_id. Sumber gagal -> incomplete_sources.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/reports/exports": {
+      "post": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "NTF-06 — Ekspor laporan XLSX/PDF (latar)",
+        "description": "**Akses:** Owner, Admin/Manajer (+ izin reports:view untuk Admin)  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/reports/exports` · Modul `reports` · Akses: Owner, Admin/Manajer (+ izin reports:view untuk Admin)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/exports/{id}": {
+      "get": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "NTF-07 — Status & signed URL hasil ekspor",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/reports/exports/:id` · Modul `reports` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/tickets": {
+      "post": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "NTF-08 — Buat tiket helpdesk",
+        "description": "**Akses:** Orang Tua, Tentor, Admin/Manajer, Owner  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/tickets` · Modul `tickets` · Akses: Orang Tua, Tentor, Admin/Manajer, Owner",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "NTF-09 — Daftar tiket (pelapor: miliknya)",
+        "description": "**Akses:** Orang Tua, Tentor, Admin/Manajer, Owner  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/tickets` · Modul `tickets` · Akses: Orang Tua, Tentor, Admin/Manajer, Owner",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        }
+      }
+    },
+    "/api/v1/tickets/{id}/messages": {
+      "post": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "NTF-10 — Balas tiket",
+        "description": "**Akses:** Orang Tua, Tentor, Admin/Manajer, Owner  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/tickets/:id/messages` · Modul `tickets` · Akses: Orang Tua, Tentor, Admin/Manajer, Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tickets/{id}": {
+      "patch": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "NTF-11 — Ubah status/penugasan tiket",
+        "description": "**Akses:** Owner, Admin/Manajer  \n**Status implementasi:** ⬜ Belum\n\n`PATCH /api/v1/tickets/:id` · Modul `tickets` · Akses: Owner, Admin/Manajer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/whatsapp": {
+      "get": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "NTF-12 — Verifikasi langganan webhook (hub.mode, hub.verify_token, hub.challenge)",
+        "description": "**Akses:** Publik  \n**Status implementasi:** ⬜ Belum\n\n`GET /api/v1/webhooks/whatsapp` · Modul `webhooks` · Akses: Publik",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "security": []
+      },
+      "post": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "NTF-13 — Status pesan & pesan masuk",
+        "description": "**Akses:** Publik  \n**Status implementasi:** ⬜ Belum\n\n`POST /api/v1/webhooks/whatsapp` · Modul `webhooks` · Akses: Publik\n\nHitung HMAC-SHA256(rawBody, WHATSAPP_APP_SECRET), bandingkan dengan header X-Hub-Signature-256 (setelah 'sha256=') memakai safeEqual. Simpan & proses asinkron; jawab 200 cepat.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "401": {
+            "description": "Token tidak ada/tidak valid"
+          },
+          "403": {
+            "description": "Tidak punya akses"
+          },
+          "501": {
+            "description": "Belum diimplementasikan"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

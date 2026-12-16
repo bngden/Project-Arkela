@@ -9,6 +9,7 @@ const pinoHttp = require('pino-http');
 const { matchGatewayRoute, TOKEN_TYPES } = require('@arkela/contracts');
 const { requestId, verifyJwt, AppError, errorHandler, notFound, asyncHandler, REDIS_KEYS } = require('@arkela/common');
 const { authorizeRequest } = require('./policy');
+const { mountDocs } = require('./docs');
 
 /**
  * API Gateway Arkela (infrastruktur, bukan service inti).
@@ -23,6 +24,9 @@ function buildGateway({ config, logger, resolveTenant, getKey, redis }) {
 
   app.use(requestId());
   app.use(pinoHttp({ logger, genReqId: (req) => req.id, autoLogging: { ignore: (req) => req.url === '/health' } }));
+  // Swagger UI hanya di development; dipasang sebelum helmet karena UI butuh skrip inline.
+  if (!config.isProduction) mountDocs(app);
+
   app.use(helmet());
   app.use(cors({ origin: true, credentials: true }));
   app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'gateway' }));
