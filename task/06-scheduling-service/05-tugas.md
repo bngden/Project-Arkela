@@ -37,17 +37,17 @@ Satu tugas = satu branch `feat/scheduling-<ID>` dan satu Pull Request (lihat CON
 | SCH-19 | GET `/internal/sessions/:id` — Data sesi untuk presensi (status, tutor, waktu, mode, titik acuan, siswa) | Endpoint (internal) | ✅ Selesai |
 | SCH-20 | POST `/internal/conflict-check` — Cek bentrok pola jadwal sebelum kontrak disimpan | Endpoint (internal) | ✅ Selesai |
 | SCH-21 | GET `/internal/stats/sessions` — Statistik sesi per cabang & mode (laporan) | Endpoint (internal) | ✅ Selesai |
-| SCH-22 | Handler `contract.created` | Event | ⬜ Belum |
-| SCH-23 | Handler `contract.updated` | Event | ⬜ Belum |
-| SCH-24 | Handler `contract.cancelled` | Event | ⬜ Belum |
-| SCH-25 | Handler `tutor.status_changed` | Event | ⬜ Belum |
-| SCH-26 | Handler `session.checked_in` | Event | ⬜ Belum |
-| SCH-27 | Handler `session.reported` | Event | ⬜ Belum |
-| SCH-28 | Handler `session.no_show` | Event | ⬜ Belum |
-| SCH-29 | Handler `attendance.disputed` | Event | ⬜ Belum |
-| SCH-30 | Handler `attendance.resolved` | Event | ⬜ Belum |
-| SCH-31 | Handler `quota.exhausted` | Event | ⬜ Belum |
-| SCH-32 | Handler `invoice.paid` | Event | ⬜ Belum |
+| SCH-22 | Handler `contract.created` | Event | ✅ Selesai |
+| SCH-23 | Handler `contract.updated` | Event | ✅ Selesai |
+| SCH-24 | Handler `contract.cancelled` | Event | ✅ Selesai |
+| SCH-25 | Handler `tutor.status_changed` | Event | ✅ Selesai |
+| SCH-26 | Handler `session.checked_in` | Event | ✅ Selesai |
+| SCH-27 | Handler `session.reported` | Event | ✅ Selesai |
+| SCH-28 | Handler `session.no_show` | Event | ✅ Selesai |
+| SCH-29 | Handler `attendance.disputed` | Event | ✅ Selesai |
+| SCH-30 | Handler `attendance.resolved` | Event | ✅ Selesai |
+| SCH-31 | Handler `quota.exhausted` | Event | ✅ Selesai |
+| SCH-32 | Handler `invoice.paid` | Event | ✅ Selesai |
 | SCH-33 | Job `expire-job-orders` (15 menit) | Job | ⬜ Belum |
 | SCH-34 | Job `roll-monthly-sessions` (1 hari) | Job | ⬜ Belum |
 | SCH-35 | Mesin pembangkit sesi — Fungsi murni generateSessions(pattern[], startDate, count, timezone, holidays[]) + uji unit (kontrak 2x seminggu kuota 8 -> 8 sesi, melewati libur). | Lainnya | ✅ Selesai |
