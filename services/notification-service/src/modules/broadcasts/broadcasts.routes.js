@@ -2,8 +2,8 @@
 
 const { Router } = require('express');
 const { ROLES } = require('@arkela/contracts');
-const { authenticate, requireRoles, requireTenant, idempotent, notImplemented } = require('@arkela/common');
-// const controller = require('./broadcasts.controller');
+const { authenticate, requireRoles, requireTenant, idempotent, validate } = require('@arkela/common');
+const controller = require('./broadcasts.controller');
 
 /**
  * Rute modul "broadcasts" — Notification & Reporting Service.
@@ -11,11 +11,12 @@ const { authenticate, requireRoles, requireTenant, idempotent, notImplemented } 
  * Cara mengerjakan: ganti notImplemented('<ID>') dengan handler controller,
  * tambahkan validate({ body: schema }) dari ./broadcasts.schemas.js. Jangan ubah path.
  */
-module.exports = function broadcastsRoutes(deps) { // eslint-disable-line no-unused-vars
+module.exports = function broadcastsRoutes(deps) {
   const r = Router();
+  const schema = require('./broadcasts.schemas');
   // NTF-03 — Buat & jadwalkan broadcast template
-  r.post('/api/v1/broadcasts', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), idempotent(), notImplemented('NTF-03'));
+  r.post('/api/v1/broadcasts', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), idempotent(), validate(schema.create), controller.create(deps));
   // NTF-04 — Laporan terkirim/diterima/dibaca/gagal per penerima
-  r.get('/api/v1/broadcasts/:id/report', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('NTF-04'));
+  r.get('/api/v1/broadcasts/:id/report', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), validate(schema.report), controller.report(deps));
   return r;
 };

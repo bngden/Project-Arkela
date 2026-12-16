@@ -6,7 +6,10 @@ const { sha256, errors } = require('@arkela/common');
 const hmac = (key, value) => createHmac('sha256', key).update(value).digest();
 function signed(storage, key, method = 'GET') {
   const { endpoint, bucket, accessKey, secretKey } = storage;
-  if (key && !/^tenants\/[a-f0-9-]{36}\/(invoices|receipts|payslips)\/[a-f0-9-]{36}\.pdf$/.test(key))
+  if (
+    key &&
+    !/^tenants\/[a-f0-9-]{36}\/(invoices|receipts|payslips|reports)\/[a-f0-9-]{36}\.(pdf|xlsx)$/.test(key)
+  )
     throw errors.badRequest('Kunci dokumen tidak sah');
   const url = new URL('/' + bucket + (key ? '/' + key : ''), endpoint);
   if (url.hostname === 'localhost') url.hostname = '127.0.0.1';

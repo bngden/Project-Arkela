@@ -135,6 +135,22 @@ test('Tanda tangan Midtrans mengikat nominal', () => {
     else process.env.MIDTRANS_SIGNATURE_SECRET_KEY = old;
   }
 });
+integration('BIL-23 invoice bulanan memiliki guard idempotensi per tenant dan kontrak', async (t) => {
+  const { sql, tenantId } = await setup(t);
+  const contract = id();
+  await sql.query(
+    `INSERT INTO invoices(id,tenant_id,branch_id,number,family_id,contract_id,trigger,status,issue_date,due_date,subtotal,total,quota_sessions,monthly_key)
+     VALUES($1,$2,$3,'INV/TEST/2026/12/00001',$4,$5,'monthly','issued','2026-12-01','2026-12-08',100,100,1,'2026-12')`,
+    [id(), tenantId, id(), id(), contract],
+  );
+  await assert.rejects(
+    sql.query(
+      `INSERT INTO invoices(id,tenant_id,branch_id,family_id,contract_id,trigger,status,issue_date,due_date,subtotal,total,quota_sessions,monthly_key)
+       VALUES($1,$2,$3,$4,$5,'monthly','issued','2026-12-01','2026-12-08',100,100,1,'2026-12')`,
+      [id(), tenantId, id(), id(), contract],
+    ),
+  );
+});
 integration('Cicilan, isolasi tenant dan callback ganda', async (t) => {
   const { db, sql, req, tenantId } = await setup(t);
   const deps = { db };
