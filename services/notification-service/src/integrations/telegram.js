@@ -40,8 +40,10 @@ function telegram(token, request = fetch) {
       if (!match) throw new Error('Kode belum ditemukan. Kirim kode di chat pribadi bot lalu ulangi tes dengan kode baru.');
       return match.message.chat.id;
     },
-    async send(chat_id, text) {
-      const sent = await call('sendMessage', { chat_id, text, link_preview_options: { is_disabled: true } });
+    async send(chat_id, text, checkout) {
+      const payload = { chat_id, text, link_preview_options: { is_disabled: true } };
+      if (checkout) payload.reply_markup = { inline_keyboard: [[{ text: 'Bayar Sekarang • Sandbox', url: checkout }]] };
+      const sent = await call('sendMessage', payload);
       return sent.message_id;
     },
     async testInvoice(code) {

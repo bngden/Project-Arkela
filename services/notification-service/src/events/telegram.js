@@ -22,6 +22,7 @@ function invoiceText(type, d, demo, tenant) {
     );
   } else {
     lines.push('Pembayaran diterima • LUNAS');
+    if (d.receipt_id) lines.push('Referensi kuitansi ' + d.receipt_id);
     if (d.quota_added) lines.push('Kuota bertambah ' + d.quota_added + ' sesi');
   }
   return lines.join('\n');
@@ -34,6 +35,9 @@ async function findLink(c, t, family) {
 async function queue(c, link, event, code) {
   const { tenant_id: t, event_id: id, type, data } = event;
   const variables = { family_id: data.family_id, bot_id: String(link.bot_id), text: invoiceText(type, data, link.demo, t) };
+  if (link.demo && type === EVENTS.INVOICE_ISSUED && /^https:\/\/app\.sandbox\.midtrans\.com\/snap\/[\w/-]+$/.test(data.pay_url)) {
+    variables.checkout = data.pay_url;
+  }
   await c.query(
     `INSERT INTO outbound_messages(tenant_id,notification_code,channel,recipient,recipient_user_id,variables,source_event_id)
     VALUES($1,$2,'telegram',$3,$4,$5,$6) ON CONFLICT DO NOTHING`,

@@ -41,7 +41,7 @@ ORDER BY m.priority,m.created_at LIMIT 1 FOR UPDATE OF m SKIP LOCKED`);
   let provider;
   try {
     provider = bot
-      ? ['telegram', bot.id, m.recipient, await bot.api.send(m.recipient, m.variables.text)].join(':')
+      ? ['telegram', bot.id, m.recipient, await bot.api.send(m.recipient, m.variables.text, m.variables.checkout)].join(':')
       : await sendTemplate(m.recipient, m.provider_template_name, m.language, m.variables.components);
   } catch {
     const error = bot ? 'Pengiriman Telegram gagal' : 'Pengiriman WhatsApp gagal';

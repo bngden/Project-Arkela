@@ -71,17 +71,59 @@ integration('Kontrak, perpanjangan otomatis, kuota habis dan sengketa', async (t
 const invoice = require('../src/modules/invoices/invoices.service');
 const payments = require('../src/modules/payments/payments.service');
 const midtrans = require('../src/integrations/midtrans');
+integration('Snap Sandbox: tautan masuk outbox, hanya status dan nominal terverifikasi melunasi tagihan', async (t) => {
+  const { db, sql, req, tenantId } = await setup(t);
+  const old = process.env.ARKELA_SNAP_DEMO_TENANT;
+  process.env.ARKELA_SNAP_DEMO_TENANT = tenantId;
+  t.after(() => {
+    if (old === undefined) delete process.env.ARKELA_SNAP_DEMO_TENANT;
+    else process.env.ARKELA_SNAP_DEMO_TENANT = old;
+  });
+  const url = 'https://app.sandbox.midtrans.com/snap/v4/redirection/demo-123';
+  req.valid.body = { branch_id: id(), family_id: id(), due_date: '2030-01-01', quota_sessions: 0 };
+  const draft = await invoice.create({ db }, req);
+  req.valid.params = { id: draft.id };
+  req.valid.body = { quantity: 1, unit_price: 50000, type: 'package', description: 'Uji' };
+  await invoice.item({ db }, req);
+  req.valid.body = { branch_code: 'DEMO' };
+  const order_id = draft.id + '-1';
+  t.mock.method(midtrans, 'createSnapTransaction', async (details) => {
+    assert.deepEqual(details, { order_id, gross_amount: 50000 });
+    return { token: 'contoh', redirect_url: url };
+  });
+  await invoice.issue({ db }, req);
+  const issued = await sql.query('SELECT payload FROM outbox_events WHERE type=$1', [EVENTS.INVOICE_ISSUED]);
+  assert.equal(issued.rows[0].payload.data.pay_url, url);
+  let result = { status_code: '404' };
+  t.mock.method(midtrans, 'getStatus', async () => result);
+  const check = () => payments.reconcile(db, tenantId, order_id);
+  assert.equal(await check(), 'pending');
+  result = { order_id, gross_amount: '50000.00', transaction_status: 'pending' };
+  assert.equal(await check(), 'pending');
+  result.transaction_status = 'settlement';
+  result.gross_amount = '1.00';
+  await assert.rejects(check(), { code: 'CONFLICT' });
+  assert.equal((await invoice.detail({ db }, req)).status, 'issued');
+  result.gross_amount = '50000.00';
+  assert.equal(await check(), 'paid');
+  assert.equal(await check(), 'paid');
+  assert.equal((await invoice.detail({ db }, req)).status, 'paid');
+  assert.equal((await sql.query('SELECT * FROM receipts')).rows.length, 1);
+  const paid = await sql.query('SELECT payload FROM outbox_events WHERE type=$1', [EVENTS.INVOICE_PAID]);
+  assert.equal(paid.rows.length, 1);
+  assert.ok(paid.rows[0].payload.data.receipt_id);
+});
 test('Tanda tangan Midtrans mengikat nominal', () => {
   const b = { order_id: 'a', gross_amount: '100.00', status_code: '200' };
-  const old = process.env.MIDTRANS_SERVER_KEY;
+  const old = process.env.MIDTRANS_SIGNATURE_SECRET_KEY;
   try {
-    process.env.MIDTRANS_SERVER_KEY = 'test';
+    process.env.MIDTRANS_SIGNATURE_SECRET_KEY = 'test';
     b.signature_key = require('node:crypto').createHash('sha512').update('a200100.00test').digest('hex');
     assert.ok(midtrans.verifySignature(b));
     assert.ok(!midtrans.verifySignature({ ...b, gross_amount: '200.00' }));
   } finally {
-    if (old === undefined) delete process.env.MIDTRANS_SERVER_KEY;
-    else process.env.MIDTRANS_SERVER_KEY = old;
+    if (old === undefined) delete process.env.MIDTRANS_SIGNATURE_SECRET_KEY;
+    else process.env.MIDTRANS_SIGNATURE_SECRET_KEY = old;
   }
 });
 integration('Cicilan, isolasi tenant dan callback ganda', async (t) => {

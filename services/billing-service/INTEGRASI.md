@@ -1,5 +1,9 @@
 # Integrasi billing — Fadly
 
+Untuk uji gabungan Telegram dan Midtrans gunakan `.\services\notification-service\demo-telegram.ps1 -Midtrans`. Instruksi lengkap ada di [panduan Notification](../notification-service/INTEGRASI.md). Demo menggunakan Snap Sandbox saat penerbitan invoice untuk tenant uji saja. Status awal 404 bisa muncul ketika pengguna belum memilih metode pembayaran. Tagihan tetap terbuka sampai pemeriksaan status berhasil. Kunci untuk webhook terpisah dari Server Key yang dipakai skrip.
+
+Jalankan `.\services\billing-service\test-midtrans.ps1` dari root repo untuk mencoba Snap Sandbox Rp50.000. Server Key hanya dipakai selama perintah berjalan. Tes ini tidak mengubah invoice Arkela. Untuk webhook, konfigurasikan MIDTRANS_SIGNATURE_SECRET_KEY secara terpisah dengan Signature Secret Key dari lingkungan Midtrans yang sama. Lihat [Access Keys Midtrans](https://docs.midtrans.com/docs/access-keys).
+
 Gunakan satu DATABASE_URL PostgreSQL khusus billing pada proses ini. Untuk Neon, gunakan koneksi langsung dengan TLS ke database terpisah dan peran tanpa BYPASSRLS. Jangan memasang satu DATABASE_URL global di monorepo. Migrasi dijalankan oleh bootstrap. Jangan menyimpan kredensial dalam Git.
 
 Midtrans Snap memakai sandbox secara bawaan. Pasang MIDTRANS_SERVER_KEY di pengelola rahasia service. MIDTRANS_PRODUCTION=true hanya untuk produksi. Arahkan callback HTTPS ke /api/v1/webhooks/midtrans. Link /pay/:token membutuhkan domain tenant yang diresolusikan gateway. URL di event masih relatif. Untuk invoice manual tanpa kontrak, kirim branch_code saat issue. Untuk daftar invoice orang tua, kirim family_id yang akan diperiksa terhadap parent_user_id dari MDS-28.

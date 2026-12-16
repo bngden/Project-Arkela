@@ -1,12 +1,15 @@
-param([switch]$Offline,[switch]$GantiToken,[int]$PortDatabase=55432)
+param([switch]$Offline,[switch]$GantiToken,[switch]$Midtrans,[int]$PortDatabase=55432)
 $ErrorActionPreference='Stop'
-$names='POSTGRES_HOST','POSTGRES_PORT','TELEGRAM_BOT_TOKEN','DATABASE_URL'
+if ($Offline -and $Midtrans) { throw 'Pilih salah satu mode pengujian.' }
+$names='POSTGRES_HOST','POSTGRES_PORT','TELEGRAM_BOT_TOKEN','DATABASE_URL','MIDTRANS_SERVER_KEY'
+$serverKey=$null
 $before=@{}
 foreach ($name in $names) { $before[$name]=[Environment]::GetEnvironmentVariable($name) }
 try {
   $env:POSTGRES_HOST='127.0.0.1'
   $env:POSTGRES_PORT="$PortDatabase"
   $env:DATABASE_URL=''
+  $env:MIDTRANS_SERVER_KEY=$null
   $mode='offline'
   if (-not $Offline) {
     $mode='pair'
@@ -27,11 +30,20 @@ try {
     $secret | ConvertFrom-SecureString | Set-Content -LiteralPath $file -Encoding ascii
   }
   $env:TELEGRAM_BOT_TOKEN=$null
-  node "$PSScriptRoot/../billing-service/scripts/demo-invoice.js" $tenant $family
+  if ($Midtrans) {
+    $serverKey=Read-Host 'Tempel Server Key Midtrans Sandbox (tersembunyi), lalu tekan Enter' -AsSecureString
+    $env:MIDTRANS_SERVER_KEY=[System.Net.NetworkCredential]::new('', $serverKey).Password.Trim()
+    if (-not $env:MIDTRANS_SERVER_KEY) { throw 'Server Key wajib diisi.' }
+    node "$PSScriptRoot/../billing-service/scripts/demo-invoice.js" $tenant $family --sandbox
+    $env:MIDTRANS_SERVER_KEY=$null
+  } else {
+    node "$PSScriptRoot/../billing-service/scripts/demo-invoice.js" $tenant $family
+  }
   if ($LASTEXITCODE -ne 0) { throw 'Pembuatan invoice demo gagal.' }
   node "$PSScriptRoot/scripts/demo-telegram.js" check $tenant
   if ($LASTEXITCODE -ne 0) { throw 'Cek hasil pengiriman.' }
 } finally {
   foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name,$before[$name],'Process') }
   if ($secret) { $secret.Dispose() }
+  if ($serverKey) { $serverKey.Dispose() }
 }

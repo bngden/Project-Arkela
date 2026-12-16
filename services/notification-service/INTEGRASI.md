@@ -6,6 +6,16 @@ NTF-24 sampai NTF-26 menggunakan Telegram untuk keluarga yang dipasangkan. NTF-2
 
 ### Demo Windows
 
+Untuk menguji pembayaran melalui Snap, jalankan dari root repo dengan kedua service aktif dan koneksi RabbitMQ siap.
+
+```powershell
+.\services\notification-service\demo-telegram.ps1 -Midtrans
+```
+
+Kirim kode baru ke bot di chat pribadi dan tekan Enter di terminal. Masukkan Server Key Sandbox saat diminta. Hanya proses Billing demo yang menerima kunci ini. Skrip tidak menyimpan Server Key ke disk. Di Telegram, pilih **Bayar Sekarang • Sandbox** lalu pilih BCA Virtual Account. Gunakan [simulator BCA Midtrans](https://simulator.sandbox.midtrans.com/bca/va/index) untuk pembayaran uji Rp50.000. Jangan gunakan aplikasi bank asli.
+
+Biarkan terminal terbuka. Demo memeriksa status setiap 10 detik hingga 30 menit. Setelah pembayaran terverifikasi, Billing mencatat pembayaran dan kuitansi. Notification mengirim status LUNAS beserta ID kuitansi dalam bentuk teks. Menutup terminal menghentikan pemeriksaan demo. Menjalankan ulang membuat invoice baru. Mode ini memakai tenant uji terpisah dan tidak memerlukan webhook publik.
+
 Jalankan Billing dan Notification versi terbaru dengan PostgreSQL Docker dan RabbitMQ aktif. Dari PowerShell di root repo jalankan `.\services\notification-service\demo-telegram.ps1`. Port PostgreSQL bawaan demo 55432 dapat diganti dengan `-PortDatabase 5432`. Token dimasukkan tersembunyi dan disimpan menggunakan DPAPI di akun Windows saat ini di luar Git, dalam `%LOCALAPPDATA%\Arkela\telegram.dpapi`. Gunakan `-GantiToken` untuk mengganti bot. Pilihan `-Offline` hanya memeriksa antrean tanpa token atau pengiriman. Gunakan bot khusus tanpa webhook atau konsumen getUpdates lain.
 
 Skrip membuat tenant dan keluarga acak untuk data uji, menjalankan Gateway dan router Billing pada port loopback sementara, memakai kunci JWT sementara dan simulasi resolusi tenant, lalu memanggil API invoice dan pembayaran manual Rp50.000. Data uji tersimpan di database lokal. Proses Billing menerbitkan outbox ke RabbitMQ dan Notification memprosesnya. Demo tidak memerlukan Identity, Master Data atau Midtrans. Jangan gunakan database produksi.

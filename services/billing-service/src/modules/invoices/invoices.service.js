@@ -80,7 +80,15 @@ async function issue(c, i, b) {
   const number = await repo.number(c, i.tenant_id, code, 'INV');
   const token = randomToken();
   const issued = await repo.issue(c, i, number, sha256(token));
-  const pay_url = '/pay/' + token;
+  let pay_url = '/pay/' + token;
+  if (
+    process.env.ARKELA_SNAP_DEMO_TENANT === i.tenant_id &&
+    process.env.NODE_ENV !== 'production' &&
+    process.env.MIDTRANS_PRODUCTION !== 'true'
+  ) {
+    const snap = require('../payments/snap');
+    pay_url = (await snap(c, i)).redirect_url;
+  }
   await enqueueEvent(c, {
     producer: 'billing',
     tenantId: i.tenant_id,
