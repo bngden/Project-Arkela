@@ -8,12 +8,17 @@ const { createDb, createInternalClient, createLogger, loadConfig } = require('@a
 const { getBot } = require('../src/integrations/local-bot');
 
 async function link() {
-  const [tenantId, family, user] = z.array(z.string().uuid()).length(3).parse(process.argv.slice(2));
+  const [tenantId, subject, user] = z.array(z.string().uuid()).length(3).parse(process.argv.slice(2, 5));
+  const kind = z.enum(['family', 'tutor']).parse(process.argv[5] || 'family');
   const config = loadConfig('notification');
   const internal = createInternalClient({ config, logger: createLogger({ service: 'notification' }) });
   const verify = async () => {
-    const contact = await internal.get('masterdata', '/internal/families/' + family + '/contacts', { tenantId });
-    if (contact?.parent_user_id !== user) throw new Error('Pemilik keluarga tidak cocok.');
+    const contact = await internal.get(
+      'masterdata',
+      kind === 'family' ? '/internal/families/' + subject + '/contacts' : '/internal/tutors/' + subject,
+      { tenantId },
+    );
+    if ((kind === 'family' ? contact?.parent_user_id : contact?.user_id) !== user) throw new Error('Identitas penerima tidak cocok.');
   };
   await verify();
   const bot = await getBot();
@@ -24,11 +29,7 @@ async function link() {
   const expiry = Date.now() + 300000;
   try {
     await input.question(
-      'Minta orang tua terverifikasi mengirim ' +
-        code +
-        ' ke https://t.me/' +
-        me.username +
-        ' dalam 5 menit. Tekan Enter setelah dikirim. ',
+      'Minta penerima terverifikasi mengirim ' + code + ' ke https://t.me/' + me.username + ' dalam 5 menit. Tekan Enter setelah dikirim. ',
     );
   } finally {
     input.close();
@@ -40,13 +41,13 @@ async function link() {
   try {
     await db.withTenant(tenantId, (c) =>
       c.query(
-        `INSERT INTO telegram_links(tenant_id,family_id,parent_user_id,chat_id,bot_id)
- VALUES($1,$2,$3,$4,$5) ON CONFLICT(tenant_id,family_id) DO UPDATE SET parent_user_id=excluded.parent_user_id,
+        `INSERT INTO telegram_links(tenant_id,subject_id,user_id,chat_id,bot_id,subject_type)
+ VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(tenant_id,subject_type,subject_id) DO UPDATE SET user_id=excluded.user_id,
  chat_id=excluded.chat_id,bot_id=excluded.bot_id,demo=false`,
-        [tenantId, family, user, chat, bot.id],
+        [tenantId, subject, user, chat, bot.id, kind],
       ),
     );
-    process.stdout.write('Telegram keluarga terhubung.\n');
+    process.stdout.write('Telegram penerima terhubung.\n');
   } finally {
     await db.close();
   }

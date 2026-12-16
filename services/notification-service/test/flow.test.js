@@ -30,6 +30,21 @@ async function setup(t) {
 }
 const integration = (name, fn) => test(name, { skip: !process.env.ARKELA_PGLITE }, fn);
 const { familyHandler } = require('../src/events/family');
+integration('NTF-28 memisahkan slip tentor dari keluarga dengan ID sama', async (t) => {
+  const { sql, tenantId } = await setup(t);
+  const tutor = id(),
+    user = id(),
+    payroll = id();
+  await sql.query(
+    "INSERT INTO telegram_links(tenant_id,subject_id,user_id,chat_id,bot_id,subject_type) VALUES($1,$2,$3,101,123,'family'),($1,$2,$3,202,123,'tutor')",
+    [tenantId, tutor, user],
+  );
+  const handler = require('../src/events/payroll').approved({ internal: { get: async () => ({ user_id: user }) } });
+  const event = { event_id: id(), tenant_id: tenantId, data: { tutor_ids: [tutor], payroll_ids: [payroll] } };
+  for (let i = 0; i < 2; i++) await handler(event, { client: sql });
+  const { rows } = await sql.query("SELECT recipient,variables->>'document_id' AS file FROM outbound_messages");
+  assert.deepEqual(rows, [{ recipient: '202', file: payroll }]);
+});
 integration('NTF-24..26 dan NTF-29 membatasi Telegram ke keluarga, tenant dan bot yang terhubung', async (t) => {
   const { tenantId, req, sql, db } = await setup(t);
   const family = id(),
@@ -40,7 +55,7 @@ integration('NTF-24..26 dan NTF-29 membatasi Telegram ke keluarga, tenant dan bo
   const bot = { id: '123', api: { send: async (chat, text) => sent.push({ chat, text }) } };
   const run = () => dispatch({ db, getTelegramBot: async () => bot });
   const handler = familyHandler({ internal: { get: async () => ({ parent_user_id: user }) } });
-  await sql.query('INSERT INTO telegram_links(tenant_id,family_id,parent_user_id,chat_id,bot_id) VALUES($1,$2,$3,789,123)', [
+  await sql.query('INSERT INTO telegram_links(tenant_id,subject_id,user_id,chat_id,bot_id) VALUES($1,$2,$3,789,123)', [
     tenantId,
     family,
     user,

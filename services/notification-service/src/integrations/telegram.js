@@ -8,8 +8,8 @@ function telegram(token, request = fetch) {
     try {
       const response = await request('https://api.telegram.org/bot' + token + '/' + method, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        headers: body instanceof FormData ? {} : { 'Content-Type': 'application/json' },
+        body: body instanceof FormData ? body : JSON.stringify(body),
         redirect: 'error',
         signal: AbortSignal.timeout(12000),
       });
@@ -40,9 +40,17 @@ function telegram(token, request = fetch) {
       if (!match) throw new Error('Kode belum ditemukan. Kirim kode di chat pribadi bot lalu ulangi tes dengan kode baru.');
       return match.message.chat.id;
     },
-    async send(chat_id, text, checkout) {
+    async send(chat_id, text, checkout, document) {
       const payload = { chat_id, text, link_preview_options: { is_disabled: true } };
       if (checkout) payload.reply_markup = { inline_keyboard: [[{ text: 'Bayar Sekarang • Sandbox', url: checkout }]] };
+      if (document) {
+        const form = new FormData();
+        form.set('chat_id', String(chat_id));
+        form.set('caption', text);
+        form.set('document', new Blob([document.bytes], { type: 'application/pdf' }), document.name);
+        if (payload.reply_markup) form.set('reply_markup', JSON.stringify(payload.reply_markup));
+        return (await call('sendDocument', form)).message_id;
+      }
       const sent = await call('sendMessage', payload);
       return sent.message_id;
     },

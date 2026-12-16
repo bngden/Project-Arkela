@@ -71,6 +71,15 @@ integration('Kontrak, perpanjangan otomatis, kuota habis dan sengketa', async (t
 const invoice = require('../src/modules/invoices/invoices.service');
 const payments = require('../src/modules/payments/payments.service');
 const midtrans = require('../src/integrations/midtrans');
+test('BIL-26 nominal cicilan dan isi invoice dicetak aman', () => {
+  const { invoiceHtml, receiptHtml } = require('../src/documents/billing');
+  const html = invoiceHtml({ issue_date: '2026-01-01', due_date: '2026-01-08', subtotal: 200, discount_total: 50, total: 150 }, [
+    { description: '<img src=x>', unit_price: 200, amount: 200, quantity: 1 },
+  ]);
+  assert.ok(html.includes('&lt;img src=x&gt;') && html.includes('Rp150'));
+  const receipt = receiptHtml({ paid_at: '2026-01-01', total: 150, amount: 110 });
+  assert.ok(receipt.includes('Rp40') && receipt.includes('Rp110') && receipt.includes('Rp150'));
+});
 integration('Snap Sandbox: tautan masuk outbox, hanya status dan nominal terverifikasi melunasi tagihan', async (t) => {
   const { db, sql, req, tenantId } = await setup(t);
   const old = process.env.ARKELA_SNAP_DEMO_TENANT;

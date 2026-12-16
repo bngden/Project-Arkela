@@ -43,7 +43,7 @@ function buildHandlers(deps) {
     // NTF-27 — N-06 notifikasi in-app Admin (kuota kritis).
     [EVENTS.QUOTA_CRITICAL]: notImplementedHandler('NTF-27'),
     // NTF-28 — N-13 slip gaji terbit ke setiap tentor (push + WA).
-    [EVENTS.PAYROLL_APPROVED]: notImplementedHandler('NTF-28'),
+    [EVENTS.PAYROLL_APPROVED]: require('./payroll').approved(deps),
   };
 }
 

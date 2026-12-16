@@ -43,11 +43,11 @@ Satu tugas = satu branch `feat/notification-<ID>` dan satu Pull Request (lihat C
 | NTF-25 | Handler `invoice.overdue` | Event | 🟨 Dikerjakan (Fadly) |
 | NTF-26 | Handler `invoice.paid` | Event | 🟨 Dikerjakan (Fadly) |
 | NTF-27 | Handler `quota.critical` | Event | ⬜ Belum |
-| NTF-28 | Handler `payroll.approved` | Event | ⬜ Belum |
+| NTF-28 | Handler `payroll.approved` | Event | ✅ Selesai (Fadly) |
 | NTF-29 | Job `dispatch-outbound-messages` (5 detik) | Job | 🟨 Dikerjakan (Fadly) |
 | NTF-30 | Job `daily-reminders` (1 jam) | Job | ⬜ Belum |
 | NTF-31 | Job `monthly-owner-report` (1 jam) | Job | ⬜ Belum |
-| NTF-32 | Klien WhatsApp BSP — Modul src/integrations/whatsapp.js: sendTemplate(to, templateName, language, components) ke endpoint Cloud API/BSP; verifySignature(rawBody, header) memakai HMAC-SHA256 + safeEqual. Token & app secret dari env. | Lainnya | 🟨 Dikerjakan (Fadly) |
+| NTF-32 | Klien WhatsApp BSP — Modul src/integrations/whatsapp.js: sendTemplate(to, templateName, language, components) ke endpoint Cloud API/BSP; verifySignature(rawBody, header) memakai HMAC-SHA256 + safeEqual. Token & app secret dari env. | Lainnya | ✅ Selesai (Fadly) |
 | NTF-33 | Seed template N-01..N-16 — Isi message_templates sesuai katalog SRS Tabel 10.2 (nama template Meta menyusul). | Lainnya | ⬜ Belum |
 
 ## Langkah standar per tugas endpoint

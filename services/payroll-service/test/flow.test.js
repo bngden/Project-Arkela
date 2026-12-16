@@ -81,4 +81,36 @@ integration('Honor substitusi unik, tarif historis dan sengketa', async (t) => {
   await periods.transfer({ db }, req);
   req.valid.params.id = r.id;
   await assert.rejects(periods.adjust({ db }, req), { code: 'INVALID_STATE_TRANSITION' });
+  const { download } = require('../src/modules/tutor/tutor.service');
+  const deps = {
+    db,
+    config: { storage: { endpoint: 'https://storage.example.org', bucket: 'arkela', accessKey: 'example', secretKey: 'dummy' } },
+    internal: { get: async () => ({ user_id: req.auth.userId }) },
+  };
+  await assert.rejects(download(deps, req), { code: 'CONFLICT' });
+  await sql.query('UPDATE payrolls SET slip_pdf_key=$1 WHERE id=$2', ['tenants/' + tenantId + '/payslips/' + r.id + '.pdf', r.id]);
+  const link = await download(deps, req);
+  assert.equal(new URL(link.url).searchParams.get('X-Amz-Expires'), '900');
+  await assert.rejects(download(deps, { ...req, tenantId: id() }), { code: 'NOT_FOUND' });
+  await assert.rejects(download(deps, { ...req, auth: { userId: id() } }), { code: 'NOT_FOUND' });
+});
+test('PAY-17 menyamarkan rekening dan meloloskan teks HTML sebagai teks biasa', () => {
+  const { slipHtml } = require('../src/documents/payroll');
+  const html = slipHtml(
+    {
+      period_start: '2026-01-01',
+      period_end: '2026-01-31',
+      approved_at: '2026-02-01',
+      base_amount: 100,
+      transport_amount: 10,
+      bonus_amount: 0,
+      deduction_amount: 0,
+      total_amount: 110,
+      total_sessions: 1,
+    },
+    [],
+    [],
+    { full_name: '<script>Demo</script>', bank_account_masked: '123456789012' },
+  );
+  assert.ok(html.includes('&lt;script&gt;') && html.includes('9012') && !html.includes('123456789012'));
 });

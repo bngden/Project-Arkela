@@ -50,10 +50,19 @@ function invoice(fn) {
         await authorize(deps, req, i.family_id);
       }
       delete i.pay_token_hash;
-      return fn(c, i, req.valid.body);
+      return fn(c, i, req.valid.body, deps.config);
     });
 }
-exports.detail = invoice(repo.detail);
+exports.detail = invoice(async (c, i, body, config) => {
+  const result = await repo.detail(c, i);
+  const { signed } = require('../../documents/storage');
+  if (i.pdf_key === 'tenants/' + i.tenant_id + '/invoices/' + i.id + '.pdf' && i.status !== 'void')
+    result.pdf_url = signed(config.storage, i.pdf_key);
+  for (const p of result.payments)
+    if (p.receipt_id && p.pdf_key === 'tenants/' + i.tenant_id + '/receipts/' + p.receipt_id + '.pdf')
+      p.receipt_url = signed(config.storage, p.pdf_key);
+  return result;
+});
 exports.item = invoice(async (c, i, b) => {
   if (i.status !== 'draft') throw errors.invalidTransition();
   if (b.type === 'transport') {

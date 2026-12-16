@@ -1,4 +1,4 @@
-param([switch]$Offline,[switch]$GantiToken,[switch]$Midtrans,[int]$PortDatabase=55432)
+param([switch]$Offline,[switch]$GantiToken,[switch]$Midtrans,[switch]$SlipGaji,[int]$PortDatabase=55432)
 $ErrorActionPreference='Stop'
 if ($Offline -and $Midtrans) { throw 'Pilih salah satu mode pengujian.' }
 $names='POSTGRES_HOST','POSTGRES_PORT','TELEGRAM_BOT_TOKEN','DATABASE_URL','MIDTRANS_SERVER_KEY'
@@ -22,9 +22,10 @@ try {
     }
     $env:TELEGRAM_BOT_TOKEN=[System.Net.NetworkCredential]::new('', $secret).Password.Trim()
   }
-  $pair=node "$PSScriptRoot/scripts/demo-telegram.js" $mode
+  $scope=if ($SlipGaji) {'all'} else {'billing'}
+  $pair=node "$PSScriptRoot/scripts/demo-telegram.js" $mode $scope
   if ($LASTEXITCODE -ne 0) { throw 'Gagal menyiapkan demo.' }
-  $tenant,$family=($pair | Select-Object -Last 1) -split ' '
+  $tenant,$family,$tutor=($pair | Select-Object -Last 1) -split ' '
   if (-not $Offline) {
     New-Item -ItemType Directory -Path $folder -Force | Out-Null
     $secret | ConvertFrom-SecureString | Set-Content -LiteralPath $file -Encoding ascii
@@ -40,7 +41,11 @@ try {
     node "$PSScriptRoot/../billing-service/scripts/demo-invoice.js" $tenant $family
   }
   if ($LASTEXITCODE -ne 0) { throw 'Pembuatan invoice demo gagal.' }
-  node "$PSScriptRoot/scripts/demo-telegram.js" check $tenant
+  if ($SlipGaji) {
+    node "$PSScriptRoot/../payroll-service/scripts/demo-payroll.js" $tenant $tutor
+    if ($LASTEXITCODE -ne 0) { throw 'Pembuatan slip demo gagal.' }
+  }
+  node "$PSScriptRoot/scripts/demo-telegram.js" check $tenant $scope
   if ($LASTEXITCODE -ne 0) { throw 'Cek hasil pengiriman.' }
 } finally {
   foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name,$before[$name],'Process') }

@@ -32,7 +32,7 @@ Satu tugas = satu branch `feat/payroll-<ID>` dan satu Pull Request (lihat CONTRI
 | PAY-14 | Handler `attendance.disputed` | Event | 🟨 Dikerjakan (Fadly) |
 | PAY-15 | Handler `attendance.resolved` | Event | 🟨 Dikerjakan (Fadly) |
 | PAY-16 | Job `close-payroll-period` (1 jam) | Job | 🟨 Dikerjakan (Fadly) |
-| PAY-17 | Render slip PDF — Template HTML slip -> PDF, simpan di MinIO tenants/{tenant_id}/payslips/{payroll_id}.pdf. | Lainnya | ⬜ Belum |
+| PAY-17 | Render slip PDF — Template HTML slip -> PDF, simpan di MinIO tenants/{tenant_id}/payslips/{payroll_id}.pdf. | Lainnya | ✅ Selesai (Fadly) |
 
 ## Langkah standar per tugas endpoint
 

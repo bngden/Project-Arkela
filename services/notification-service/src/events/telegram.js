@@ -29,12 +29,19 @@ function invoiceText(type, d, demo, tenant) {
 }
 
 async function findLink(c, t, family) {
-  return (await c.query('SELECT * FROM telegram_links WHERE tenant_id=$1 AND family_id=$2', [t, family])).rows[0];
+  return (
+    await c.query("SELECT *,user_id AS parent_user_id FROM telegram_links WHERE tenant_id=$1 AND subject_id=$2 AND subject_type='family'", [
+      t,
+      family,
+    ])
+  ).rows[0];
 }
 
 async function queue(c, link, event, code) {
   const { tenant_id: t, event_id: id, type, data } = event;
   const variables = { family_id: data.family_id, bot_id: String(link.bot_id), text: invoiceText(type, data, link.demo, t) };
+  if (type === EVENTS.INVOICE_ISSUED) variables.document_id = data.invoice_id;
+  if (type === EVENTS.INVOICE_PAID) variables.document_id = data.receipt_id;
   if (link.demo && type === EVENTS.INVOICE_ISSUED && /^https:\/\/app\.sandbox\.midtrans\.com\/snap\/[\w/-]+$/.test(data.pay_url)) {
     variables.checkout = data.pay_url;
   }

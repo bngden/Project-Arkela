@@ -9,6 +9,7 @@ const { notImplementedJob } = require('@arkela/common');
  */
 function buildJobs() {
   return [
+    { name: 'billing-pdf', everyMs: 4000, taskId: 'BIL-26', run: require('./documents/billing').run },
     // BIL-22 — Pengingat jatuh tempo H-1, H-0, H+3; status overdue + invoice.overdue.
     { name: 'invoice-reminders-and-overdue', everyMs: 3600000, taskId: 'BIL-22', run: require('./reminders') },
     // BIL-23 — Tanggal 1 (zona tenant): invoice bulanan skema monthly berdasarkan jumlah sesi terjadwal bulan itu.
