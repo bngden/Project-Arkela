@@ -16,10 +16,10 @@ Satu tugas = satu branch `feat/contract-<ID>` dan satu Pull Request (lihat CONTR
 | ID | Tugas | Jenis | Status |
 |---|---|---|---|
 | CRM-00 | Migrasi 001_base + 002_schema | Database | ✅ Fondasi |
-| CRM-01 | POST `/public/v1/leads` — Formulir pendaftaran/booking trial dari situs publik | Endpoint (leads) | ⬜ Belum |
-| CRM-02 | GET `/api/v1/leads` — Papan kanban prospek + filter cabang/sumber/status | Endpoint (leads) | ⬜ Belum |
-| CRM-03 | POST `/api/v1/leads` — Input prospek manual (Instagram, rujukan, walk-in, dll.) | Endpoint (leads) | ⬜ Belum |
-| CRM-04 | PATCH `/api/v1/leads/:id` — Ubah status/catatan prospek | Endpoint (leads) | ⬜ Belum |
+| CRM-01 | POST `/public/v1/leads` — Formulir pendaftaran/booking trial dari situs publik | Endpoint (leads) | ✅ Selesai |
+| CRM-02 | GET `/api/v1/leads` — Papan kanban prospek + filter cabang/sumber/status | Endpoint (leads) | ✅ Selesai |
+| CRM-03 | POST `/api/v1/leads` — Input prospek manual (Instagram, rujukan, walk-in, dll.) | Endpoint (leads) | ✅ Selesai |
+| CRM-04 | PATCH `/api/v1/leads/:id` — Ubah status/catatan prospek | Endpoint (leads) | ✅ Selesai |
 | CRM-05 | POST `/api/v1/trials` — Jadwalkan trial class (kontrak is_trial, kuota 1) | Endpoint (leads) | ⬜ Belum |
 | CRM-06 | POST `/api/v1/trials/:id/evaluation` — Isi evaluasi trial (FR-ADM-08) | Endpoint (leads) | ⬜ Belum |
 | CRM-07 | POST `/api/v1/contracts` — Buat kontrak kelas | Endpoint (contracts) | ⬜ Belum |
@@ -35,7 +35,7 @@ Satu tugas = satu branch `feat/contract-<ID>` dan satu Pull Request (lihat CONTR
 | CRM-17 | Handler `quota.exhausted` | Event | ⬜ Belum |
 | CRM-18 | Job `lead-follow-up-reminder` (1 jam) | Job | ⬜ Belum |
 | CRM-19 | Job `complete-idle-contracts` (1 hari) | Job | ⬜ Belum |
-| CRM-20 | Pembangkit kode kontrak — Fungsi nextContractCode(client, tenantId, branchCode, date) memakai contract_code_sequences dengan SELECT ... FOR UPDATE. | Lainnya | ⬜ Belum |
+| CRM-20 | Pembangkit kode kontrak — Fungsi nextContractCode(client, tenantId, branchCode, date) memakai contract_code_sequences dengan SELECT ... FOR UPDATE. | Lainnya | ✅ Selesai |
 
 ## Langkah standar per tugas endpoint
 
