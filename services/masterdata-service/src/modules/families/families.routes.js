@@ -2,8 +2,10 @@
 
 const { Router } = require('express');
 const { ROLES } = require('@arkela/contracts');
-const { authenticate, requireRoles, requireTenant, notImplemented } = require('@arkela/common');
-// const controller = require('./families.controller');
+const { authenticate, requireRoles, requireTenant, validate } = require('@arkela/common');
+const { createFamiliesService } = require('./families.service');
+const { createFamiliesController } = require('./families.controller');
+const schemas = require('./families.schemas');
 
 /**
  * Rute modul "families" — User & Master Data Service.
@@ -11,19 +13,22 @@ const { authenticate, requireRoles, requireTenant, notImplemented } = require('@
  * Cara mengerjakan: ganti notImplemented('<ID>') dengan handler controller,
  * tambahkan validate({ body: schema }) dari ./families.schemas.js. Jangan ubah path.
  */
-module.exports = function familiesRoutes(deps) { // eslint-disable-line no-unused-vars
+module.exports = function familiesRoutes(deps) {
   const r = Router();
+  const ctl = createFamiliesController(createFamiliesService({ db: deps.db, internal: deps.internal }));
+  const staff = [authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant()];
+
   // MDS-09 — Daftar keluarga
-  r.get('/api/v1/families', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('MDS-09'));
+  r.get('/api/v1/families', ...staff, validate({ query: schemas.listQuery }), ctl.list);
   // MDS-10 — Buat keluarga + alamat
-  r.post('/api/v1/families', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('MDS-10'));
+  r.post('/api/v1/families', ...staff, validate({ body: schemas.createFamilyBody }), ctl.create);
   // MDS-11 — Detail keluarga + anak
-  r.get('/api/v1/families/:id', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN, ROLES.PARENT), requireTenant(), notImplemented('MDS-11'));
+  r.get('/api/v1/families/:id', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN, ROLES.PARENT), requireTenant(), validate({ params: schemas.idParams }), ctl.get);
   // MDS-12 — Tambah alamat keluarga
-  r.post('/api/v1/families/:id/addresses', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('MDS-12'));
+  r.post('/api/v1/families/:id/addresses', ...staff, validate({ params: schemas.idParams, body: schemas.address }), ctl.addAddress);
   // MDS-13 — Tambah siswa
-  r.post('/api/v1/students', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('MDS-13'));
+  r.post('/api/v1/students', ...staff, validate({ body: schemas.createStudentBody }), ctl.createStudent);
   // MDS-14 — Ubah siswa & profil pedagogis
-  r.patch('/api/v1/students/:id', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), notImplemented('MDS-14'));
+  r.patch('/api/v1/students/:id', ...staff, validate({ params: schemas.idParams, body: schemas.updateStudentBody }), ctl.updateStudent);
   return r;
 };

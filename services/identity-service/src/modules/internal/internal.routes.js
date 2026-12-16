@@ -3,8 +3,11 @@
 const { Router } = require('express');
 const { z } = require('zod');
 const { SERVICE_SCOPES } = require('@arkela/contracts');
-const { authenticate, requireService, validate, asyncHandler, AppError, safeEqual, env, notImplemented } = require('@arkela/common');
+const { authenticate, requireService, requireTenant, validate, asyncHandler, AppError, safeEqual, env } = require('@arkela/common');
 const { createTokenIssuer } = require('../../tokens');
+const { createInternalService } = require('./internal.service');
+const { createInternalController } = require('./internal.controller');
+const schemas = require('./internal.schemas');
 
 const tokenBody = z.object({
   grant_type: z.literal('client_credentials'),
@@ -19,6 +22,7 @@ const tokenBody = z.object({
 module.exports = function internalRoutes(deps) {
   const r = Router();
   const tokens = createTokenIssuer({ keys: deps.keys, config: deps.config });
+  const ctl = createInternalController(createInternalService({ db: deps.db }));
 
   // IDN-14 — Token layanan (client credentials) (SELESAI)
   r.post('/internal/oauth/token', validate({ body: tokenBody }), asyncHandler(async (req, res) => {
@@ -28,7 +32,7 @@ module.exports = function internalRoutes(deps) {
     res.json(tokens.serviceToken(clientId));
   }));
   // IDN-15 — Buat akun Owner/Tentor/Orang Tua dari service lain
-  r.post('/internal/users', authenticate(), requireService(SERVICE_SCOPES.INTERNAL), notImplemented('IDN-15'));
+  r.post('/internal/users', authenticate(), requireService(SERVICE_SCOPES.INTERNAL), requireTenant(), validate({ body: schemas.createUserBody }), ctl.createUser);
   // IDN-16 — Kunci publik JWT (JWKS) (SELESAI)
   r.get('/.well-known/jwks.json', (_req, res) => {
     res.set('Cache-Control', 'public, max-age=600');
