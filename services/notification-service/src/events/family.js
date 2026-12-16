@@ -2,6 +2,7 @@
 
 const { EVENTS } = require('@arkela/contracts');
 const { errors } = require('@arkela/common');
+const telegram = require('./telegram');
 function messages(type, d) {
   switch (type) {
     case EVENTS.SESSION_CHECKED_IN:
@@ -30,7 +31,11 @@ exports.familyHandler =
     const options = { tenantId: t };
     const family = d.family_id || (await internal.get('contract', '/internal/contracts/' + d.contract_id, options)).family_id;
     if (!family) throw errors.notFound('Keluarga');
-    const contact = await internal.get('masterdata', '/internal/families/' + family + '/contacts', options);
+    const link = d.family_id ? await telegram.findLink(client, t, family) : null;
+    const contact =
+      link?.demo && process.env.NODE_ENV !== 'production'
+        ? { parent_user_id: link.parent_user_id }
+        : await internal.get('masterdata', '/internal/families/' + family + '/contacts', options);
     const phone = contact.whatsapp_number || contact.phone;
     if (!contact.parent_user_id) throw errors.notFound('Akun orang tua');
     for (const [code, title, values] of items) {
@@ -39,7 +44,13 @@ exports.familyHandler =
         `INSERT INTO notifications(tenant_id,user_id,code,title,body,source_event_id,student_id) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING RETURNING id`,
         args,
       );
-      if (!result.rows.length || !phone || contact.whatsapp_opt_in !== true) continue;
+      if (!result.rows.length) continue;
+      if (link) {
+        if (link.parent_user_id === contact.parent_user_id && (!link.demo || process.env.NODE_ENV !== 'production'))
+          await telegram.queue(client, link, { tenant_id: t, event_id: id, type, data: d }, code);
+        continue;
+      }
+      if (!phone || contact.whatsapp_opt_in !== true) continue;
       const components = [{ type: 'body', parameters: values.map((value) => ({ type: 'text', text: String(value) })) }];
       await client.query(
         `INSERT INTO outbound_messages(tenant_id,notification_code,channel,recipient,recipient_user_id,template_code,variables,priority,source_event_id,student_id)

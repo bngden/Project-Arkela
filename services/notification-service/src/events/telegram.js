@@ -1,0 +1,43 @@
+'use strict';
+
+const { EVENTS } = require('@arkela/contracts');
+
+function invoiceText(type, d, demo, tenant) {
+  const lines = [demo ? 'ARKELA | DEMO • Tanpa transaksi nyata' : 'ARKELA BIMBEL', 'Invoice ' + d.number];
+  if (type === EVENTS.INVOICE_ISSUED) {
+    lines.push('Tagihan baru', 'Total Rp' + d.total.toLocaleString('id-ID'), 'Jatuh tempo ' + d.due_date);
+    // Hanya gunakan domain tepercaya yang dikonfigurasi untuk tenant ini.
+    if (
+      !demo &&
+      process.env.TELEGRAM_PAYMENT_TENANT === tenant &&
+      URL.canParse(process.env.TELEGRAM_PAYMENT_ORIGIN) &&
+      /^\/pay\/[\w-]+$/.test(d.pay_url)
+    ) {
+      const origin = new URL(process.env.TELEGRAM_PAYMENT_ORIGIN);
+      if (origin.protocol === 'https:') lines.push('Bayar ' + origin.origin + d.pay_url);
+    }
+  } else if (type === EVENTS.INVOICE_OVERDUE) {
+    lines.push(
+      d.days_overdue < 0 ? 'Jatuh tempo besok' : d.days_overdue === 0 ? 'Jatuh tempo hari ini' : 'Terlambat ' + d.days_overdue + ' hari',
+    );
+  } else {
+    lines.push('Pembayaran diterima • LUNAS');
+    if (d.quota_added) lines.push('Kuota bertambah ' + d.quota_added + ' sesi');
+  }
+  return lines.join('\n');
+}
+
+async function findLink(c, t, family) {
+  return (await c.query('SELECT * FROM telegram_links WHERE tenant_id=$1 AND family_id=$2', [t, family])).rows[0];
+}
+
+async function queue(c, link, event, code) {
+  const { tenant_id: t, event_id: id, type, data } = event;
+  const variables = { family_id: data.family_id, bot_id: String(link.bot_id), text: invoiceText(type, data, link.demo, t) };
+  await c.query(
+    `INSERT INTO outbound_messages(tenant_id,notification_code,channel,recipient,recipient_user_id,variables,source_event_id)
+    VALUES($1,$2,'telegram',$3,$4,$5,$6) ON CONFLICT DO NOTHING`,
+    [t, code, String(link.chat_id), link.parent_user_id, JSON.stringify(variables), id],
+  );
+}
+module.exports = { findLink, queue };

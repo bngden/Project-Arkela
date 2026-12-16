@@ -1,0 +1,37 @@
+param([switch]$Offline,[switch]$GantiToken,[int]$PortDatabase=55432)
+$ErrorActionPreference='Stop'
+$names='POSTGRES_HOST','POSTGRES_PORT','TELEGRAM_BOT_TOKEN','DATABASE_URL'
+$before=@{}
+foreach ($name in $names) { $before[$name]=[Environment]::GetEnvironmentVariable($name) }
+try {
+  $env:POSTGRES_HOST='127.0.0.1'
+  $env:POSTGRES_PORT="$PortDatabase"
+  $env:DATABASE_URL=''
+  $mode='offline'
+  if (-not $Offline) {
+    $mode='pair'
+    $folder=Join-Path $env:LOCALAPPDATA 'Arkela'
+    $file=Join-Path $folder 'telegram.dpapi'
+    if ((Test-Path -LiteralPath $file) -and -not $GantiToken) {
+      $secret=Get-Content -LiteralPath $file | ConvertTo-SecureString
+    } else {
+      $secret=Read-Host 'Tempel token BotFather untuk disimpan terenkripsi di akun Windows ini' -AsSecureString
+    }
+    $env:TELEGRAM_BOT_TOKEN=[System.Net.NetworkCredential]::new('', $secret).Password.Trim()
+  }
+  $pair=node "$PSScriptRoot/scripts/demo-telegram.js" $mode
+  if ($LASTEXITCODE -ne 0) { throw 'Gagal menyiapkan demo.' }
+  $tenant,$family=($pair | Select-Object -Last 1) -split ' '
+  if (-not $Offline) {
+    New-Item -ItemType Directory -Path $folder -Force | Out-Null
+    $secret | ConvertFrom-SecureString | Set-Content -LiteralPath $file -Encoding ascii
+  }
+  $env:TELEGRAM_BOT_TOKEN=$null
+  node "$PSScriptRoot/../billing-service/scripts/demo-invoice.js" $tenant $family
+  if ($LASTEXITCODE -ne 0) { throw 'Pembuatan invoice demo gagal.' }
+  node "$PSScriptRoot/scripts/demo-telegram.js" check $tenant
+  if ($LASTEXITCODE -ne 0) { throw 'Cek hasil pengiriman.' }
+} finally {
+  foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name,$before[$name],'Process') }
+  if ($secret) { $secret.Dispose() }
+}

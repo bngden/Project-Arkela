@@ -30,6 +30,48 @@ async function setup(t) {
 }
 const integration = (name, fn) => test(name, { skip: !process.env.ARKELA_PGLITE }, fn);
 const { familyHandler } = require('../src/events/family');
+integration('NTF-24..26 dan NTF-29 membatasi Telegram ke keluarga, tenant dan bot yang terhubung', async (t) => {
+  const { tenantId, req, sql, db } = await setup(t);
+  const family = id(),
+    user = req.auth.userId;
+  const { dispatch } = require('../src/dispatch');
+  const sent = [];
+  db.withSystem = (fn) => sql.transaction(fn);
+  const bot = { id: '123', api: { send: async (chat, text) => sent.push({ chat, text }) } };
+  const run = () => dispatch({ db, getTelegramBot: async () => bot });
+  const handler = familyHandler({ internal: { get: async () => ({ parent_user_id: user }) } });
+  await sql.query('INSERT INTO telegram_links(tenant_id,family_id,parent_user_id,chat_id,bot_id) VALUES($1,$2,$3,789,123)', [
+    tenantId,
+    family,
+    user,
+  ]);
+  const data = { family_id: family, number: 'INV/TEST', due_date: '2030-01-01', total: 50000 };
+  const event = { tenant_id: tenantId, event_id: id(), type: EVENTS.INVOICE_ISSUED, data };
+  await handler({ ...event, tenant_id: id(), event_id: id() }, { client: sql });
+  await handler({ ...event, data: { ...data, family_id: id() }, event_id: id() }, { client: sql });
+  await run();
+  assert.equal(sent.length, 0);
+  for (const type of [EVENTS.INVOICE_ISSUED, EVENTS.INVOICE_OVERDUE, EVENTS.INVOICE_PAID]) {
+    const e = { ...event, type, event_id: id(), data: { ...data, days_overdue: 3 } };
+    await handler(e, { client: sql });
+    await handler(e, { client: sql });
+  }
+  bot.id = '456';
+  await run();
+  assert.equal(sent.length, 0);
+  bot.id = '123';
+  await run();
+  await run();
+  assert.equal(sent.length, 3);
+  assert.ok(sent.every((m) => m.chat === '789'));
+  assert.match(sent[0].text, /Rp50.000/);
+  assert.match(sent[1].text, /Terlambat 3 hari/);
+  assert.match(sent[2].text, /LUNAS/);
+  await handler({ ...event, event_id: id() }, { client: sql });
+  await sql.query('UPDATE telegram_links SET chat_id=111');
+  await run();
+  assert.equal(sent.length, 3);
+});
 test('Webhook palsu ditolak', async () => {
   const service = require('../src/modules/webhooks/webhooks.service');
   await assert.rejects(service.receive({}, { rawBody: Buffer.from('{}'), get: () => 'sha256=fake' }), {

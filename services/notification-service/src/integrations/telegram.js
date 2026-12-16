@@ -1,0 +1,56 @@
+'use strict';
+
+// NTF-32 — Klien Telegram untuk pengujian kanal alternatif.
+function telegram(token, request = fetch) {
+  if (!/^\d+:[\w-]+$/.test(token)) throw new Error('Format token salah. Salin seluruh token dari BotFather.');
+  async function call(method, body = {}) {
+    let result;
+    try {
+      const response = await request('https://api.telegram.org/bot' + token + '/' + method, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        redirect: 'error',
+        signal: AbortSignal.timeout(12000),
+      });
+      result = await response.json();
+    } catch {
+      // Galat jaringan dapat menyertakan URL yang memuat token.
+      throw new Error('Telegram tidak merespons. Periksa koneksi dan chat sebelum mencoba lagi.');
+    }
+    if (!result.ok) {
+      const messages = {
+        401: 'Token ditolak. Cek token BotFather.',
+        403: 'Bot tidak diizinkan mengirim pesan. Buka blokir dan tekan Start.',
+        409: 'Ada webhook atau proses lain yang menerima pesan bot. Gunakan bot khusus tes.',
+        429: 'Terlalu banyak permintaan. Tunggu sebentar sebelum mencoba lagi.',
+      };
+      throw new Error(messages[result.error_code] || 'Telegram menolak permintaan ' + method);
+    }
+    return result.result;
+  }
+
+  return {
+    me: () => call('getMe'),
+    async privateChat(code) {
+      const updates = await call('getUpdates', { timeout: 0 });
+      const match = updates.find(
+        ({ message: m }) => m?.chat?.type === 'private' && m.from?.id === m.chat.id && !m.from.is_bot && m.text === code,
+      );
+      if (!match) throw new Error('Kode belum ditemukan. Kirim kode di chat pribadi bot lalu ulangi tes dengan kode baru.');
+      return match.message.chat.id;
+    },
+    async send(chat_id, text) {
+      const sent = await call('sendMessage', { chat_id, text, link_preview_options: { is_disabled: true } });
+      return sent.message_id;
+    },
+    async testInvoice(code) {
+      return this.send(
+        await this.privateChat(code),
+        'ARKELA | UJI TELEGRAM\n\nInvoice contoh INV/DEMO/001\nTotal Rp50.000\n\nIni hanya tes. Tidak ada tagihan atau pembayaran nyata.',
+      );
+    },
+  };
+}
+
+module.exports = { telegram };

@@ -21,8 +21,18 @@ async function statuses(c) {
     await c.query('UPDATE webhook_logs SET processed_at=now() WHERE id=$1', [log.id]);
   }
 }
-async function send(c) {
-  const { rows } = await c.query(`SELECT m.*,tpl.provider_template_name,tpl.language FROM outbound_messages m
+async function send(c, bot) {
+  const { rows } = bot
+    ? await c.query(
+        `SELECT m.* FROM outbound_messages m
+JOIN telegram_links l ON l.tenant_id=m.tenant_id AND l.family_id::text=m.variables->>'family_id'
+ AND l.chat_id::text=m.recipient AND l.parent_user_id=m.recipient_user_id
+ AND l.bot_id::text=m.variables->>'bot_id' AND l.bot_id::text=$1
+WHERE m.channel='telegram' AND m.status='queued' AND m.next_attempt_at<=now() AND (NOT l.demo OR $2::boolean)
+ORDER BY m.created_at,m.id LIMIT 1 FOR UPDATE OF m SKIP LOCKED FOR SHARE OF l`,
+        [bot.id, process.env.NODE_ENV !== 'production'],
+      )
+    : await c.query(`SELECT m.*,tpl.provider_template_name,tpl.language FROM outbound_messages m
 JOIN LATERAL (SELECT * FROM message_templates WHERE (tenant_id=m.tenant_id OR tenant_id IS NULL) AND channel=m.channel AND code=m.template_code ORDER BY tenant_id NULLS LAST LIMIT 1) tpl ON true
 WHERE m.channel='whatsapp' AND m.status='queued' AND m.next_attempt_at<=now() AND m.broadcast_id IS NULL AND tpl.is_active AND tpl.provider_template_name IS NOT NULL
 ORDER BY m.priority,m.created_at LIMIT 1 FOR UPDATE OF m SKIP LOCKED`);
@@ -30,9 +40,11 @@ ORDER BY m.priority,m.created_at LIMIT 1 FOR UPDATE OF m SKIP LOCKED`);
   if (!m) return false;
   let provider;
   try {
-    provider = await sendTemplate(m.recipient, m.provider_template_name, m.language, m.variables.components);
+    provider = bot
+      ? ['telegram', bot.id, m.recipient, await bot.api.send(m.recipient, m.variables.text)].join(':')
+      : await sendTemplate(m.recipient, m.provider_template_name, m.language, m.variables.components);
   } catch {
-    const error = 'Pengiriman WhatsApp gagal';
+    const error = bot ? 'Pengiriman Telegram gagal' : 'Pengiriman WhatsApp gagal';
     await c.query(
       `UPDATE outbound_messages SET attempts=attempts+1,last_error=$2,status=CASE WHEN attempts>=2 THEN 'failed' ELSE 'queued' END,next_attempt_at=now()+interval '30 seconds'*(attempts+1),updated_at=now() WHERE id=$1`,
       [m.id, error],
@@ -52,7 +64,9 @@ ORDER BY m.priority,m.created_at LIMIT 1 FOR UPDATE OF m SKIP LOCKED`);
   );
   return true;
 }
-exports.dispatch = async ({ db }) => {
+exports.dispatch = async ({ db, getTelegramBot = require('./integrations/local-bot').getBot }) => {
   await db.withSystem(statuses);
   for (let i = 0; i < 20; i++) if (!(await db.withSystem(send))) break;
+  const bot = await getTelegramBot();
+  if (bot) for (let i = 0; i < 20; i++) if (!(await db.withSystem((c) => send(c, bot)))) break;
 };
