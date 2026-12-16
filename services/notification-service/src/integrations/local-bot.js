@@ -14,8 +14,13 @@ async function getBot() {
     if (!fs.existsSync(file)) return null;
     const modified = fs.statSync(file).mtimeMs;
     if (cached?.modified === modified) return cached;
-    const command =
-      "$s=Get-Content -LiteralPath (Join-Path $env:LOCALAPPDATA 'Arkela/telegram.dpapi') | ConvertTo-SecureString; [System.Net.NetworkCredential]::new('', $s).Password";
+    // Proses Node dapat mewarisi PSModulePath PowerShell 7 saat memanggil Windows PowerShell.
+    const command = [
+      "$ErrorActionPreference='Stop'",
+      "Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1')",
+      "$s=Get-Content -LiteralPath (Join-Path $env:LOCALAPPDATA 'Arkela/telegram.dpapi') | ConvertTo-SecureString",
+      "try { [Console]::Write([System.Net.NetworkCredential]::new('', $s).Password.Trim()) } finally { $s.Dispose() }",
+    ].join('; ');
     try {
       token = (
         await promisify(execFile)('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', command], { windowsHide: true })
