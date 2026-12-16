@@ -34,7 +34,8 @@
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{js,json,md,yml}\"",
     "check": "node scripts/check-structure.js",
-    "verify": "npm run check && npm run lint && npm test"
+    "verify": "npm run check && npm run lint && npm test",
+    "docs:openapi": "node scripts/gen-openapi.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3"
