@@ -16,10 +16,10 @@ Satu tugas = satu branch `feat/scheduling-<ID>` dan satu Pull Request (lihat CON
 | ID | Tugas | Jenis | Status |
 |---|---|---|---|
 | SCH-00 | Migrasi 001_base + 002_schema | Database | ✅ Fondasi |
-| SCH-01 | POST `/api/v1/contracts/:id/job-order` — Publikasikan kontrak (status open) ke Bursa | Endpoint (job-orders) | ⬜ Belum |
-| SCH-02 | GET `/api/v1/job-orders` — Daftar tiket + jumlah pelamar | Endpoint (job-orders) | ⬜ Belum |
-| SCH-03 | GET `/api/v1/job-orders/:id/applications` — Pelamar tersaring & terurut (jarak, rating, beban) | Endpoint (job-orders) | ⬜ Belum |
-| SCH-04 | GET `/api/v1/job-orders/:id/broadcast-text` — Teks 'Salin Format Siaran WA' (SRS Tabel 5.5) | Endpoint (job-orders) | ⬜ Belum |
+| SCH-01 | POST `/api/v1/contracts/:id/job-order` — Publikasikan kontrak (status open) ke Bursa | Endpoint (job-orders) | ✅ Selesai |
+| SCH-02 | GET `/api/v1/job-orders` — Daftar tiket + jumlah pelamar | Endpoint (job-orders) | ✅ Selesai |
+| SCH-03 | GET `/api/v1/job-orders/:id/applications` — Pelamar tersaring & terurut (jarak, rating, beban) | Endpoint (job-orders) | ✅ Selesai |
+| SCH-04 | GET `/api/v1/job-orders/:id/broadcast-text` — Teks 'Salin Format Siaran WA' (SRS Tabel 5.5) | Endpoint (job-orders) | ✅ Selesai |
 | SCH-05 | GET `/api/v1/tutor/job-orders` — Lowongan yang memenuhi syarat untuk tentor login | Endpoint (job-orders) | ⬜ Belum |
 | SCH-06 | POST `/api/v1/job-orders/:id/applications` — Tentor melamar | Endpoint (job-orders) | ⬜ Belum |
 | SCH-07 | POST `/api/v1/job-orders/:id/applications/:applicationId/withdraw` — Tarik lamaran (selama tiket open) | Endpoint (job-orders) | ⬜ Belum |
