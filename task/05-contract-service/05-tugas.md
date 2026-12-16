@@ -20,8 +20,8 @@ Satu tugas = satu branch `feat/contract-<ID>` dan satu Pull Request (lihat CONTR
 | CRM-02 | GET `/api/v1/leads` — Papan kanban prospek + filter cabang/sumber/status | Endpoint (leads) | ✅ Selesai |
 | CRM-03 | POST `/api/v1/leads` — Input prospek manual (Instagram, rujukan, walk-in, dll.) | Endpoint (leads) | ✅ Selesai |
 | CRM-04 | PATCH `/api/v1/leads/:id` — Ubah status/catatan prospek | Endpoint (leads) | ✅ Selesai |
-| CRM-05 | POST `/api/v1/trials` — Jadwalkan trial class (kontrak is_trial, kuota 1) | Endpoint (leads) | ⬜ Belum |
-| CRM-06 | POST `/api/v1/trials/:id/evaluation` — Isi evaluasi trial (FR-ADM-08) | Endpoint (leads) | ⬜ Belum |
+| CRM-05 | POST `/api/v1/trials` — Jadwalkan trial class (kontrak is_trial, kuota 1) | Endpoint (leads) | ✅ Selesai |
+| CRM-06 | POST `/api/v1/trials/:id/evaluation` — Isi evaluasi trial (FR-ADM-08) | Endpoint (leads) | ✅ Selesai |
 | CRM-07 | POST `/api/v1/contracts` — Buat kontrak kelas | Endpoint (contracts) | ⬜ Belum |
 | CRM-08 | GET `/api/v1/contracts` — Daftar kontrak + filter status/cabang/tentor | Endpoint (contracts) | ⬜ Belum |
 | CRM-09 | GET `/api/v1/contracts/:id` — Detail kontrak | Endpoint (contracts) | ⬜ Belum |
