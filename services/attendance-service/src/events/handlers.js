@@ -1,7 +1,7 @@
 'use strict';
 
 const { EVENTS } = require('@arkela/contracts');
-const { notImplementedHandler } = require('@arkela/common');
+const service = require('./attendance-events.service');
 
 /**
  * Handler event yang DILANGGANI Attendance & Session Service.
@@ -11,12 +11,12 @@ const { notImplementedHandler } = require('@arkela/common');
  *   - Idempotensi sudah dijamin (tabel processed_events); jangan cek ulang event_id.
  * Spesifikasi: task/07-attendance-service/03-events.md
  */
-function buildHandlers(deps) { // eslint-disable-line no-unused-vars
+function buildHandlers(_deps) {
   return {
     // ATT-11 — Bila session_run lama ada & belum check-in: tandai cancelled.
-    [EVENTS.SESSION_RESCHEDULED]: notImplementedHandler('ATT-11'),
+    [EVENTS.SESSION_RESCHEDULED]: service.handleSessionRescheduled,
     // ATT-12 — Tandai session_run (bila ada) cancelled; tolak check-in berikutnya.
-    [EVENTS.SESSION_CANCELLED]: notImplementedHandler('ATT-12'),
+    [EVENTS.SESSION_CANCELLED]: service.handleSessionCancelled,
   };
 }
 

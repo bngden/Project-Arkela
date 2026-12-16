@@ -26,11 +26,11 @@ Satu tugas = satu branch `feat/attendance-<ID>` dan satu Pull Request (lihat CON
 | ATT-08 | GET `/api/v1/attendances/reports` — Review jurnal & evaluasi (filter skor < 3) | Endpoint (monitor) | ✅ Selesai |
 | ATT-09 | GET `/api/v1/families/me/reports` — Riwayat laporan belajar anak (Portal Keluarga) | Endpoint (family) | ✅ Selesai |
 | ATT-10 | GET `/internal/stats/attendance` — Statistik presensi per cabang/tentor (laporan) | Endpoint (internal) | ✅ Selesai |
-| ATT-11 | Handler `session.rescheduled` | Event | ⬜ Belum |
-| ATT-12 | Handler `session.cancelled` | Event | ⬜ Belum |
-| ATT-13 | Job `detect-no-show-and-auto-checkout` (10 menit) | Job | ⬜ Belum |
-| ATT-14 | Job `pending-evaluation-reminder` (30 menit) | Job | ⬜ Belum |
-| ATT-15 | Job `unreviewed-anomaly-alert` (1 jam) | Job | ⬜ Belum |
+| ATT-11 | Handler `session.rescheduled` | Event | ✅ Selesai |
+| ATT-12 | Handler `session.cancelled` | Event | ✅ Selesai |
+| ATT-13 | Job `detect-no-show-and-auto-checkout` (10 menit) | Job | 🟨 Dikerjakan — no-show menunggu API daftar sesi Scheduling |
+| ATT-14 | Job `pending-evaluation-reminder` (30 menit) | Job | 🟨 Dikerjakan — menunggu event/API Notification |
+| ATT-15 | Job `unreviewed-anomaly-alert` (1 jam) | Job | 🟨 Dikerjakan — menunggu event/API Notification |
 | ATT-16 | Klien MinIO & signed URL — Modul src/integrations/storage.js (S3 compatible): upload swafoto, buat signed URL 15 menit. Pertimbangkan memindahkan ke @arkela/common bila dipakai service lain (diskusikan dulu). | Lainnya | ✅ Selesai |
 
 ## Langkah standar per tugas endpoint
