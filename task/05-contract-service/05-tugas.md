@@ -22,11 +22,11 @@ Satu tugas = satu branch `feat/contract-<ID>` dan satu Pull Request (lihat CONTR
 | CRM-04 | PATCH `/api/v1/leads/:id` — Ubah status/catatan prospek | Endpoint (leads) | ✅ Selesai |
 | CRM-05 | POST `/api/v1/trials` — Jadwalkan trial class (kontrak is_trial, kuota 1) | Endpoint (leads) | ✅ Selesai |
 | CRM-06 | POST `/api/v1/trials/:id/evaluation` — Isi evaluasi trial (FR-ADM-08) | Endpoint (leads) | ✅ Selesai |
-| CRM-07 | POST `/api/v1/contracts` — Buat kontrak kelas | Endpoint (contracts) | ⬜ Belum |
-| CRM-08 | GET `/api/v1/contracts` — Daftar kontrak + filter status/cabang/tentor | Endpoint (contracts) | ⬜ Belum |
-| CRM-09 | GET `/api/v1/contracts/:id` — Detail kontrak | Endpoint (contracts) | ⬜ Belum |
-| CRM-10 | PATCH `/api/v1/contracts/:id` — Ubah tentor permanen / harga (wajib alasan) | Endpoint (contracts) | ⬜ Belum |
-| CRM-11 | POST `/api/v1/contracts/:id/cancel` — Batalkan kontrak dengan alasan | Endpoint (contracts) | ⬜ Belum |
+| CRM-07 | POST `/api/v1/contracts` — Buat kontrak kelas | Endpoint (contracts) | ✅ Selesai |
+| CRM-08 | GET `/api/v1/contracts` — Daftar kontrak + filter status/cabang/tentor | Endpoint (contracts) | ✅ Selesai |
+| CRM-09 | GET `/api/v1/contracts/:id` — Detail kontrak | Endpoint (contracts) | ✅ Selesai |
+| CRM-10 | PATCH `/api/v1/contracts/:id` — Ubah tentor permanen / harga (wajib alasan) | Endpoint (contracts) | ✅ Selesai |
+| CRM-11 | POST `/api/v1/contracts/:id/cancel` — Batalkan kontrak dengan alasan | Endpoint (contracts) | ✅ Selesai |
 | CRM-12 | GET `/internal/contracts/:id` — Data kontrak lengkap untuk service lain | Endpoint (internal) | ⬜ Belum |
 | CRM-13 | GET `/internal/stats/leads` — Statistik konversi CRM per sumber (laporan) | Endpoint (internal) | ⬜ Belum |
 | CRM-14 | Handler `job_order.filled` | Event | ⬜ Belum |
