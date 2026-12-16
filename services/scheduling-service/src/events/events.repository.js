@@ -5,21 +5,22 @@ async function upsertContractSnapshot(client, tenantId, data) {
   const point = data.reference_point;
   const { rows } = await client.query(
     `INSERT INTO contract_snapshots
-       (contract_id, tenant_id, branch_id, family_id, tutor_id, mode, room_id, meeting_url,
+       (contract_id, tenant_id, branch_id, family_id, tutor_id, mode, room_id, meeting_url, package_id,
         reference_point, session_duration_min, quota_total, student_ids, status, updated_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,
-        CASE WHEN $9::double precision IS NULL OR $10::double precision IS NULL THEN NULL
-             ELSE ST_SetSRID(ST_MakePoint($10::double precision, $9::double precision),4326)::geography END,
-        $11,$12,$13,$14,now())
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,
+        CASE WHEN $10::double precision IS NULL OR $11::double precision IS NULL THEN NULL
+             ELSE ST_SetSRID(ST_MakePoint($11::double precision, $10::double precision),4326)::geography END,
+        $12,$13,$14,$15,now())
      ON CONFLICT (contract_id) DO UPDATE SET
         tenant_id = EXCLUDED.tenant_id, branch_id = EXCLUDED.branch_id, family_id = EXCLUDED.family_id,
         tutor_id = EXCLUDED.tutor_id, mode = EXCLUDED.mode, room_id = EXCLUDED.room_id,
-        meeting_url = EXCLUDED.meeting_url, reference_point = EXCLUDED.reference_point,
+        meeting_url = EXCLUDED.meeting_url, package_id = EXCLUDED.package_id,
+        reference_point = EXCLUDED.reference_point,
         session_duration_min = EXCLUDED.session_duration_min, quota_total = EXCLUDED.quota_total,
         student_ids = EXCLUDED.student_ids, status = EXCLUDED.status, updated_at = now()
      RETURNING *`,
     [data.contract_id, tenantId, data.branch_id, data.family_id, data.tutor_id, data.mode,
-      data.room_id, data.meeting_url, point && point.lat, point && point.lng,
+      data.room_id, data.meeting_url, data.package_id, point && point.lat, point && point.lng,
       data.session_duration_min, data.quota_total, data.student_ids, data.status],
   );
   return rows[0];

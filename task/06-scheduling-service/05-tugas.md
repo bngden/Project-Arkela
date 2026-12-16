@@ -48,8 +48,8 @@ Satu tugas = satu branch `feat/scheduling-<ID>` dan satu Pull Request (lihat CON
 | SCH-30 | Handler `attendance.resolved` | Event | ✅ Selesai |
 | SCH-31 | Handler `quota.exhausted` | Event | ✅ Selesai |
 | SCH-32 | Handler `invoice.paid` | Event | ✅ Selesai |
-| SCH-33 | Job `expire-job-orders` (15 menit) | Job | ⬜ Belum |
-| SCH-34 | Job `roll-monthly-sessions` (1 hari) | Job | ⬜ Belum |
+| SCH-33 | Job `expire-job-orders` (15 menit) | Job | ✅ Selesai |
+| SCH-34 | Job `roll-monthly-sessions` (1 hari) | Job | ⚠️ Menunggu endpoint Master Data MDS-26 untuk memverifikasi `billing_scheme` |
 | SCH-35 | Mesin pembangkit sesi — Fungsi murni generateSessions(pattern[], startDate, count, timezone, holidays[]) + uji unit (kontrak 2x seminggu kuota 8 -> 8 sesi, melewati libur). | Lainnya | ✅ Selesai |
 
 ## Langkah standar per tugas endpoint
