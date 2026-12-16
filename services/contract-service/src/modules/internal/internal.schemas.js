@@ -1,9 +1,16 @@
 'use strict';
 
-const { z } = require('zod'); // eslint-disable-line no-unused-vars
+const { z } = require('zod');
 
-/**
- * Skema validasi modul "internal" — CRM & Contract Service.
- * Skema zod untuk body/query/params endpoint modul ini; dipakai validate() di routes.
- */
-module.exports = {};
+const uuid = z.string().uuid();
+const contractParamsSchema = z.object({ id: uuid });
+const leadStatsQuerySchema = z.object({
+  start_date: z.string().date(),
+  end_date: z.string().date(),
+  branch_id: uuid.optional(),
+}).refine(({ start_date, end_date }) => start_date <= end_date, {
+  path: ['end_date'],
+  message: 'Tanggal akhir harus sama dengan atau setelah tanggal awal.',
+});
+
+module.exports = { contractParamsSchema, leadStatsQuerySchema };

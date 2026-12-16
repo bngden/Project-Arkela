@@ -1,9 +1,13 @@
 'use strict';
 
-const { z } = require('zod'); // eslint-disable-line no-unused-vars
+const { z } = require('zod');
 
-/**
- * Skema validasi modul "broadcasts" — Notification & Reporting Service.
- * Skema zod untuk body/query/params endpoint modul ini; dipakai validate() di routes.
- */
-module.exports = {};
+exports.create = {
+  body: z.object({
+    template_code: z.string().min(1).max(10),
+    category: z.enum(['utility', 'authentication', 'marketing']),
+    segment: z.record(z.any()).default({}),
+    scheduled_at: z.string().datetime({ offset: true }).nullable().optional(),
+  }),
+};
+exports.report = { params: z.object({ id: z.string().uuid() }) };

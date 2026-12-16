@@ -1,18 +1,23 @@
 'use strict';
 
-const { notImplementedJob } = require('@arkela/common');
+const { createPlatformTenantsService } = require('./modules/platform-tenants/platform-tenants.service');
+const { runSubscriptionBilling, runRetryOwnerAccount } = require('./modules/platform-tenants/subscription-billing');
 
 /**
  * Job terjadwal Tenant & Subscription Service. Job dengan run notImplementedJob tidak dijalankan.
- * Ganti run dengan async (ctx) => {}; gunakan ctx.db.withSystem() untuk iterasi lintas tenant,
- * lalu ctx.db.withTenant(tenantId, ...) per tenant.
+ * Gunakan ctx.db.withSystem() untuk iterasi lintas tenant.
  */
 function buildJobs(deps) { // eslint-disable-line no-unused-vars
   return [
     // TNT-15 — Coba ulang pembuatan akun Owner untuk tenant owner_pending=true.
-    { name: 'retry-owner-account', everyMs: 300000, taskId: 'TNT-15', run: notImplementedJob('TNT-15') },
-    // TNT-21 — Terbitkan invoice langganan H-7; pengingat H-7/H-3/H-0/H+3/H+6; past_due saat lewat jatuh tempo; suspended setelah tenggang 7 hari; trial berakhir tanpa bayar +14 hari -> terminated.
-    { name: 'subscription-billing', everyMs: 3600000, taskId: 'TNT-21', run: notImplementedJob('TNT-21') },
+    {
+      name: 'retry-owner-account',
+      everyMs: 300000,
+      taskId: 'TNT-15',
+      run: (ctx) => runRetryOwnerAccount({ db: ctx.db, logger: ctx.logger, service: createPlatformTenantsService({ db: ctx.db, internal: ctx.internal, logger: ctx.logger }) }),
+    },
+    // TNT-21 — Terbitkan invoice H-7; past_due saat lewat jatuh tempo; suspended setelah tenggang 7 hari; trial lewat tanpa bayar -> terminated.
+    { name: 'subscription-billing', everyMs: 3600000, taskId: 'TNT-21', run: (ctx) => runSubscriptionBilling({ db: ctx.db, logger: ctx.logger }) },
   ];
 }
 

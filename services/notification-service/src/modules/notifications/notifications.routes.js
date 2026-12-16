@@ -1,8 +1,8 @@
 'use strict';
 
 const { Router } = require('express');
-const { authenticate, notImplemented } = require('@arkela/common');
-// const controller = require('./notifications.controller');
+const { authenticate, validate } = require('@arkela/common');
+const controller = require('./notifications.controller');
 
 /**
  * Rute modul "notifications" — Notification & Reporting Service.
@@ -10,11 +10,12 @@ const { authenticate, notImplemented } = require('@arkela/common');
  * Cara mengerjakan: ganti notImplemented('<ID>') dengan handler controller,
  * tambahkan validate({ body: schema }) dari ./notifications.schemas.js. Jangan ubah path.
  */
-module.exports = function notificationsRoutes(deps) { // eslint-disable-line no-unused-vars
+module.exports = function notificationsRoutes(deps) {
   const r = Router();
+  const schema = require('./notifications.schemas');
   // NTF-01 — Kotak notifikasi pengguna
-  r.get('/api/v1/notifications', authenticate(), notImplemented('NTF-01'));
+  r.get('/api/v1/notifications', authenticate(), validate(schema.list), controller.list(deps));
   // NTF-02 — Tandai dibaca
-  r.post('/api/v1/notifications/:id/read', authenticate(), notImplemented('NTF-02'));
+  r.post('/api/v1/notifications/:id/read', authenticate(), validate(schema.read), controller.read(deps));
   return r;
 };

@@ -16,10 +16,10 @@ Satu tugas = satu branch `feat/scheduling-<ID>` dan satu Pull Request (lihat CON
 | ID | Tugas | Jenis | Status |
 |---|---|---|---|
 | SCH-00 | Migrasi 001_base + 002_schema | Database | ✅ Fondasi |
-| SCH-01 | POST `/api/v1/contracts/:id/job-order` — Publikasikan kontrak (status open) ke Bursa | Endpoint (job-orders) | ⬜ Belum |
-| SCH-02 | GET `/api/v1/job-orders` — Daftar tiket + jumlah pelamar | Endpoint (job-orders) | ⬜ Belum |
-| SCH-03 | GET `/api/v1/job-orders/:id/applications` — Pelamar tersaring & terurut (jarak, rating, beban) | Endpoint (job-orders) | ⬜ Belum |
-| SCH-04 | GET `/api/v1/job-orders/:id/broadcast-text` — Teks 'Salin Format Siaran WA' (SRS Tabel 5.5) | Endpoint (job-orders) | ⬜ Belum |
+| SCH-01 | POST `/api/v1/contracts/:id/job-order` — Publikasikan kontrak (status open) ke Bursa | Endpoint (job-orders) | ✅ Selesai |
+| SCH-02 | GET `/api/v1/job-orders` — Daftar tiket + jumlah pelamar | Endpoint (job-orders) | ✅ Selesai |
+| SCH-03 | GET `/api/v1/job-orders/:id/applications` — Pelamar tersaring & terurut (jarak, rating, beban) | Endpoint (job-orders) | ✅ Selesai |
+| SCH-04 | GET `/api/v1/job-orders/:id/broadcast-text` — Teks 'Salin Format Siaran WA' (SRS Tabel 5.5) | Endpoint (job-orders) | ✅ Selesai |
 | SCH-05 | GET `/api/v1/tutor/job-orders` — Lowongan yang memenuhi syarat untuk tentor login | Endpoint (job-orders) | ⬜ Belum |
 | SCH-06 | POST `/api/v1/job-orders/:id/applications` — Tentor melamar | Endpoint (job-orders) | ⬜ Belum |
 | SCH-07 | POST `/api/v1/job-orders/:id/applications/:applicationId/withdraw` — Tarik lamaran (selama tiket open) | Endpoint (job-orders) | ⬜ Belum |
@@ -34,9 +34,9 @@ Satu tugas = satu branch `feat/scheduling-<ID>` dan satu Pull Request (lihat CON
 | SCH-16 | POST `/api/v1/sessions/:id/cancel` — Batalkan sesi | Endpoint (sessions) | ⬜ Belum |
 | SCH-17 | POST `/api/v1/reschedule-requests` — Pengajuan pindah jadwal/izin (FR-TTR-11, FR-ORT-08) | Endpoint (sessions) | ⬜ Belum |
 | SCH-18 | POST `/api/v1/reschedule-requests/:id/decide` — Setujui/tolak pengajuan | Endpoint (sessions) | ⬜ Belum |
-| SCH-19 | GET `/internal/sessions/:id` — Data sesi untuk presensi (status, tutor, waktu, mode, titik acuan, siswa) | Endpoint (internal) | ⬜ Belum |
-| SCH-20 | POST `/internal/conflict-check` — Cek bentrok pola jadwal sebelum kontrak disimpan | Endpoint (internal) | ⬜ Belum |
-| SCH-21 | GET `/internal/stats/sessions` — Statistik sesi per cabang & mode (laporan) | Endpoint (internal) | ⬜ Belum |
+| SCH-19 | GET `/internal/sessions/:id` — Data sesi untuk presensi (status, tutor, waktu, mode, titik acuan, siswa) | Endpoint (internal) | ✅ Selesai |
+| SCH-20 | POST `/internal/conflict-check` — Cek bentrok pola jadwal sebelum kontrak disimpan | Endpoint (internal) | ✅ Selesai |
+| SCH-21 | GET `/internal/stats/sessions` — Statistik sesi per cabang & mode (laporan) | Endpoint (internal) | ✅ Selesai |
 | SCH-22 | Handler `contract.created` | Event | ⬜ Belum |
 | SCH-23 | Handler `contract.updated` | Event | ⬜ Belum |
 | SCH-24 | Handler `contract.cancelled` | Event | ⬜ Belum |
@@ -50,7 +50,7 @@ Satu tugas = satu branch `feat/scheduling-<ID>` dan satu Pull Request (lihat CON
 | SCH-32 | Handler `invoice.paid` | Event | ⬜ Belum |
 | SCH-33 | Job `expire-job-orders` (15 menit) | Job | ⬜ Belum |
 | SCH-34 | Job `roll-monthly-sessions` (1 hari) | Job | ⬜ Belum |
-| SCH-35 | Mesin pembangkit sesi — Fungsi murni generateSessions(pattern[], startDate, count, timezone, holidays[]) + uji unit (kontrak 2x seminggu kuota 8 -> 8 sesi, melewati libur). | Lainnya | ⬜ Belum |
+| SCH-35 | Mesin pembangkit sesi — Fungsi murni generateSessions(pattern[], startDate, count, timezone, holidays[]) + uji unit (kontrak 2x seminggu kuota 8 -> 8 sesi, melewati libur). | Lainnya | ✅ Selesai |
 
 ## Langkah standar per tugas endpoint
 
