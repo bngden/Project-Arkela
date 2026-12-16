@@ -1,0 +1,4 @@
+# Usulan integrasi untuk SCH-19–SCH-21
+
+- Endpoint SCH-20 menerima `timezone`, `holidays`, dan `reference_point` opsional agar fungsi conflict-check dapat menghitung waktu lokal, melewati hari libur, dan memeriksa jarak antar-lokasi home visit. Pemanggil yang ada belum mengirim data ini. Usulan: Tenant Service menyediakan detail cabang yang memuat timezone dan jam operasional (endpoint TNT-18 saat ini belum diimplementasikan), Master Data menyediakan endpoint internal daftar hari libur per tenant/cabang, lalu Contract Service meneruskan timezone, kalender libur, dan titik alamat pada panggilan conflict-check.
+- Tanpa field opsional tersebut, SCH-20 menggunakan `Asia/Jakarta`, daftar libur kosong, dan hanya dapat membandingkan lokasi berdasarkan cabang/ruangan. Periksa jam operasional cabang juga menunggu kontrak internal Tenant Service.
