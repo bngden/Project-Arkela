@@ -22,3 +22,4 @@ exports.update = {
   params: z.object({ id: z.string().uuid() }),
   body: z.object({ status: z.enum(['open', 'in_progress', 'waiting', 'resolved', 'closed']).optional(), assigned_to: z.string().uuid().nullable().optional() }),
 };
+exports.messages = { params: z.object({ id: z.string().uuid() }) };

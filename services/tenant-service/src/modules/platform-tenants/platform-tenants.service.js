@@ -163,7 +163,9 @@ function createPlatformTenantsService({ db, internal, logger }) {
     });
   }
 
-  return { createTenant, listTenants, changeStatus, upsertPlan, markInvoicePaid, provisionOwner };
+  const listInvoices = () => db.withTransaction((client) => repo.listInvoices(client));
+
+  return { createTenant, listTenants, changeStatus, upsertPlan, markInvoicePaid, provisionOwner, listInvoices };
 }
 
 module.exports = { createPlatformTenantsService, applyStatusChange };

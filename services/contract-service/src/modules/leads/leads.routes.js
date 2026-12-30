@@ -27,6 +27,7 @@ module.exports = function leadsRoutes(deps) {
   // CRM-04 — Ubah status/catatan prospek
   r.patch('/api/v1/leads/:id', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), validate({ params: schemas.updateLeadParamsSchema, body: schemas.updateLeadSchema }), controller.update);
   // CRM-05 — Jadwalkan trial class (kontrak is_trial, kuota 1)
+  r.get('/api/v1/trials', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), trialController.list);
   r.post('/api/v1/trials', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), validate({ body: trialSchemas.createTrialSchema }), trialController.create);
   // CRM-06 — Isi evaluasi trial (FR-ADM-08)
   r.post('/api/v1/trials/:id/evaluation', authenticate(), requireRoles(ROLES.TUTOR, ROLES.ADMIN), requireTenant(), validate({ params: trialSchemas.evaluationParamsSchema, body: trialSchemas.evaluationSchema }), trialController.evaluate);

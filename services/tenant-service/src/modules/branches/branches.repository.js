@@ -91,4 +91,11 @@ async function insertRoom(client, { id, tenantId, branchId, name, capacity }) {
   return rows[0];
 }
 
-module.exports = { listBranches, findBranch, findBranchForUpdate, lockTenantLimits, countActiveBranches, insertBranch, updateBranch, insertRoom };
+async function listRooms(client, { tenantId, branchId }) {
+  const { rows } = await client.query(
+    'SELECT id, branch_id, name, capacity FROM rooms WHERE tenant_id = $1 AND branch_id = $2 ORDER BY name', [tenantId, branchId],
+  );
+  return rows;
+}
+
+module.exports = { listRooms, listBranches, findBranch, findBranchForUpdate, lockTenantLimits, countActiveBranches, insertBranch, updateBranch, insertRoom };

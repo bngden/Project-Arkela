@@ -18,6 +18,8 @@ module.exports = function ticketsRoutes(deps) {
   r.post('/api/v1/tickets', authenticate(), requireRoles(ROLES.PARENT, ROLES.TUTOR, ROLES.ADMIN, ROLES.OWNER), requireTenant(), validate(schema.create), controller.create(deps));
   // NTF-09 — Daftar tiket (pelapor: miliknya)
   r.get('/api/v1/tickets', authenticate(), requireRoles(ROLES.PARENT, ROLES.TUTOR, ROLES.ADMIN, ROLES.OWNER), requireTenant(), validate(schema.list), controller.list(deps));
+  // Riwayat pesan tiket (pelapor: miliknya)
+  r.get('/api/v1/tickets/:id/messages', authenticate(), requireRoles(ROLES.PARENT, ROLES.TUTOR, ROLES.ADMIN, ROLES.OWNER), requireTenant(), validate(schema.messages), controller.messages(deps));
   // NTF-10 — Balas tiket
   r.post('/api/v1/tickets/:id/messages', authenticate(), requireRoles(ROLES.PARENT, ROLES.TUTOR, ROLES.ADMIN, ROLES.OWNER), requireTenant(), validate(schema.message), controller.message(deps));
   // NTF-11 — Ubah status/penugasan tiket

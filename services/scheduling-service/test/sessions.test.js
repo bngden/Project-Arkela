@@ -226,3 +226,49 @@ test('SCH-14 memberi tipe eksplisit pada status yang dipakai dua kali', async ()
   assert.match(sql, /status = \$2::text,/);
   assert.match(sql, /WHEN \$2::text = 'cancelled'/);
 });
+
+test('SCH-11 membatasi kalender orang tua dan siswa ke miliknya sendiri', async () => {
+  const f = fixture();
+  const original = repo.listSessions;
+  const seen = [];
+  repo.listSessions = async (_client, filters) => { seen.push(filters); return []; };
+  f.deps.internal.get = async (_target, path) => path.startsWith('/internal/students/by-user/')
+    ? { student_ids: [studentId] } : { family_id: f.session.family_id };
+  try {
+    for (const role of [ROLES.PARENT, ROLES.STUDENT]) {
+      await service.listCalendarSessions(f.deps, {
+        tenantId, filters: { limit: 20, timezone: 'Asia/Jakarta' }, branchIds: [], actor: { userId, roles: [role] },
+      });
+    }
+    assert.deepEqual(seen[0].family_ids, [f.session.family_id]);
+    assert.equal(seen[0].branch_ids, null);
+    assert.deepEqual(seen[1].student_ids, [studentId]);
+    await service.listCalendarSessions(f.deps, {
+      tenantId, filters: { limit: 20, timezone: 'Asia/Jakarta' }, branchIds: [branchId], actor: { userId, roles: [ROLES.ADMIN] },
+    });
+    assert.deepEqual(seen[2].branch_ids, [branchId]);
+    assert.equal(seen[2].family_ids, undefined);
+  } finally {
+    repo.listSessions = original;
+    f.cleanup();
+  }
+});
+
+test('daftar pengajuan: kantor dibatasi cabang, tentor/orang tua hanya miliknya', async () => {
+  const f = fixture();
+  const original = repo.listRescheduleRequests;
+  const seen = [];
+  repo.listRescheduleRequests = async (_client, filters) => { seen.push(filters); return []; };
+  try {
+    for (const role of [ROLES.ADMIN, ROLES.PARENT]) {
+      await service.listRescheduleRequests(f.deps, { tenantId, filters: { limit: 50 }, actor: { userId, roles: [role] }, branchIds: [branchId] });
+    }
+    assert.equal(seen[0].requestedBy, null);
+    assert.deepEqual(seen[0].branchIds, [branchId]);
+    assert.equal(seen[1].requestedBy, userId);
+    assert.equal(seen[1].branchIds, null);
+  } finally {
+    repo.listRescheduleRequests = original;
+    f.cleanup();
+  }
+});

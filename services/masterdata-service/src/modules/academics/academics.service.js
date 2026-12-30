@@ -95,7 +95,12 @@ function createAcademicsService({ db, internal }) {
     });
   }
 
-  return { levels, subjects, topics, listPackages, publicPackages, savePackage, addHoliday };
+  // Admin melihat libur seluruh lembaga dan libur cabangnya.
+  async function listHolidays({ tenantId, scope }) {
+    return db.withTenant(tenantId, (client) => repo.listHolidays(client, { tenantId, branchIds: scope }));
+  }
+
+  return { levels, subjects, topics, listPackages, publicPackages, savePackage, addHoliday, listHolidays };
 }
 
 module.exports = { createAcademicsService, toApi, MONEY_FIELDS };

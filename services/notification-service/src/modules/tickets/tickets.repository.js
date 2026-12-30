@@ -27,3 +27,5 @@ exports.update = (c, args) =>
      updated_at=now() WHERE tenant_id=$1 AND id=$2 RETURNING *`,
     args,
   );
+exports.messages = (c, tenantId, ticketId) =>
+  c.query('SELECT id, author_user_id, body, created_at FROM ticket_messages WHERE tenant_id=$1 AND ticket_id=$2 ORDER BY created_at LIMIT 500', [tenantId, ticketId]);

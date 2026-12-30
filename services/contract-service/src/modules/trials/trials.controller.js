@@ -15,6 +15,9 @@ function buildTrialController(deps) {
       });
       res.status(201).json(result);
     }),
+    list: asyncHandler(async (req, res) => {
+      res.json(await service.listTrials(deps, { tenantId: req.tenantId, branchIds: branchScope(req) }));
+    }),
     evaluate: asyncHandler(async (req, res) => {
       const result = await service.evaluateTrial(deps, {
         tenantId: req.tenantId,

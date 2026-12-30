@@ -53,3 +53,11 @@ exports.update = async ({ db }, req) =>
       ])
     ).rows[0];
   });
+exports.messages = async ({ db }, req) =>
+  db.withTenant(req.tenantId, async (c) => {
+    const found = await repo.find(c, req.tenantId, req.valid.params.id);
+    if (!found.rows.length) throw errors.notFound('Tiket');
+    if (role(req) !== 'staff' && found.rows[0].reporter_user_id !== req.auth.userId) throw errors.forbidden();
+    const { rows } = await repo.messages(c, req.tenantId, req.valid.params.id);
+    return { data: rows.map(({ author_user_id: author, ...message }) => ({ ...message, mine: author === req.auth.userId })) };
+  });

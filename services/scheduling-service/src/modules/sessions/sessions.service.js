@@ -50,15 +50,24 @@ function localDateNow(timezone) {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
-async function listCalendarSessions(deps, { tenantId, filters, branchIds }) {
+async function listCalendarSessions(deps, { tenantId, filters, branchIds: scopedBranchIds, actor, requestId }) {
   requireTenant(tenantId);
+  // Orang tua dan siswa hanya melihat sesi miliknya; cabang tidak relevan bagi mereka.
+  const own = {};
+  let branchIds = scopedBranchIds;
+  const roles = actor?.roles || [];
+  if (actor && !roles.includes(ROLES.OWNER) && !roles.includes(ROLES.ADMIN)) {
+    if (roles.includes(ROLES.PARENT)) own.family_ids = await resolveFamilyIds(deps, actor.userId, tenantId, requestId);
+    else own.student_ids = await resolveStudentIds(deps, actor.userId, tenantId, requestId);
+    branchIds = null;
+  }
   const cursor = decodeCursor(filters.cursor);
   if (filters.branch_id && branchIds !== null && !branchIds.includes(filters.branch_id)) {
     throw errors.forbidden('Akses ke cabang sesi tidak diizinkan.');
   }
   return deps.db.withTenant(tenantId, async (client) => {
     const rows = await repo.listSessions(client, {
-      ...filters, branch_ids: branchIds, ...cursor, limit: filters.limit + 1,
+      ...filters, ...own, branch_ids: branchIds, ...cursor, limit: filters.limit + 1,
     });
     const hasMore = rows.length > filters.limit;
     const items = rows.slice(0, filters.limit);
@@ -355,7 +364,17 @@ async function decideRescheduleRequest(deps, { tenantId, id, decision, reason, s
   });
 }
 
+async function listRescheduleRequests(deps, { tenantId, filters, actor, branchIds }) {
+  requireTenant(tenantId);
+  const office = actor.roles.includes(ROLES.OWNER) || actor.roles.includes(ROLES.ADMIN);
+  const items = await deps.db.withTenant(tenantId, (client) => repo.listRescheduleRequests(client, {
+    ...filters, requestedBy: office ? null : actor.userId, branchIds: office ? branchIds : null,
+  }));
+  return { items };
+}
+
 module.exports = {
+  listRescheduleRequests,
   listCalendarSessions, listTutorSessions, getSessionDetail,
   rescheduleSession, substituteSession, cancelSession,
   createRescheduleRequest, decideRescheduleRequest,

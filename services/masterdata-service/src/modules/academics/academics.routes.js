@@ -27,6 +27,7 @@ module.exports = function academicsRoutes(deps) {
   r.post('/api/v1/packages', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), validate({ body: schemas.packageBody }), ctl.savePackage);
   // MDS-20 — Katalog program untuk Web Company Profile
   r.get('/public/v1/packages', tenantFromGateway(), ctl.publicPackages);
+  r.get('/api/v1/holidays', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), ctl.listHolidays);
   // MDS-21 — Tambah libur lembaga/cabang
   r.post('/api/v1/holidays', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), validate({ body: schemas.holidayBody }), ctl.addHoliday);
   return r;

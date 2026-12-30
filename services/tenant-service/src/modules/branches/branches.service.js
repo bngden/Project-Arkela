@@ -92,7 +92,15 @@ function createBranchesService({ db }) {
     }
   }
 
-  return { list, get, create, update, addRoom };
+  async function listRooms({ tenantId, branchId }) {
+    return db.withTenant(tenantId, async (client) => {
+      const branch = await repo.findBranch(client, { tenantId, id: branchId });
+      if (!branch) throw errors.notFound('Cabang');
+      return repo.listRooms(client, { tenantId, branchId });
+    });
+  }
+
+  return { list, get, create, update, addRoom, listRooms };
 }
 
 module.exports = { createBranchesService };

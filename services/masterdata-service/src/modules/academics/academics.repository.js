@@ -120,7 +120,18 @@ async function insertHoliday(client, { id, tenantId, branchId, date, name }) {
   return rows[0];
 }
 
+async function listHolidays(client, { tenantId, branchIds }) {
+  const { rows } = await client.query(
+    `SELECT id, branch_id, to_char(date, 'YYYY-MM-DD') AS date, name FROM holidays
+      WHERE tenant_id = $1 AND date >= CURRENT_DATE - 30
+        AND ($2::uuid[] IS NULL OR branch_id IS NULL OR branch_id = ANY($2::uuid[]))
+      ORDER BY date LIMIT 200`, [tenantId, branchIds],
+  );
+  return rows;
+}
+
 module.exports = {
+  listHolidays,
   listLevels, listSubjects, listTopics, listPackages, findPackage, listPublicPackages, findPackageByCodeForUpdate,
   insertPackage, updatePackage, countSubjects, replacePackageSubjects, holidayExists, insertHoliday,
 };
