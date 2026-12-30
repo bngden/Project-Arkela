@@ -33,13 +33,14 @@ export function clearSession() {
 
 export const canUseBackOffice = (user) => Boolean(user?.roles?.some((r) => r === 'owner' || r === 'admin'));
 
-async function send(path, { method = 'GET', body, token, platform } = {}) {
+async function send(path, { method = 'GET', body, token, platform, idempotent } = {}) {
   const headers = {};
   // Konsol Platform tidak terikat tenant.
   const isPlatform = platform || path.startsWith('/platform') || getSession()?.user?.roles?.includes('super_admin');
   if (import.meta.env.DEV && !isPlatform) headers['X-Tenant-Slug'] = TENANT_SLUG;
   if (body) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (idempotent) headers['Idempotency-Key'] = crypto.randomUUID();
   let res;
   try {
     res = await fetch(path, { method, headers, body: body && JSON.stringify(body) });

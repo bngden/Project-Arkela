@@ -1,0 +1,159 @@
+import { badge, bind, byText, fill, listOf, repeated, setOptions, setText, tanggal } from './dom.jsx';
+import { emptyRow } from './data.jsx';
+
+const STATUS = { trial: ['Trial', 'info'], active: ['Active', 'success'], past_due: ['Past Due', 'warning'], suspended: ['Suspended', 'danger'], terminated: ['Terminated', 'danger'] };
+const PLAN = (code) => code.charAt(0).toUpperCase() + code.slice(1);
+
+export async function wireKonsolDasbor(doc, { api, navigate }) {
+  const tenants = listOf(await api('/platform/api/v1/tenants?limit=100'));
+  const of = (status) => tenants.filter((t) => t.status === status);
+  const metrics = doc.querySelector('section[aria-label="Ringkasan metrik platform"]');
+  const card = (title, value, note) => {
+    const label = [...metrics.querySelectorAll('span')].find((s) => s.textContent.trim() === title);
+    let box = label?.parentElement;
+    while (box && box.parentElement !== metrics) box = box.parentElement;
+    if (box) fill(box, title, value, note);
+  };
+  card('Total Tenant Aktif', `${of('active').length} Bimbel`, `${tenants.length} terdaftar`);
+  card('Trial Aktif', String(of('trial').length), 'trial');
+  card('MRR', '—', 'belum tersedia');
+  card('Tenant Menunggak', String(of('past_due').length), 'past_due');
+  card('Total Sesi Hari Ini', '—', 'belum tersedia');
+
+  const urgent = byText(doc, 'h2', 'Aksi Mendesak')?.closest('section') || byText(doc, 'h2', 'Aksi Mendesak')?.parentElement.parentElement;
+  const rows = urgent && repeated(urgent, 'Bimbel Aksara Muda', 'LBB Pelita Ilmu');
+  if (rows) {
+    // Dua contoh lain (WA dan SSL) tidak punya sumber data.
+    ['Template WA', 'Kendala SSL'].forEach((text) => {
+      let node = byText(urgent, 'span', text);
+      while (node && !node.querySelector('button')) node = node.parentElement;
+      if (node && node !== urgent) node.remove();
+    });
+    const late = [...of('past_due'), ...of('suspended')];
+    rows.set(late.map((t) => {
+      const row = rows.template.cloneNode(true);
+      fill(row, t.name, t.status, `Paket ${PLAN(t.plan_code)} • ${t.owner_email}`, 'Tinjau');
+      bind(row.querySelector('button'), () => navigate('/konsol/tenant'));
+      return row;
+    }), 'Tidak ada tenant yang perlu ditindaklanjuti.');
+    setText(byText(urgent, 'span', 'item membutuhkan'), `${late.length} item membutuhkan perhatian tim platform`);
+    setText(byText(urgent, 'span', 'Prioritas'), `${late.length} Prioritas`);
+  }
+}
+
+export async function wireKonsolTenant(doc, { api, form, toast, reload }) {
+  const tenants = listOf(await api('/platform/api/v1/tenants?limit=100'));
+  const tbody = doc.querySelector('tbody');
+  const template = tbody.querySelector('tr').cloneNode(true);
+  template.removeAttribute('onclick');
+  setText(byText(doc, 'span', 'LEMBAGA TERDAFTAR'), `// ${tenants.length} LEMBAGA TERDAFTAR`);
+  const note = byText(doc, 'strong', 'Impersonation Audit Mode')?.parentElement;
+  if (note) note.style.display = 'none';
+  const search = doc.querySelector('#tenant-search-input');
+  search.setAttribute('data-wired', '');
+  const plan = doc.querySelector('select[aria-label="Filter paket langganan"]') || doc.querySelector('section[aria-label="Filter daftar tenant"] select');
+  const plans = [...new Set(tenants.map((t) => t.plan_code))];
+  setOptions(plan, [['', 'Semua Paket'], ...plans.map((p) => [p, PLAN(p)])]);
+
+  const change = (t) => form({
+    title: `Ubah status ${t.name}`,
+    note: `Status sekarang: ${STATUS[t.status][0]}`,
+    danger: true,
+    submit: 'Ubah Status',
+    fields: [
+      { name: 'status', label: 'Status baru', type: 'select', options: Object.entries(STATUS).filter(([v]) => v !== t.status).map(([v, [l]]) => [v, l]) },
+      { name: 'reason', label: 'Alasan', type: 'textarea', required: true },
+    ],
+    onSubmit: async (v) => {
+      await api(`/platform/api/v1/tenants/${t.id}/status`, { method: 'PATCH', body: v });
+      toast('Status tenant diperbarui.');
+      reload();
+    },
+  });
+
+  const tabs = [...doc.querySelector('[aria-label="Filter status tenant"]').querySelectorAll('button')];
+  const activeClass = tabs[0].className;
+  const idleClass = tabs[1].className;
+  const values = ['', ...Object.keys(STATUS)];
+  let status = '';
+  function render() {
+    tabs.forEach((b, i) => { b.className = values[i] === status ? activeClass : idleClass; });
+    const q = search.value.trim().toLowerCase();
+    const shown = tenants.filter((t) => (!status || t.status === status) && (!plan.value || t.plan_code === plan.value)
+      && (!q || `${t.name} ${t.slug} ${t.owner_email}`.toLowerCase().includes(q)));
+    if (!shown.length) return emptyRow(tbody, 7, 'Tidak ada tenant.');
+    return tbody.replaceChildren(...shown.map((t) => {
+      const tr = template.cloneNode(true);
+      tr.setAttribute('data-wired', '');
+      const cells = tr.querySelectorAll('td');
+      fill(cells[0], t.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase(), t.name, `${t.slug}.arkela.id`);
+      fill(cells[1], t.owner_email, t.owner_phone || (t.owner_pending ? 'Menunggu aktivasi owner' : '—'));
+      fill(cells[2], PLAN(t.plan_code));
+      fill(cells[3], 'Belum tersedia');
+      badge(cells[4].querySelector('span'), ...STATUS[t.status]);
+      fill(cells[5], tanggal(t.created_at));
+      const button = cells[6].querySelector('button');
+      fill(button, 'Ubah Status');
+      bind(button, () => change(t));
+      return tr;
+    }));
+  }
+  tabs.forEach((b, i) => bind(b, () => { status = values[i]; render(); }));
+  search.oninput = render;
+  plan.onchange = render;
+  render();
+
+  bind(doc.querySelector('#open-drawer-btn'), () => form({
+    title: 'Daftarkan Tenant Baru',
+    fields: [
+      { name: 'name', label: 'Nama lembaga', required: true },
+      { name: 'slug', label: 'Subdomain (huruf kecil, angka, tanda hubung)', required: true },
+      { name: 'owner_name', label: 'Nama owner', required: true },
+      { name: 'owner_email', label: 'Email owner', type: 'email', required: true },
+      { name: 'owner_phone', label: 'Nomor owner (62…)' },
+      { name: 'city', label: 'Kota' },
+      { name: 'plan_code', label: 'Kode paket', type: 'select', options: ['starter', 'reguler', 'bisnis'].map((p) => [p, PLAN(p)]) },
+    ],
+    onSubmit: async (v) => {
+      await api('/platform/api/v1/tenants', { method: 'POST', idempotent: true, body: Object.fromEntries(Object.entries(v).filter(([, value]) => value !== '')) });
+      toast('Tenant didaftarkan.');
+      reload();
+    },
+  }));
+}
+
+export async function wireKonsolPaket(doc, { api, form, toast }) {
+  const tenants = listOf(await api('/platform/api/v1/tenants?limit=100'));
+  // Server hanya menerima simpan paket; daftar paketnya belum bisa dibaca.
+  const fields = (code = '') => [
+    { name: 'code', label: 'Kode paket', required: true, value: code },
+    { name: 'name', label: 'Nama paket (kosongkan bila tidak diubah)' },
+    { name: 'price_monthly', label: 'Harga bulanan (Rp)', type: 'number' },
+    { name: 'price_yearly', label: 'Harga tahunan (Rp)', type: 'number' },
+    { name: 'max_branches', label: 'Maksimal cabang', type: 'number' },
+    { name: 'max_active_tutors', label: 'Maksimal tentor aktif', type: 'number' },
+    { name: 'max_active_students', label: 'Maksimal siswa aktif', type: 'number' },
+  ];
+  const save = (title, code) => form({
+    title,
+    note: 'Hanya kolom yang diisi yang dikirim.',
+    fields: fields(code),
+    onSubmit: async (v) => {
+      const body = Object.fromEntries(Object.entries(v).filter(([, value]) => value !== '').map(([k, value]) => [k, /^(price|max)_/.test(k) ? Number(value) : value]));
+      await api('/platform/api/v1/plans', { method: 'POST', body });
+      toast('Paket disimpan.');
+    },
+  });
+  const list = doc.querySelector('section[aria-label="Daftar paket langganan Arkela"]');
+  list.querySelectorAll('article').forEach((article) => {
+    const title = article.querySelector('h2').textContent.trim();
+    const code = title.toLowerCase();
+    setText(byText(article, 'span', 'Tenant Aktif'), `${tenants.filter((t) => t.plan_code === code && t.status === 'active').length} Tenant Aktif`);
+    bind(byText(article, 'button', 'Edit Paket'), () => save(`Edit paket ${title}`, code));
+    const toggle = article.querySelector('input');
+    if (toggle) toggle.disabled = true;
+  });
+  const sample = byText(doc, 'span', 'Harga dan batas');
+  if (sample) sample.textContent = 'Harga dan batas pada kartu masih contoh desain.';
+  bind(byText(doc, 'button', 'Buat Paket Baru'), () => save('Buat Paket Baru', ''));
+}

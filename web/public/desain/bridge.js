@@ -22,6 +22,8 @@
       return;
     }
     if (el.tagName === 'A') event.preventDefault();
+    // Elemen yang sudah tersambung ke server ditangani aplikasi.
+    if (el.closest('[data-wired]')) return;
     const icon = el.querySelector('.material-symbols-outlined')?.textContent.trim() || '';
     changed = false;
     // Parent memutuskan apakah label ini punya tujuan; bila tidak dan desain tidak bereaksi, muncul pemberitahuan.

@@ -1,0 +1,104 @@
+import { bind, byText, fill, listOf, setOptions, setText, waktu } from './dom.jsx';
+import { emptyRow } from './data.jsx';
+
+const SOURCE = { website: 'Website', instagram: 'Instagram', facebook_ads: 'Facebook Ads', referral: 'Referral', walk_in: 'Walk In', other: 'Lainnya' };
+const STATUS = { new: 'Baru', contacted: 'Dihubungi', trial: 'Trial', negotiation: 'Negosiasi', converted: 'Konversi', lost: 'Gugur' };
+// Desain punya empat kolom; negosiasi ditampilkan di kolom trial.
+const COLUMNS = [['Baru', ['new']], ['Dihubungi', ['contacted']], ['Trial Dijadwalkan', ['trial', 'negotiation']], ['Konversi', ['converted']]];
+
+export default async function wireProspekAdmin(doc, { api, form, toast, reload }) {
+  const [leads, branches] = await Promise.all(['/api/v1/leads?limit=100', '/api/v1/branches?limit=100'].map((p) => api(p).then(listOf)));
+  const branch = (id) => branches.find((b) => b.id === id)?.code || 'Tanpa cabang';
+  const kanban = doc.querySelector('#kanban-view');
+  const template = kanban.querySelector('article').cloneNode(true);
+  template.removeAttribute('onclick');
+
+  const columns = COLUMNS.map(([title, statuses]) => {
+    const heading = [...kanban.querySelectorAll('h2')].find((h) => h.textContent.trim().startsWith(title));
+    let column = heading;
+    while (column.parentElement !== kanban && !column.querySelector('article')) column = column.parentElement;
+    const host = column.querySelector('article')?.parentElement || column;
+    const count = [...column.querySelectorAll('span')].find((s) => /^\s*\d+\s*$/.test(s.textContent));
+    return { statuses, host, count };
+  });
+
+  const change = (lead) => form({
+    title: `${lead.parent_name} · ${lead.phone}`,
+    note: `Status sekarang: ${STATUS[lead.status]}`,
+    fields: [
+      { name: 'status', label: 'Status baru', type: 'select', options: Object.entries(STATUS).filter(([v]) => v !== lead.status) },
+      { name: 'lost_reason', label: 'Alasan gugur', type: 'textarea', required: true, show: (v) => v.status === 'lost' },
+      { name: 'notes', label: 'Catatan', type: 'textarea', value: lead.notes || '' },
+    ],
+    onSubmit: async (v) => {
+      await api(`/api/v1/leads/${lead.id}`, { method: 'PATCH', body: { status: v.status, notes: v.notes || null, ...(v.lost_reason && { lost_reason: v.lost_reason }) } });
+      toast('Prospek diperbarui.');
+      reload();
+    },
+  });
+
+  // Panel detail contoh dari desain ditutup; perubahan status memakai formulir.
+  let drawer = byText(doc, 'p', 'Detail Prospek');
+  while (drawer?.parentElement && !['ASIDE', 'DIALOG'].includes(drawer.tagName) && !/fixed/.test(drawer.className)) drawer = drawer.parentElement;
+  if (drawer) drawer.style.display = 'none';
+
+  const search = doc.querySelector('#search-input');
+  search.setAttribute('data-wired', '');
+  const [fSource, fStatus, fBranch] = ['#filter-source', '#filter-status', '#filter-branch'].map((id) => doc.querySelector(id));
+  setOptions(fSource, [['', 'Semua Sumber'], ...Object.entries(SOURCE)]);
+  setOptions(fStatus, [['', 'Semua Status'], ...Object.entries(STATUS)]);
+  setOptions(fBranch, [['', 'Semua Cabang'], ...branches.map((b) => [b.id, b.name])]);
+
+  function render() {
+    const q = search.value.trim().toLowerCase();
+    const shown = leads.filter((l) => (!fSource.value || l.source === fSource.value) && (!fStatus.value || l.status === fStatus.value)
+      && (!fBranch.value || l.branch_id === fBranch.value) && (!q || `${l.parent_name} ${l.student_name || ''} ${l.phone}`.toLowerCase().includes(q)));
+    for (const column of columns) {
+      const items = shown.filter((l) => column.statuses.includes(l.status));
+      setText(column.count, items.length);
+      column.host.querySelectorAll('article').forEach((a) => a.remove());
+      column.host.append(...items.map((l) => {
+        const card = template.cloneNode(true);
+        card.setAttribute('data-wired', '');
+        fill(card, l.parent_name, [l.student_name, l.level_text].filter(Boolean).join(', ') || 'Siswa belum diisi', branch(l.branch_id),
+          SOURCE[l.source] || l.source, l.subjects_text || STATUS[l.status], l.notes || ' ', waktu(l.created_at), 'Ubah Status');
+        const button = card.querySelector('button');
+        if (button) bind(button, () => change(l));
+        else card.onclick = () => change(l);
+        return card;
+      }));
+    }
+  }
+  search.oninput = render;
+  [fSource, fStatus, fBranch].forEach((el) => { el.onchange = render; });
+
+  bind(byText(doc, 'button', 'Tambah Prospek'), () => form({
+    title: 'Tambah Prospek Manual',
+    fields: [
+      { name: 'parent_name', label: 'Nama orang tua', required: true },
+      { name: 'phone', label: 'Nomor WhatsApp', required: true },
+      { name: 'source', label: 'Sumber', type: 'select', options: Object.entries(SOURCE).filter(([v]) => v !== 'website') },
+      { name: 'student_name', label: 'Nama siswa' },
+      { name: 'level_text', label: 'Jenjang / kelas' },
+      { name: 'subjects_text', label: 'Mata pelajaran' },
+      { name: 'branch_id', label: 'Cabang', type: 'select', options: [['', 'Belum ditentukan'], ...branches.filter((b) => b.is_active).map((b) => [b.id, b.name])] },
+      { name: 'notes', label: 'Catatan', type: 'textarea' },
+    ],
+    onSubmit: async (v) => {
+      await api('/api/v1/leads', { method: 'POST', body: Object.fromEntries(Object.entries(v).filter(([, value]) => value !== '')) });
+      toast('Prospek ditambahkan.');
+      reload();
+    },
+  }));
+
+  const panelButton = byText(doc, 'button', 'Panel Detail');
+  if (panelButton) panelButton.hidden = true;
+
+  // Server belum menyediakan daftar trial.
+  const trials = doc.querySelector('#trial-view tbody');
+  emptyRow(trials, 6, 'Daftar trial belum bisa ditampilkan: server belum menyediakannya.');
+  doc.querySelectorAll('#tab-trial span:last-child').forEach((s) => { if (/\d/.test(s.textContent)) s.hidden = true; });
+  setText(byText(doc, 'strong', 'Trial Class ('), 'Trial Class');
+  setText(byText(doc, 'h2', 'Daftar Sesi Trial Class'), 'Daftar Sesi Trial Class');
+  render();
+}
