@@ -11,7 +11,7 @@ const SIDEBAR_CSS = `
 aside[data-sidebar] { position: sticky; top: 0; align-self: flex-start; height: 100vh !important; min-height: 0 !important; overflow: hidden !important; }
 aside[data-sidebar] > div:first-child { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 aside[data-sidebar] > div:first-child > * { flex: none; }
-aside[data-sidebar] > div:first-child > nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+aside[data-sidebar] > div:first-child > nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
 aside[data-sidebar] > div:first-child > nav > * { flex-shrink: 0; }
 aside[data-sidebar] > div:not(:first-child) { flex: none; }
 `;
