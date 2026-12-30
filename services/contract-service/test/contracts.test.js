@@ -209,6 +209,21 @@ test('CRM-09 menolak akses Orang Tua bila keluarga bukan pemiliknya', async () =
   );
 });
 
+test('CRM-09 honor tentor hanya dikirim ke Owner/Admin, bukan Orang Tua', async () => {
+  const contract = { ...baseContract, tutor_fee_per_session: '60000' };
+  const deps = makeDeps(makeClient({ contract }));
+  const get = deps.internal.get;
+  deps.internal.get = async (target, path) => (path.includes('/families/')
+    ? { family: { id: ids.family, parent_user_id: ids.nextTutor, contacts: [] } }
+    : get(target, path));
+  const read = (roles) => service.getContractDetails(deps, {
+    tenantId: ids.tenant, id: ids.contract, actor: { roles, userId: ids.nextTutor }, branchIds: [ids.branch],
+  });
+
+  assert.equal('tutor_fee_per_session' in await read(['parent']), false);
+  for (const role of ['owner', 'admin']) assert.equal((await read([role])).tutor_fee_per_session, '60000');
+});
+
 test('CRM-11 menolak pembatalan kontrak completed', async () => {
   const client = makeClient({ contract: { ...baseContract, status: 'completed' } });
   const events = [];

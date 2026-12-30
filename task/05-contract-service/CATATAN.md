@@ -12,4 +12,4 @@ Usulan untuk PR fondasi Master Data: tambahkan endpoint internal baca keluarga y
 ## Temuan dari UI (30 Des 2026)
 
 - `GET /api/v1/trials` ditambahkan (belum ada di PRD).
-- `GET /api/v1/contracts/:id` mengirim `tutor_fee_per_session` juga ke akun Orang Tua; sebaiknya disaring.
+- `GET /api/v1/contracts/:id` kini hanya mengirim `tutor_fee_per_session` ke Owner/Admin. Akun Orang Tua masih menerima `custom_price_reason` (catatan internal); perlu keputusan tim apakah ikut disaring.
