@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import FormDialog from './FormDialog.jsx';
+import Notifications, { paintBell, unreadNotifications } from './Notifications.jsx';
 import { DESIGN, targetOf } from '../screens/design.jsx';
 import { api, getSession, logout } from '../lib/api.jsx';
 import { hasRole, toast } from '../lib/ui.jsx';
 import { WIRED } from '../wire/index.jsx';
+import { bind } from '../wire/dom.jsx';
 
 // Sidebar setinggi layar: hanya daftar menu yang digulir, nama akun dan Logout tetap di bawah.
 const SIDEBAR_CSS = `
@@ -53,6 +55,8 @@ export default function Design({ route, onLive }) {
   const [form, setForm] = useState(null);
   const [version, setVersion] = useState(0);
   const [status, setStatus] = useState('');
+  const bell = useRef(null);
+  const [notifications, setNotifications] = useState(false);
   // Layar tanpa daftar peran bersifat publik.
   const wired = WIRED[route] && (!WIRED[route].roles || hasRole(...WIRED[route].roles)) ? WIRED[route] : null;
 
@@ -61,6 +65,13 @@ export default function Design({ route, onLive }) {
     pinSidebar(doc);
     showAccount(doc, getSession()?.user);
     if (getSession()) showTenant(doc);
+    bell.current = getSession() && /^\/(admin|keluarga)(\/|$)/.test(route) ? doc.querySelector('a[aria-label^="Notifikasi"], button[aria-label^="Notifikasi"]') : null;
+    if (bell.current) {
+      const current = bell.current;
+      bind(current, () => setNotifications(true));
+      paintBell(current, 0);
+      unreadNotifications().then((n) => paintBell(current, n)).catch(() => {});
+    }
     if (!wired) return;
     try {
       // Pemilih cabang di kepala layar Admin berisi cabang contoh; saringan cabang ada di tiap layar.
@@ -105,6 +116,7 @@ export default function Design({ route, onLive }) {
       {hidden && <p className="design-status" role="status">{status || 'Memuat data…'}</p>}
       {!wired && <p className="sample-tag">Data contoh · fitur ini belum ada di server</p>}
       {!wired && onLive && <button className="live-switch" onClick={onLive}>Lihat data asli</button>}
+      {notifications && <Notifications onCount={(n) => paintBell(bell.current, n)} onClose={() => setNotifications(false)} />}
       {form && <FormDialog key={form.title} spec={form} onClose={() => setForm(null)} />}
     </>
   );

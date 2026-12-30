@@ -197,6 +197,11 @@ i.negotiation { background: #f26b3a; color: var(--tinta); } i.converted { backgr
 .modal label { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 12px; font-weight: 500; }
 .modal form { display: flex; flex-direction: column; }
 .modal form .btn { margin-top: 16px; padding-block: 9px; }
+.notifications { list-style: none; margin-top: 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.notifications li { border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 13px; }
+.notifications li.unread { background: var(--canvas); border-left: 3px solid #f26b3a; }
+.notifications p { color: var(--text2); margin-block: 4px; overflow-wrap: anywhere; }
+.notifications li > div { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
 .drawer-tabs { display: flex; gap: 16px; border-bottom: 1px solid var(--border); margin: 0 -20px 16px; padding: 0 20px; }
 .drawer-tabs button { border: 0; border-bottom: 2px solid transparent; background: none; padding: 10px 0; font-size: 12px; font-weight: 500; color: var(--text2); }
 .drawer-tabs button[aria-current] { border-bottom-color: var(--indigo); color: var(--indigo); }
