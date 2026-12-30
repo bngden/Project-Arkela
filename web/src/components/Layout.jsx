@@ -4,11 +4,17 @@ import { toast } from '../lib/ui.jsx';
 import Icon from './Icon.jsx';
 
 // [ikon, label, path] — string tunggal = judul kelompok.
+// Desain Owner hanya punya tujuh menu; layar ini memakai tampilan Admin.
+export const OWNER_EXTRA = [
+  ['school', 'Tentor', 'admin/tentor'], ['groups', 'Keluarga & Siswa', 'admin/keluarga'],
+  ['receipt_long', 'Kuota & Tagihan', 'admin/tagihan'], ['payments', 'Payroll Tentor', 'admin/payroll'],
+];
 export const MENUS = {
   owner: [
     ['dashboard', 'Dashboard', ''], ['filter_alt', 'Prospek (CRM)', 'prospek'], ['description', 'Kontrak Kelas', 'kontrak'],
     ['work_outline', 'Bursa Order', 'bursa'], ['calendar_month', 'Jadwal & Sesi', 'jadwal'], ['pin_drop', 'Monitor Presensi', 'presensi'],
     ['menu_book', 'Jurnal & Evaluasi', 'jurnal'],
+    ...OWNER_EXTRA,
   ],
   admin: [
     'Ringkasan', ['dashboard', 'Dasbor Operasional', ''],

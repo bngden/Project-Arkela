@@ -54,9 +54,12 @@ const keluarga = { beranda: '', jadwal: '/jadwal', perkembangan: '/perkembangan'
 const belajar = { beranda: '', jadwal: '/jadwal', belajar: '/materi', akun: '/akun', 'detail sesi': '/sesi', 'lihat jadwal': '/jadwal', 'buka semua materi': '/materi', masuk: '', kembali: '' };
 const site = { masuk: '/masuk', 'karir tentor': '/karir', program: '/profil', 'simpan & lanjutkan nanti': '/' };
 
+// Layar yang hanya ada di bagian Admin; Owner memakainya juga.
+const ADMIN_ONLY = ['/tentor', '/keluarga', '/akademik', '/cabang', '/tagihan', '/payroll', '/komunikasi'];
+
 const clean = (text) => text.toLowerCase().replace(/[→←>+]/g, '').replace(/\s*\(\d+\)$/, '').replace(/\s+\d+$/, '').trim();
 
-export function targetOf(route, { label, aria, icon }) {
+export function targetOf(route, { label, aria, icon }, owner = false) {
   const text = clean(label);
   const back = icon === 'arrow_back' || /^kembali/i.test(aria || text);
   if (route.startsWith('/konsol')) return text in platform ? `/konsol${platform[text]}` : null;
@@ -67,6 +70,9 @@ export function targetOf(route, { label, aria, icon }) {
     return key === undefined ? null : `${base}${map[key]}` || '/';
   }
   if (route === '/profil' || route === '/karir' || route === '/setup') return site[text] ?? null;
-  const base = route.startsWith('/admin') ? '/admin' : '';
-  return text in office ? `${base}${office[text]}` || '/' : null;
+  if (!(text in office)) return null;
+  const path = office[text];
+  // Owner yang membuka layar Admin kembali ke layar Owner lewat menu.
+  const base = ADMIN_ONLY.includes(path) || (route.startsWith('/admin') && !owner) ? '/admin' : '';
+  return `${base}${path}` || '/';
 }

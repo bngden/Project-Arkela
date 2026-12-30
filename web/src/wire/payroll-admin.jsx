@@ -1,5 +1,6 @@
 import { badge, bind, byText, fill, listOf, rupiah, setOptions, setText, tanggal } from './dom.jsx';
 import { directory, emptyRow } from './data.jsx';
+import { hasRole } from '../lib/ui.jsx';
 
 const STATUS = { draft: ['Draft', 'warning'], approved: ['Disetujui', 'info'], transferred: ['Ditransfer', 'success'] };
 let chosen; // periode terpilih bertahan saat layar dimuat ulang
@@ -54,6 +55,25 @@ export default async function wirePayrollAdmin(doc, { api, form, toast, reload }
       reload();
     },
   }));
+
+  // Persetujuan final khusus Owner, setelah periode ditutup.
+  if (close && hasRole('owner') && detail?.status === 'draft' && detail.closed_at && payrolls.length) {
+    const approve = close.cloneNode(true);
+    approve.disabled = false;
+    setText(approve.querySelector('span:not(.material-symbols-outlined)') || approve, 'Setujui & Terbitkan Slip');
+    close.after(approve);
+    bind(approve, () => form({
+      title: `Setujui payroll ${label(detail)}`,
+      note: `${payrolls.length} tentor, total ${rupiah(payrolls.reduce((n, p) => n + Number(p.total_amount), 0))}. Slip honor terbit dan tidak bisa dibatalkan.`,
+      submit: 'Setujui',
+      fields: [],
+      onSubmit: async () => {
+        await api(`/api/v1/payroll-periods/${detail.id}/approve`, { method: 'POST', body: {}, idempotent: true });
+        toast('Payroll disetujui.');
+        reload();
+      },
+    }));
+  }
 
   const list = doc.querySelector('section[aria-label="Daftar Payroll Tentor"]');
   const tbody = doc.querySelector('#payroll-table-body');

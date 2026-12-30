@@ -1,10 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import FormDialog from './FormDialog.jsx';
+import { OWNER_EXTRA } from './Layout.jsx';
 import { DESIGN, targetOf } from '../screens/design.jsx';
 import { api, getSession, logout } from '../lib/api.jsx';
 import { hasRole, toast } from '../lib/ui.jsx';
 import { WIRED } from '../wire/index.jsx';
+
+// Tambahkan menu Owner yang belum ada di desain, meniru tautan sidebar yang tidak aktif.
+function addOwnerMenu(doc) {
+  const nav = doc.querySelector('aside nav');
+  const model = nav?.querySelector('a:not([aria-current])');
+  if (!model) return;
+  for (const [icon, label] of OWNER_EXTRA) {
+    const link = model.cloneNode(true);
+    link.querySelector('.material-symbols-outlined').textContent = icon;
+    [...link.querySelectorAll('span:not(.material-symbols-outlined)')].at(-1).textContent = label;
+    nav.append(link);
+  }
+}
+
+// Ganti nama contoh di sidebar dan kepala layar dengan akun yang sedang masuk.
+function showAccount(doc, user) {
+  if (!user?.full_name) return;
+  const initials = user.full_name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  for (const el of doc.querySelectorAll('aside *, header *')) {
+    if (el.children.length) continue;
+    const text = el.textContent.trim();
+    if (/^(Dina Wulandari|Budi Hartono|Rina Nirmala)$/.test(text)) el.textContent = user.full_name;
+    else if (/^(DW|BH|RN)$/.test(text)) el.textContent = initials;
+    else if (text === 'Admin / Manajer' && user.roles.includes('owner')) el.textContent = 'Owner';
+  }
+}
 
 // Menampilkan halaman desain Stitch apa adanya; layar di WIRED diisi data server.
 export default function Design({ route, onLive }) {
@@ -17,8 +44,10 @@ export default function Design({ route, onLive }) {
   const wired = WIRED[route] && (!WIRED[route].roles || hasRole(...WIRED[route].roles)) ? WIRED[route] : null;
 
   async function onLoad() {
-    if (!wired) return;
     const doc = frame.current.contentDocument;
+    if (hasRole('owner') && !route.startsWith('/admin')) addOwnerMenu(doc);
+    showAccount(doc, getSession()?.user);
+    if (!wired) return;
     try {
       // Pemilih cabang di kepala layar Admin berisi cabang contoh; saringan cabang ada di tiap layar.
       const switcher = doc.querySelector('#branch-switcher');
@@ -44,7 +73,7 @@ export default function Design({ route, onLive }) {
         navigate('/layar');
         return;
       }
-      const target = targetOf(route, event.data);
+      const target = targetOf(route, event.data, hasRole('owner'));
       if (target !== null && target !== route) navigate(target);
       else if (target === null && !handled) toast();
     }
