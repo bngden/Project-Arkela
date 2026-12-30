@@ -1,0 +1,97 @@
+// Klien API tunggal: sesi, header tenant, rotasi refresh token, dan format galat.
+const KEY = 'arkela.session';
+
+// Hanya untuk development; di produksi gateway mengenali tenant dari subdomain.
+export const TENANT_SLUG = import.meta.env.VITE_TENANT_SLUG || 'demo';
+
+export class ApiError extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export function getSession() {
+  const raw = localStorage.getItem(KEY) || sessionStorage.getItem(KEY);
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSession(session, remember) {
+  clearSession();
+  (remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(session));
+}
+
+export function clearSession() {
+  localStorage.removeItem(KEY);
+  sessionStorage.removeItem(KEY);
+}
+
+export const canUseBackOffice = (user) => Boolean(user?.roles?.some((r) => r === 'owner' || r === 'admin'));
+
+async function send(path, { method = 'GET', body, token } = {}) {
+  const headers = {};
+  if (import.meta.env.DEV) headers['X-Tenant-Slug'] = TENANT_SLUG;
+  if (body) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res;
+  try {
+    res = await fetch(path, { method, headers, body: body && JSON.stringify(body) });
+  } catch {
+    throw new ApiError(0, 'NETWORK', 'Tidak dapat terhubung ke server.');
+  }
+  const data = res.status === 204 ? null : await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, data?.error?.code, data?.error?.message || 'Server tidak dapat dihubungi.');
+  return data;
+}
+
+let refreshing = null;
+
+// Satu refresh untuk semua permintaan paralel: refresh token hanya boleh dipakai sekali.
+function refreshSession() {
+  refreshing ||= (async () => {
+    const session = getSession();
+    const remember = Boolean(localStorage.getItem(KEY));
+    const next = await send('/api/v1/auth/refresh', { method: 'POST', body: { refresh_token: session.refresh_token } });
+    saveSession(next, remember);
+    return next;
+  })().finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+export async function api(path, options = {}) {
+  const token = getSession()?.access_token;
+  try {
+    return await send(path, { ...options, token });
+  } catch (err) {
+    if (err.status !== 401 || !token) throw err;
+    try {
+      const next = await refreshSession();
+      return await send(path, { ...options, token: next.access_token });
+    } catch (again) {
+      if (again.status === 401) {
+        clearSession();
+        window.location.assign('/masuk');
+      }
+      throw again;
+    }
+  }
+}
+
+export const login = (body) => send('/api/v1/auth/login', { method: 'POST', body });
+
+export async function logout() {
+  const session = getSession();
+  try {
+    await api('/api/v1/auth/logout', { method: 'POST', body: { refresh_token: session?.refresh_token } });
+  } catch {
+    // Sesi lokal tetap dihapus walau server tidak terjangkau.
+  }
+  clearSession();
+}
