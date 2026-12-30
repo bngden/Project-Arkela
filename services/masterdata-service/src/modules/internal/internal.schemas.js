@@ -14,7 +14,7 @@ const idList = z
 
 const eligibleQuery = z.object({
   subject_ids: idList,
-  level_id: uuid,
+  level_id: uuid.optional(), // kontrak belum menyimpan jenjang; tanpa level_id cocokkan mapel di jenjang apa pun
   gender: z.enum(['male', 'female']).optional(),
   district: z.string().trim().min(1).max(80).toLowerCase().optional(),
   limit: z.coerce.number().int().min(1).max(200).default(100),

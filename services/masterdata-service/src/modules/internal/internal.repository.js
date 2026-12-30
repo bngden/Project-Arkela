@@ -15,10 +15,10 @@ async function findEligibleTutors(client, { tenantId, subjectIds, levelId, gende
         AND ($4::text IS NULL OR t.gender = $4)
         AND ($5::text IS NULL OR $5 = ANY(t.service_districts))
         AND (SELECT count(DISTINCT c.subject_id) FROM tutor_competencies c
-              WHERE c.tutor_id = t.id AND c.tenant_id = $1 AND c.level_id = $3 AND c.subject_id = ANY($2::uuid[])) = cardinality($2::uuid[])
+              WHERE c.tutor_id = t.id AND c.tenant_id = $1 AND ($3::uuid IS NULL OR c.level_id = $3) AND c.subject_id = ANY($2::uuid[])) = cardinality($2::uuid[])
       ORDER BY t.rating DESC NULLS LAST, t.id
       LIMIT $6`,
-    [tenantId, subjectIds, levelId, gender || null, district || null, limit],
+    [tenantId, subjectIds, levelId || null, gender || null, district || null, limit],
   );
   return rows;
 }

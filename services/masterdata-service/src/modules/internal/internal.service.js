@@ -110,7 +110,9 @@ function createInternalService({ db, internal, maps = createMapsClient({}) }) {
     return withTenant(tenantId, async (client) => {
       const row = await repo.findContacts(client, { tenantId, id });
       if (!row) throw errors.notFound('Keluarga');
-      return { family_id: row.id, name: row.name, phone: row.primary_phone, email: row.email, wa_opt_in: row.wa_opt_in, parent_user_id: row.parent_user_id };
+      // student_ids dipakai CRM & Contract untuk memeriksa kepemilikan siswa saat membuat kontrak.
+      const studentIds = await repo.listStudentIds(client, { tenantId, familyId: row.id });
+      return { family_id: row.id, name: row.name, phone: row.primary_phone, email: row.email, wa_opt_in: row.wa_opt_in, parent_user_id: row.parent_user_id, student_ids: studentIds };
     });
   }
 

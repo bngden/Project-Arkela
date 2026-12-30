@@ -34,6 +34,14 @@ test('MDS-24: hasil tidak memuat alamat/nomor (privasi tiket Bursa); parameter w
   assert.equal((await request(app).get(`/internal/tutors/eligible?subject_ids=x&level_id=${ID3}`).set(svc())).status, 422);
 });
 
+test('MDS-24: tanpa level_id mencocokkan mapel di jenjang apa pun', async () => {
+  const { app, db } = makeApp({ db: makeDb(() => []) });
+  assert.equal((await request(app).get(`/internal/tutors/eligible?subject_ids=${ID1}`).set(svc())).status, 200);
+  const q = db.calls.find((c) => c.sql.includes('FROM tutors t'));
+  assert.ok(q.sql.includes('$3::uuid IS NULL OR c.level_id = $3'));
+  assert.equal(q.params[2], null);
+});
+
 test('MDS-25: data tentor ringkas; tenant lain/tidak ada -> 404', async () => {
   const row = { id: ID1, user_id: ID2, full_name: 'Rina', gender: 'female', phone: '6281', email: null, status: 'approved', tier_id: null, tier_code: 'T1', tier_name: 'Senior' };
   const { app, db } = makeApp({ db: makeDb(() => [row]) });
@@ -126,9 +134,9 @@ test('MDS-27: validasi — tanpa siswa / lead_id salah -> 422', async () => {
 
 test('MDS-28: kontak orang tua (WA, nama, opt-in); keluarga tenant lain 404', async () => {
   const row = { id: ID1, name: 'Keluarga Budi', primary_phone: '6281234567890', email: null, wa_opt_in: false, parent_user_id: ID2 };
-  const { app, db } = makeApp({ db: makeDb(() => [row]) });
+  const { app, db } = makeApp({ db: makeDb((sql) => (sql.includes('FROM students') ? [{ id: ID3 }] : [row])) });
   const res = await request(app).get(`/internal/families/${ID1}/contacts`).set(svc());
-  assert.deepEqual(res.body, { family_id: ID1, name: 'Keluarga Budi', phone: '6281234567890', email: null, wa_opt_in: false, parent_user_id: ID2 });
+  assert.deepEqual(res.body, { family_id: ID1, name: 'Keluarga Budi', phone: '6281234567890', email: null, wa_opt_in: false, parent_user_id: ID2, student_ids: [ID3] });
   assert.deepEqual(db.calls.find((c) => c.sql.includes('FROM families')).params, [ID1, TENANT_A]);
   const none = makeApp({ db: makeDb(() => []) });
   assert.equal((await request(none.app).get(`/internal/families/${ID1}/contacts`).set(svc(TENANT_B))).status, 404);
