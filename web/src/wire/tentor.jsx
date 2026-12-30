@@ -21,7 +21,21 @@ const pickSession = (sessions) => sessions.find((x) => x.id === current?.id)
   || sessions[0];
 const open = (navigate, session, path = '/tentor/sesi') => { current = session; navigate(path); };
 
-export async function beranda(doc, { api, navigate }) {
+// Buka titik lokasi sesi di Google Maps; sesi online tidak punya lokasi.
+// Titik lokasi hanya ada di detail sesi; diambil lebih dulu agar tab peta tidak diblokir browser.
+async function peta(api, button, session, toast) {
+  if (!button) return;
+  if (session.mode === 'online') {
+    button.style.display = 'none';
+    return;
+  }
+  const point = (await safe(api(`/api/v1/sessions/${session.id}`))).data?.reference_point;
+  bind(button, () => (point
+    ? window.open(`https://www.google.com/maps/search/?api=1&query=${point.lat},${point.lng}`, '_blank', 'noopener')
+    : toast('Titik lokasi sesi ini belum tersedia.')));
+}
+
+export async function beranda(doc, { api, navigate, toast }) {
   const month = new Date().toISOString().slice(0, 7);
   const [sessions, orders, profile] = await Promise.all([sessionsOf(api), safe(api('/api/v1/tutor/job-orders').then(listOf)), safe(api('/api/v1/tutor/profile'))]);
   const all = sessions.data || [];
@@ -31,6 +45,7 @@ export async function beranda(doc, { api, navigate }) {
   if (next) {
     fill(hero, MODE[next.mode] || next.mode, 'Sesi Berikutnya', `Mulai ${jam(next.starts_at)}`, `Sesi ${tanggal(next.starts_at)}`, next.address_text || 'Alamat ada di detail sesi', ' ', 'Check-In GPS & Swafoto', 'Buka Maps', 'Detail Sesi →');
     bind(byText(hero, 'button', 'Check-In'), () => open(navigate, next, '/tentor/check-in'));
+    await peta(api, byText(hero, 'button', 'Buka Maps'), next, toast);
     bind(byText(hero, 'a, button, span', 'Detail Sesi'), () => open(navigate, next));
   } else hero.replaceChildren(note(doc, sessions.error ? `Jadwal belum bisa dimuat: ${sessions.error.message}` : 'Belum ada sesi berikutnya.'));
 
@@ -233,6 +248,7 @@ export async function sesi(doc, { api, navigate, form, toast }) {
   current = s;
   fill(head, MODE[s.mode] || s.mode, (SESI[s.status] || [s.status])[0], 'Sesi les', `${tanggal(s.starts_at)} · ${jam(s.starts_at)}–${jam(s.ends_at)}`, s.address_text || 'Alamat belum tersedia', 'Buka Maps');
   ['Profil Pedagogis Siswa', '3 Evaluasi Sesi Terakhir'].forEach((name) => { const section = doc.querySelector(`section[aria-label="${name}"]`); if (section) section.style.display = 'none'; });
+  await peta(api, byText(head, 'button', 'Buka Maps'), s, toast);
   const move = byText(doc, 'button', 'Ajukan Reschedule');
   if (move) {
     move.disabled = s.status !== 'scheduled';

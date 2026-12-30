@@ -40,13 +40,14 @@ export default async function wireTagihanAdmin(doc, { api, form, toast, reload }
   const date = doc.querySelector('#payment-date');
   [amount, bank, date].forEach((el) => el.setAttribute('data-wired', ''));
   setOptions(bank, [['BCA', 'BCA'], ['Mandiri', 'Mandiri'], ['BNI', 'BNI'], ['BRI', 'BRI'], ['Tunai', 'Tunai']]);
-  // Bukti unggahan orang tua dan PDF belum tersedia lewat API.
+  // Berkas bukti unggahan orang tua belum tersedia lewat API.
   const staticTotal = doc.querySelector('#drawer-total');
   if (staticTotal) staticTotal.parentElement.style.display = 'none';
-  let proof = doc.querySelector('#drawer-proof-file');
-  while (proof && !proof.textContent.includes('Unggahan Orang Tua')) proof = proof.parentElement;
-  if (proof && !proof.contains(amount)) proof.style.display = 'none';
-  const pdf = byText(drawer, 'button', 'Unduh PDF') || drawer.querySelector('button[title="Unduh PDF"]');
+  const proof = doc.querySelector('#drawer-proof-file')?.closest('div.justify-between');
+  if (proof) proof.style.display = 'none';
+  const uploader = byText(drawer, 'span', 'Unggahan Orang Tua');
+  if (uploader) uploader.style.display = 'none';
+  const pdf = drawer.querySelector('button[aria-label="Unduh PDF"]');
   const issue = doc.querySelector('#btn-issue-invoice');
   const pay = byText(drawer, 'button', 'Verifikasi Pembayaran');
   const voidButton = byText(drawer, 'button', 'Void Invoice');

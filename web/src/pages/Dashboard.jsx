@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import Layout from '../components/Layout.jsx';
+import { api } from '../lib/api.jsx';
 import { useList } from '../lib/useList.jsx';
-import { hasRole, toast } from '../lib/ui.jsx';
+import { hasRole } from '../lib/ui.jsx';
+import { directory } from '../wire/data.jsx';
 
 const MODE = { home_visit: 'Home Visit', branch: 'Tatap Muka', online: 'Online' };
 const SESSION_STATUS = {
@@ -64,8 +66,6 @@ function CardHead({ title, sub, children }) {
   );
 }
 
-const Soon = ({ children, className = 'link' }) => <button type="button" className={className} onClick={() => toast()}>{children}</button>;
-
 export default function Dashboard() {
   const [branch, setBranch] = useState('');
   const scope = branch ? `&branch_id=${branch}` : '';
@@ -77,12 +77,30 @@ export default function Dashboard() {
   const orders = useList(`/api/v1/job-orders?status=open&limit=100${scope}`);
   const sessions = useList(`/api/v1/sessions?date=${today()}&limit=100${scope}`);
 
+  const subjects = useList('/api/v1/subjects');
+  // Nama siswa hanya ada di data keluarga; bila gagal dimuat, yang tampil jumlahnya.
+  const [dir, setDir] = useState(null);
+  useEffect(() => {
+    directory(api).then(setDir).catch(() => {});
+  }, []);
+  // Mapel hanya ada di detail kontrak.
+  const [details, setDetails] = useState({});
+  const contractIds = [...new Set(sessions.items.map((s) => s.contract_id))].join(',');
+  useEffect(() => {
+    contractIds.split(',').filter(Boolean).forEach((id) => {
+      api(`/api/v1/contracts/${id}`).then((c) => setDetails((old) => ({ ...old, [id]: c }))).catch(() => {});
+    });
+  }, [contractIds]);
+  const subjectName = Object.fromEntries(subjects.items.map((s) => [s.id, s.name]));
+  // Server menyimpan ID mapel pada tiket; ID yang tidak dikenal tidak ditampilkan.
+  const named = (text = '') => String(text || '').replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, (id) => subjectName[id] || '').replace(/^[\s,]+|[\s,]+$/g, '');
+  const contractById = Object.fromEntries(contracts.items.map((c) => [c.id, c]));
+
   const tutorName = Object.fromEntries(tutors.items.map((t) => [t.id, t.full_name || t.name]));
   const byStatus = (list, status) => list.items.filter((x) => x.status === status).length;
   const pending = contracts.items.filter((c) => c.status === 'open' || c.status === 'tentative').length;
   const disputed = byStatus(sessions, 'disputed');
   const pipelineTotal = PIPELINE.reduce((sum, [key]) => sum + byStatus(leads, key), 0);
-  const contractCode = Object.fromEntries(contracts.items.map((c) => [c.id, c.code]));
   const followUps = [
     [disputed, 'Sesi Disengketakan', 'Perlu ditinjau hari ini', 'wrong_location', 'danger', 'Buka Monitor', '/presensi'],
     [pending, 'Kontrak Belum Punya Tentor', 'Status open atau tentatif', 'lock_clock', 'warning', 'Buka Kontrak', '/kontrak'],
@@ -124,18 +142,22 @@ export default function Dashboard() {
           </CardHead>
           <div className="scroll">
             <table>
-              <thead><tr><th>Waktu</th><th>Siswa / Kontrak</th><th>Mode</th><th>Tentor</th><th>Status</th><th>Aksi</th></tr></thead>
+              <thead><tr><th>Waktu</th><th>Siswa / Mapel</th><th>Mode</th><th>Tentor</th><th>Status</th><th>Aksi</th></tr></thead>
               <tbody>
                 {sessions.items.map((s) => {
                   const [label, tone] = SESSION_STATUS[s.status] || [s.status, 'neutral'];
                   return (
                     <tr key={s.id}>
                       <td className="mono">{clock.format(new Date(s.starts_at))}</td>
-                      <td><b>{s.student_ids?.length || 0} siswa</b><span className="mono">{contractCode[s.contract_id]}</span></td>
+                      <td>
+                        <b>{dir ? dir.students(s.student_ids) : `${s.student_ids?.length || 0} siswa`}</b>
+                        <span>{(details[s.contract_id]?.subject_ids || []).map((id) => subjectName[id]).filter(Boolean).join(', ')}</span>
+                        <span className="mono">{contractById[s.contract_id]?.code}</span>
+                      </td>
                       <td><span className={`tag ${s.mode === 'online' ? 'info' : 'neutral'}`}>{MODE[s.mode] || s.mode}</span></td>
                       <td>{tutorName[s.tutor_id] || '—'}</td>
                       <td><span className={`chip ${tone}`}>{label}</span></td>
-                      <td><Soon className="link underline">Tinjau</Soon></td>
+                      <td><Link className="link underline" to="/jadwal">Tinjau</Link></td>
                     </tr>
                   );
                 })}
@@ -155,7 +177,7 @@ export default function Dashboard() {
               <li key={title}>
                 <span className={`icon-box ${tone}`}><Icon name={icon} /></span>
                 <div><b>{n} {title}</b><span>{note}</span></div>
-                {to ? <Link className="btn small" to={to}>{action}</Link> : <Soon className="btn small">{action}</Soon>}
+                <Link className="btn small" to={to}>{action}</Link>
               </li>
             ))}
           </ul>
@@ -192,10 +214,10 @@ export default function Dashboard() {
                 <li key={o.id}>
                   <span className="code">{o.code}</span>
                   <div>
-                    <b>{[o.district, o.subjects_text].filter(Boolean).join(' · ')}</b>
+                    <b>{[o.district, named(o.subjects_text)].filter(Boolean).join(' · ') || o.level_text}</b>
                     <span>{[MODE[o.mode] || o.mode, o.level_text].filter(Boolean).join(' · ')}</span>
                   </div>
-                  <Soon className="btn small">Tetapkan</Soon>
+                  <Link className="btn small" to="/bursa">Tetapkan</Link>
                 </li>
               ))}
             </ul>

@@ -1,6 +1,10 @@
 import { badge, bind, fill, listOf, repeated, setText } from './dom.jsx';
 import { directory, emptyRow, jam, MODE, SESI } from './data.jsx';
 
+// Tombol pintasan desain -> layar tujuannya.
+const PINTASAN = { 'Lihat Semua': 'jadwal', Monitor: 'presensi', Jadwal: 'jadwal', Evaluasi: 'jurnal', Kontrak: 'kontrak', Tentor: 'tentor', 'Buka Bursa': 'bursa' };
+const label = (button) => [...button.childNodes].filter((n) => !n.classList?.contains('material-symbols-outlined')).map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
+
 export default async function wireDasborAdmin(doc, { api, navigate }) {
   const today = new Date().toLocaleDateString('en-CA');
   const [dir, sessions, leads, orders, monitor, reports, subjects] = await Promise.all([
@@ -61,6 +65,11 @@ export default async function wireDasborAdmin(doc, { api, navigate }) {
     const number = name && [...name.parentElement.querySelectorAll('span')].find((el) => /^\s*\d+\s*$/.test(el.textContent));
     setText(number, leads.filter((l) => status.includes(l.status)).length);
   }
+
+  doc.querySelectorAll('button[onclick*="showToast"]').forEach((button) => {
+    const page = PINTASAN[label(button)];
+    if (page) bind(button, () => navigate(`/admin/${page}`));
+  });
 
   const tickets = doc.querySelector('section[aria-label="Tiket Bursa Order Terbaru"]');
   const rows = repeated(tickets, 'C-2051', 'C-2049');
