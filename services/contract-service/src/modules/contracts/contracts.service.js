@@ -10,6 +10,7 @@
 const { EVENTS, ROLES, assertTransition } = require('@arkela/contracts');
 const { AppError, errors, uuidv7, enqueueEvent } = require('@arkela/common');
 const repo = require('./contracts.repository');
+const { familyPayload } = require('../leads/family-payload');
 
 function requireTenant(tenantId) {
   if (!tenantId) throw errors.badRequest('Konteks tenant tidak ditemukan.');
@@ -87,16 +88,7 @@ async function getLeadContext(deps, { tenantId, requestId, input }) {
     ? await deps.db.withTenant(tenantId, (client) => repo.getContractStudents(client, trial.id))
     : null;
   if (!studentIds) {
-    const response = await deps.internal.post('masterdata', '/internal/families-with-students', {
-      lead_id: lead.id,
-      parent_name: lead.parent_name,
-      phone: lead.phone,
-      email: lead.email,
-      branch_id: input.branch_id,
-      student_name: lead.student_name,
-      level_text: lead.level_text,
-      subjects_text: lead.subjects_text,
-    }, { tenantId, requestId });
+    const response = await deps.internal.post('masterdata', '/internal/families-with-students', familyPayload(lead), { tenantId, requestId });
     const family = response.family || response;
     const familyId = family.family_id || family.id;
     studentIds = response.student_ids || (response.students || family.students || []).map((student) => student.student_id || student.id);

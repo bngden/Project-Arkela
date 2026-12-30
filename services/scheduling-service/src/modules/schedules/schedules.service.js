@@ -124,7 +124,7 @@ async function confirmSchedule(deps, { tenantId, contractId, input, userId, isTu
       producer: 'scheduling', type: EVENTS.SCHEDULE_CONFIRMED, tenantId, requestId,
       data: {
         contract_id: contractId, tutor_id: contract.tutor_id,
-        first_session_at: sessions[0].starts_at, sessions_generated: sessions.length,
+        first_session_at: new Date(sessions[0].starts_at).toISOString(), sessions_generated: sessions.length,
       },
     });
     await enqueueEvent(client, {

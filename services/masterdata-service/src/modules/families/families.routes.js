@@ -22,6 +22,8 @@ module.exports = function familiesRoutes(deps) {
   r.get('/api/v1/families', ...staff, validate({ query: schemas.listQuery }), ctl.list);
   // MDS-10 — Buat keluarga + alamat
   r.post('/api/v1/families', ...staff, validate({ body: schemas.createFamilyBody }), ctl.create);
+  // Keluarga akun orang tua yang login (tanpa ID tugas); harus sebelum /:id.
+  r.get('/api/v1/families/me', authenticate(), requireRoles(ROLES.PARENT), requireTenant(), ctl.mine);
   // MDS-11 — Detail keluarga + anak
   r.get('/api/v1/families/:id', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN, ROLES.PARENT), requireTenant(), validate({ params: schemas.idParams }), ctl.get);
   // MDS-12 — Tambah alamat keluarga

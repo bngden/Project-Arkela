@@ -18,7 +18,7 @@ test('CRM-12 mengembalikan snapshot kontrak, siswa, mapel, riwayat, dan evaluasi
   const client = {
     async query(sql) {
       queries.push(sql);
-      if (sql.startsWith('SELECT * FROM contracts')) return { rows: [{ id: ids.contract, branch_id: ids.branch, quota_total: 8, status: 'active' }] };
+      if (sql.startsWith('SELECT *, to_char(start_date')) return { rows: [{ id: ids.contract, branch_id: ids.branch, quota_total: 8, status: 'active' }] };
       if (sql.startsWith('SELECT student_id')) return { rows: [{ student_id: ids.student }] };
       if (sql.startsWith('SELECT subject_id')) return { rows: [{ subject_id: ids.subject }] };
       if (sql.startsWith('SELECT * FROM contract_status_histories')) return { rows: [{ from_status: 'tentative', to_status: 'active' }] };

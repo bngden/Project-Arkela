@@ -5,6 +5,7 @@ const { phoneSchema } = require('../../phone');
 
 const uuid = z.string().uuid();
 const idParams = z.object({ id: uuid });
+const userParams = z.object({ userId: uuid });
 
 /** subject_ids: "id1,id2" atau berulang (?subject_ids=a&subject_ids=b). */
 const idList = z
@@ -14,7 +15,7 @@ const idList = z
 
 const eligibleQuery = z.object({
   subject_ids: idList,
-  level_id: uuid,
+  level_id: uuid.optional(), // kontrak belum menyimpan jenjang; tanpa level_id cocokkan mapel di jenjang apa pun
   gender: z.enum(['male', 'female']).optional(),
   district: z.string().trim().min(1).max(80).toLowerCase().optional(),
   limit: z.coerce.number().int().min(1).max(200).default(100),
@@ -50,4 +51,4 @@ const familyWithStudentsBody = z.object({
   students: z.array(student).min(1).max(10),
 });
 
-module.exports = { idParams, eligibleQuery, familyWithStudentsBody };
+module.exports = { idParams, userParams, eligibleQuery, familyWithStudentsBody };

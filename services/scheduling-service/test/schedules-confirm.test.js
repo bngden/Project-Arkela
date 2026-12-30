@@ -69,6 +69,20 @@ test('SCH-10 menyimpan pola dan sesi dalam satu transaksi lalu menerbitkan kedua
   assert.ok(deps.queries.some((query) => query.sql.startsWith('UPDATE contract_snapshots')));
 });
 
+test('SCH-10 menerbitkan first_session_at sebagai string walau database mengembalikan Date', async () => {
+  const deps = depsFor();
+  const query = deps.client.query.bind(deps.client);
+  deps.client.query = async (sql, params) => {
+    const result = await query(sql, params);
+    if (sql.trim().startsWith('INSERT INTO sessions')) result.rows[0].starts_at = new Date(result.rows[0].starts_at);
+    return result;
+  };
+  const result = await service.confirmSchedule(deps, {
+    tenantId, contractId, input: {}, userId: '99999999-9999-4999-8999-999999999999',
+  });
+  assert.equal(result.status, 'active');
+});
+
 test('SCH-10 menolak pola yang bentrok sebelum menulis sesi', async () => {
   const deps = depsFor({ conflicts: [{
     id: '99999999-9999-4999-8999-999999999999', branch_id: branchId, room_id: roomId,

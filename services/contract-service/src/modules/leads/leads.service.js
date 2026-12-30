@@ -10,6 +10,7 @@
 const { EVENTS, assertTransition } = require('@arkela/contracts');
 const { AppError, errors, uuidv7, enqueueEvent } = require('@arkela/common');
 const repo = require('./leads.repository');
+const { familyPayload } = require('./family-payload');
 
 function normalizePhone(value) {
   const digits = value.replace(/\D/g, '');
@@ -104,16 +105,7 @@ async function updateLead(deps, { tenantId, requestId, id, input, changedBy, bra
 
     let conversion = null;
     if (changes.status === 'converted') {
-      const result = await deps.internal.post('masterdata', '/internal/families-with-students', {
-        lead_id: current.id,
-        parent_name: current.parent_name,
-        phone: current.phone,
-        email: current.email,
-        branch_id: current.branch_id,
-        student_name: current.student_name,
-        level_text: current.level_text,
-        subjects_text: current.subjects_text,
-      }, { tenantId, requestId });
+      const result = await deps.internal.post('masterdata', '/internal/families-with-students', familyPayload(current), { tenantId, requestId });
       const family = result.family || result;
       const familyId = family.family_id || family.id;
       const studentIds = result.student_ids || (result.students || []).map((student) => student.student_id || student.id);

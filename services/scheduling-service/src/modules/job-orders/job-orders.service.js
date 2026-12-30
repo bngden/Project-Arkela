@@ -23,6 +23,7 @@ function firstText(...values) {
 
 function tutorList(response) {
   if (Array.isArray(response)) return response;
+  if (response && Array.isArray(response.data)) return response.data;
   if (response && Array.isArray(response.items)) return response.items;
   if (response && Array.isArray(response.tutors)) return response.tutors;
   return [];

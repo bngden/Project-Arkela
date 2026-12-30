@@ -188,3 +188,10 @@ test('SCH-09 mengarahkan tiket terisi ke halaman PWA berstatus filled dan tenant
   assert.equal(result, '/job-orders/C-2001?status=filled');
   assert.deepEqual(deps.client.queries[0].params, ['C-2001']);
 });
+
+test('SCH-01 membaca daftar tentor layak dari amplop { data } milik masterdata', async () => {
+  const deps = depsFor({ contract: openContract, eligible: { data: [{ id: tutorA }] } });
+  await service.publishJobOrder(deps, { tenantId, contractId, createdBy: tutorA, requestId: 'req-1' });
+  const insert = deps.client.queries.find((query) => query.sql.startsWith('INSERT INTO job_orders'));
+  assert.deepEqual(insert.params[17], [tutorA]);
+});

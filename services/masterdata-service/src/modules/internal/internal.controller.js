@@ -14,6 +14,9 @@ function createInternalController(service) {
     }),
     familyContacts: asyncHandler(async (req, res) => res.json(await service.familyContacts(req.tenantId, req.valid.params.id))),
     familyAddress: asyncHandler(async (req, res) => res.json(await service.familyAddress(req.tenantId, req.valid.params.id))),
+    tutorByUser: asyncHandler(async (req, res) => res.json(await service.tutorByUser(req.tenantId, req.valid.params.userId))),
+    familiesByParent: asyncHandler(async (req, res) => res.json(await service.familiesByParent(req.tenantId, req.valid.params.userId))),
+    studentsByUser: asyncHandler(async (req, res) => res.json(await service.studentsByUser(req.tenantId, req.valid.params.userId))),
   };
 }
 

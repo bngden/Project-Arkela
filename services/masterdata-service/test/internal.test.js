@@ -34,6 +34,14 @@ test('MDS-24: hasil tidak memuat alamat/nomor (privasi tiket Bursa); parameter w
   assert.equal((await request(app).get(`/internal/tutors/eligible?subject_ids=x&level_id=${ID3}`).set(svc())).status, 422);
 });
 
+test('MDS-24: tanpa level_id mencocokkan mapel di jenjang apa pun', async () => {
+  const { app, db } = makeApp({ db: makeDb(() => []) });
+  assert.equal((await request(app).get(`/internal/tutors/eligible?subject_ids=${ID1}`).set(svc())).status, 200);
+  const q = db.calls.find((c) => c.sql.includes('FROM tutors t'));
+  assert.ok(q.sql.includes('$3::uuid IS NULL OR c.level_id = $3'));
+  assert.equal(q.params[2], null);
+});
+
 test('MDS-25: data tentor ringkas; tenant lain/tidak ada -> 404', async () => {
   const row = { id: ID1, user_id: ID2, full_name: 'Rina', gender: 'female', phone: '6281', email: null, status: 'approved', tier_id: null, tier_code: 'T1', tier_name: 'Senior' };
   const { app, db } = makeApp({ db: makeDb(() => [row]) });
@@ -126,9 +134,9 @@ test('MDS-27: validasi — tanpa siswa / lead_id salah -> 422', async () => {
 
 test('MDS-28: kontak orang tua (WA, nama, opt-in); keluarga tenant lain 404', async () => {
   const row = { id: ID1, name: 'Keluarga Budi', primary_phone: '6281234567890', email: null, wa_opt_in: false, parent_user_id: ID2 };
-  const { app, db } = makeApp({ db: makeDb(() => [row]) });
+  const { app, db } = makeApp({ db: makeDb((sql) => (sql.includes('FROM students') ? [{ id: ID3 }] : [row])) });
   const res = await request(app).get(`/internal/families/${ID1}/contacts`).set(svc());
-  assert.deepEqual(res.body, { family_id: ID1, name: 'Keluarga Budi', phone: '6281234567890', email: null, wa_opt_in: false, parent_user_id: ID2 });
+  assert.deepEqual(res.body, { family_id: ID1, name: 'Keluarga Budi', phone: '6281234567890', email: null, wa_opt_in: false, parent_user_id: ID2, student_ids: [ID3] });
   assert.deepEqual(db.calls.find((c) => c.sql.includes('FROM families')).params, [ID1, TENANT_A]);
   const none = makeApp({ db: makeDb(() => []) });
   assert.equal((await request(none.app).get(`/internal/families/${ID1}/contacts`).set(svc(TENANT_B))).status, 404);
@@ -156,6 +164,49 @@ test('MDS-24..29: hak akses — token pengguna 403, scope salah 403, tanpa token
     assert.equal((await request(app)[m](p).set(staff())).status, 403, `${p} token pengguna`);
     assert.equal((await request(app)[m](p).set({ ...bearer(serviceToken('reports:read')), 'X-Tenant-Id': TENANT_A })).status, 403, `${p} scope salah`);
     assert.equal((await request(app)[m](p).set(bearer(serviceToken()))).status, 400, `${p} tanpa tenant`);
+  }
+});
+
+const BY_USER = ['/internal/tutors/by-user', '/internal/families/by-parent-user', '/internal/students/by-user'];
+
+test('by-user: tentor dicari lewat user_id dan tenant; tidak ada -> 404', async () => {
+  const { app, db } = makeApp({ db: makeDb(() => [{ id: ID1, user_id: ID2, status: 'approved' }]) });
+  const res = await request(app).get(`/internal/tutors/by-user/${ID2}`).set(svc());
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, { tutor_id: ID1, user_id: ID2, status: 'approved' });
+  assert.deepEqual(db.calls.find((c) => c.sql.includes('FROM tutors')).params, [ID2, TENANT_A]);
+  const none = makeApp({ db: makeDb(() => []) });
+  assert.equal((await request(none.app).get(`/internal/tutors/by-user/${ID2}`).set(svc(TENANT_B))).status, 404);
+});
+
+test('by-parent-user: keluarga tanpa duplikat beserta siswa; keluarga tanpa siswa tetap terbaca', async () => {
+  const rows = [{ family_id: ID1, student_id: ID2 }, { family_id: ID1, student_id: ID3 }, { family_id: LEAD, student_id: null }];
+  const { app, db } = makeApp({ db: makeDb(() => rows) });
+  const res = await request(app).get(`/internal/families/by-parent-user/${ID2}`).set(svc());
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, { family_ids: [ID1, LEAD], student_ids: [ID2, ID3] });
+  assert.deepEqual(db.calls.find((c) => c.sql.includes('FROM families f')).params, [ID2, TENANT_A]);
+  const none = makeApp({ db: makeDb(() => []) });
+  assert.equal((await request(none.app).get(`/internal/families/by-parent-user/${ID2}`).set(svc())).status, 404);
+});
+
+test('by-user: siswa dicari lewat user_id; tidak ada -> 404', async () => {
+  const { app, db } = makeApp({ db: makeDb(() => [{ id: ID1 }]) });
+  const res = await request(app).get(`/internal/students/by-user/${ID2}`).set(svc());
+  assert.deepEqual(res.body, { student_ids: [ID1] });
+  assert.deepEqual(db.calls.find((c) => c.sql.includes('FROM students')).params, [ID2, TENANT_A]);
+  const none = makeApp({ db: makeDb(() => []) });
+  assert.equal((await request(none.app).get(`/internal/students/by-user/${ID2}`).set(svc())).status, 404);
+});
+
+test('by-user: hanya token layanan dengan tenant, dan userId harus UUID', async () => {
+  const { app } = makeApp();
+  for (const base of BY_USER) {
+    const path = `${base}/${ID1}`;
+    assert.equal((await request(app).get(path)).status, 401, `${path} tanpa token`);
+    assert.equal((await request(app).get(path).set(staff())).status, 403, `${path} token pengguna`);
+    assert.equal((await request(app).get(path).set(bearer(serviceToken()))).status, 400, `${path} tanpa tenant`);
+    assert.equal((await request(app).get(`${base}/bukan-uuid`).set(svc())).status, 422, `${path} userId salah`);
   }
 });
 

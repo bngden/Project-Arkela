@@ -211,3 +211,18 @@ test('SCH-18 approves an owned reschedule request, replaces the session, and upd
     assert.ok(f.calls.some(([kind, sql]) => kind === 'query' && sql.includes('INSERT INTO outbox_events')));
   } finally { repo.findRescheduleRequest = originalFindRequest; f.cleanup(); }
 });
+
+test('SCH-14 hanya mengunci tabel sessions karena contract_snapshots ada di sisi LEFT JOIN', async () => {
+  const { findSession } = require('../src/modules/sessions/sessions.repository');
+  let sql;
+  await findSession({ query: async (text) => { sql = text; return { rows: [] }; } }, 'id', { forUpdate: true });
+  assert.match(sql, /FOR UPDATE OF s$/);
+});
+
+test('SCH-14 memberi tipe eksplisit pada status yang dipakai dua kali', async () => {
+  const { updateSessionStatus } = require('../src/modules/sessions/sessions.repository');
+  let sql;
+  await updateSessionStatus({ query: async (text) => { sql = text; return { rows: [] }; } }, 'id', 'cancelled', 'uji');
+  assert.match(sql, /status = \$2::text,/);
+  assert.match(sql, /WHEN \$2::text = 'cancelled'/);
+});

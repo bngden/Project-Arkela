@@ -23,6 +23,12 @@ async function findFamily(client, { tenantId, id }) {
   return rows[0] || null;
 }
 
+/** Keluarga milik akun orang tua; bila lebih dari satu, yang paling lama terdaftar. */
+async function findFamilyIdByParent(client, { tenantId, userId }) {
+  const { rows } = await client.query('SELECT id FROM families WHERE parent_user_id = $1 AND tenant_id = $2 ORDER BY created_at, id LIMIT 1', [userId, tenantId]);
+  return rows[0]?.id || null;
+}
+
 async function findFamilyForUpdate(client, { tenantId, id }) {
   const { rows } = await client.query('SELECT id FROM families WHERE id = $1 AND tenant_id = $2 FOR UPDATE', [id, tenantId]);
   return rows[0] || null;
@@ -131,6 +137,6 @@ async function updateStudent(client, { tenantId, id, patch }) {
 }
 
 module.exports = {
-  listFamilies, findFamily, findFamilyForUpdate, phoneTaken, insertFamily, listAddresses, insertAddress, clearDefaultAddress,
+  listFamilies, findFamily, findFamilyForUpdate, findFamilyIdByParent, phoneTaken, insertFamily, listAddresses, insertAddress, clearDefaultAddress,
   countAddresses, listStudents, findStudent, findStudentForUpdate, countActiveStudents, levelExists, insertStudent, updateStudent,
 };

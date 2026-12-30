@@ -11,6 +11,9 @@ function createFamiliesController(service) {
     get: asyncHandler(async (req, res) => {
       res.json(await service.get({ tenantId: req.tenantId, id: req.valid.params.id, actor: { userId: req.auth.userId, roles: req.auth.roles } }));
     }),
+    mine: asyncHandler(async (req, res) => {
+      res.json(await service.mine({ tenantId: req.tenantId, actor: { userId: req.auth.userId, roles: req.auth.roles } }));
+    }),
     addAddress: asyncHandler(async (req, res) => {
       res.status(201).json(await service.addAddress({ tenantId: req.tenantId, familyId: req.valid.params.id, body: req.valid.body }));
     }),
