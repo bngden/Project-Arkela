@@ -254,4 +254,9 @@ async function evaluateTrial(deps, { tenantId, requestId, trialId, input, actor,
   });
 }
 
-module.exports = { createTrial, evaluateTrial };
+async function listTrials(deps, { tenantId, branchIds }) {
+  requireTenant(tenantId);
+  return { items: await deps.db.withTenant(tenantId, (client) => repo.listTrials(client, { branchIds })) };
+}
+
+module.exports = { createTrial, evaluateTrial, listTrials };

@@ -22,6 +22,7 @@ module.exports = function branchesRoutes(deps) {
   // TNT-08 — Ubah cabang (alamat, koordinat, jam operasional)
   r.patch('/api/v1/branches/:id', authenticate(), requireRoles(ROLES.OWNER), requireTenant(), validate({ params: schemas.idParams, body: schemas.updateBody }), ctl.update);
   // TNT-09 — Tambah ruangan
+  r.get('/api/v1/branches/:id/rooms', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requireTenant(), validate({ params: schemas.idParams }), ctl.listRooms);
   r.post('/api/v1/branches/:id/rooms', authenticate(), requireRoles(ROLES.OWNER, ROLES.ADMIN), requirePermission(PERMISSIONS.ROOMS_MANAGE), requireTenant(), validate({ params: schemas.idParams, body: schemas.roomBody }), ctl.addRoom);
   return r;
 };

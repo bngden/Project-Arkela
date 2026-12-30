@@ -23,10 +23,15 @@ async function listSessions(client, filters) {
         AND ($7::uuid IS NULL OR s.tutor_id = $7)
         AND ($8::text IS NULL OR s.status = $8)
         AND ($9::timestamptz IS NULL OR (s.starts_at, s.id) > ($9::timestamptz, $10::uuid))
+        AND ($12::uuid[] IS NULL OR EXISTS (SELECT 1 FROM contract_snapshots c
+              WHERE c.contract_id = s.contract_id AND c.family_id = ANY($12::uuid[])))
+        AND ($13::uuid[] IS NULL OR EXISTS (SELECT 1 FROM session_students ss
+              WHERE ss.session_id = s.id AND ss.student_id = ANY($13::uuid[])))
       ORDER BY s.starts_at, s.id LIMIT $11`,
     [filters.date || null, filters.timezone, filters.from || null, filters.to || null,
       filters.branch_id || null, filters.branch_ids, filters.tutor_id || null, filters.status || null,
-      filters.cursorStartsAt || null, filters.cursorId || null, filters.limit],
+      filters.cursorStartsAt || null, filters.cursorId || null, filters.limit,
+      filters.family_ids || null, filters.student_ids || null],
   );
   return rows;
 }
@@ -159,7 +164,22 @@ async function listPotentialConflicts(client, input) {
   return rows;
 }
 
+async function listRescheduleRequests(client, { status, requestedBy, branchIds, limit }) {
+  const { rows } = await client.query(
+    `SELECT r.id, r.session_id, r.requester_role, r.type, r.proposed_starts_at, r.reason, r.status,
+            r.decided_at, r.created_at, s.starts_at, s.ends_at, s.mode, s.tutor_id, s.branch_id, s.contract_id
+       FROM reschedule_requests r JOIN sessions s ON s.id = r.session_id
+      WHERE ($1::text IS NULL OR r.status = $1)
+        AND ($2::uuid IS NULL OR r.requested_by = $2)
+        AND ($3::uuid[] IS NULL OR s.branch_id = ANY($3::uuid[]))
+      ORDER BY r.created_at DESC LIMIT $4`,
+    [status || null, requestedBy, branchIds, limit],
+  );
+  return rows;
+}
+
 module.exports = {
+  listRescheduleRequests,
   listSessions, findSession, listStatusHistory, insertStatusHistory, updateSessionStatus,
   insertReplacementSession, getSessionStudentIds, insertSessionStudents,
   findPendingRequest, insertRescheduleRequest, findRescheduleRequest,

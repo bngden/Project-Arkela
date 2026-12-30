@@ -18,6 +18,9 @@ function createAcademicsController(service) {
       res.set('Cache-Control', 'public, max-age=60');
       res.json(await service.publicPackages(req.tenantId));
     }),
+    listHolidays: asyncHandler(async (req, res) => {
+      res.json({ data: await service.listHolidays({ tenantId: req.tenantId, scope: branchScope(req) }) });
+    }),
     addHoliday: asyncHandler(async (req, res) => {
       res.status(201).json(await service.addHoliday({ tenantId: req.tenantId, requestId: req.id, body: req.valid.body, scope: branchScope(req) }));
     }),

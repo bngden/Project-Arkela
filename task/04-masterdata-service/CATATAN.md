@@ -53,3 +53,8 @@ Kontrak ini perlu dikonfirmasi pemilik Billing.
   `/internal/students/by-user/:userId` ditambahkan karena Scheduling dan Attendance sudah memanggilnya. Belum tercantum di PRD `02-api.md`.
 - **`GET /api/v1/families/me` (tanpa ID tugas, di luar PRD):** disetujui pemilik repo agar aplikasi Keluarga tahu keluarga milik akun orang tua
   yang login. Hanya peran `parent`; bila akun punya lebih dari satu keluarga, yang paling lama terdaftar yang dikirim.
+
+## Temuan dari UI (30 Des 2026)
+
+- `GET /api/v1/holidays` ditambahkan (belum ada di PRD).
+- Tidak ada cara membuat atau menautkan akun login siswa; `POST /api/v1/users` hanya membuat Admin, sehingga aplikasi Siswa tidak bisa dipakai pengguna sungguhan.

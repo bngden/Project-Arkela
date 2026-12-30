@@ -168,7 +168,19 @@ async function findOwnerName(db, tenantId) {
   return rows[0] ? rows[0].owner_name : null;
 }
 
+async function listInvoices(client) {
+  const { rows } = await client.query(
+    `SELECT i.id, i.number, i.status, i.amount, to_char(i.due_date, 'YYYY-MM-DD') AS due_date,
+            to_char(i.period_start, 'YYYY-MM-DD') AS period_start, to_char(i.period_end, 'YYYY-MM-DD') AS period_end,
+            i.paid_at, t.name AS tenant_name
+       FROM subscription_invoices i JOIN tenants t ON t.id = i.tenant_id
+      ORDER BY i.created_at DESC LIMIT 200`,
+  );
+  return rows.map((r) => ({ ...r, amount: Number(r.amount) }));
+}
+
 module.exports = {
+  listInvoices,
   findAvailablePlan, slugExists, insertTenant, insertSubscription, insertSubdomain, insertStatusHistory, insertAuditLog,
   setOwner, findTenant, findTenantForUpdate, listTenants, updateTenantStatus,
   findPlanForUpdate, insertPlan, updatePlan, findInvoiceForUpdate, markInvoicePaid, extendSubscription, findOwnerName,

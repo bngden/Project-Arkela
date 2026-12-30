@@ -118,7 +118,22 @@ async function insertLeadStatusActivity(client, { id, leadId, from, to, createdB
   );
 }
 
+async function listTrials(client, { branchIds }) {
+  const { rows } = await client.query(
+    `SELECT c.id, c.code, c.branch_id, c.family_id, c.tutor_id, c.mode, c.status, c.start_date, c.schedule,
+            c.tutor_fee_per_session, l.parent_name, l.student_name, l.subjects_text,
+            (e.id IS NOT NULL) AS evaluated, e.initial_ability
+       FROM contracts c
+       LEFT JOIN leads l ON l.id = c.lead_id
+       LEFT JOIN trial_evaluations e ON e.contract_id = c.id
+      WHERE c.is_trial = true AND ($1::uuid[] IS NULL OR c.branch_id = ANY($1::uuid[]))
+      ORDER BY c.start_date DESC, c.code DESC LIMIT 200`, [branchIds],
+  );
+  return rows;
+}
+
 module.exports = {
+  listTrials,
   findLead, insertTrialContract, insertContractStudents, insertContractSubjects,
   updateLeadForTrial, insertLeadTrialActivity, insertStatusHistory, findTrial,
   findEvaluation, getTrialStudentIds, insertEvaluation, updateLeadAfterEvaluation,

@@ -23,6 +23,7 @@ module.exports = function platformTenantsRoutes(deps) {
   // TNT-03 — Ubah status tenant
   r.patch('/platform/api/v1/tenants/:id/status', ...superAdmin, validate({ params: schemas.idParams, body: schemas.statusBody }), ctl.changeStatus);
   // TNT-04 — Buat/ubah paket langganan
+  r.get('/platform/api/v1/subscription-invoices', ...superAdmin, ctl.listInvoices);
   r.post('/platform/api/v1/plans', ...superAdmin, validate({ body: schemas.planBody }), ctl.upsertPlan);
   // TNT-05 — Verifikasi pembayaran langganan
   r.post('/platform/api/v1/subscription-invoices/:id/mark-paid', ...superAdmin, validate({ params: schemas.idParams }), ctl.markInvoicePaid);

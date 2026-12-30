@@ -14,6 +14,7 @@ function buildController(deps) {
     calendar: asyncHandler(async (req, res) => {
       const result = await service.listCalendarSessions(deps, {
         tenantId: req.tenantId, filters: req.valid.query, branchIds: branchScope(req),
+        actor: req.auth, requestId: req.id,
       });
       res.json(result);
     }),
@@ -57,6 +58,12 @@ function buildController(deps) {
         tenantId: req.tenantId, input: req.valid.body, userId: req.auth.userId, role, requestId: req.id,
       });
       res.status(201).json(result);
+    }),
+    listRequests: asyncHandler(async (req, res) => {
+      const result = await service.listRescheduleRequests(deps, {
+        tenantId: req.tenantId, filters: req.valid.query, actor: req.auth, branchIds: branchScope(req),
+      });
+      res.json(result);
     }),
     decideRequest: asyncHandler(async (req, res) => {
       const result = await service.decideRescheduleRequest(deps, {

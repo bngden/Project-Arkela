@@ -64,7 +64,13 @@ const decideRequestBodySchema = z.object({
   substitute_tutor_id: uuid.optional(),
 }).strict();
 
+const requestsQuerySchema = z.object({
+  status: z.enum(['pending', 'approved', 'rejected']).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
+
 module.exports = {
+  requestsQuerySchema,
   sessionParamsSchema, requestParamsSchema, sessionsQuerySchema, rescheduleBodySchema,
   substituteBodySchema, cancelBodySchema, createRequestBodySchema, decideRequestBodySchema,
 };

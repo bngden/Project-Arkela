@@ -14,6 +14,12 @@ function createBranchesController(service) {
     update: asyncHandler(async (req, res) => {
       res.json(await service.update({ tenantId: req.tenantId, requestId: req.id, id: req.valid.params.id, patch: req.valid.body }));
     }),
+    listRooms: asyncHandler(async (req, res) => {
+      const { id } = req.valid.params;
+      const scope = branchScope(req);
+      if (scope && !scope.includes(id)) throw errors.forbidden('Cabang di luar cakupan Anda.');
+      res.json({ data: await service.listRooms({ tenantId: req.tenantId, branchId: id }) });
+    }),
     addRoom: asyncHandler(async (req, res) => {
       const { id } = req.valid.params;
       const scope = branchScope(req); // Admin hanya boleh mengelola ruangan di cabangnya

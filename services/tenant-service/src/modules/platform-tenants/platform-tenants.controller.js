@@ -19,6 +19,9 @@ function createPlatformTenantsController(service) {
       const { plan, created } = await service.upsertPlan({ actorUserId: req.auth.userId, body: req.valid.body });
       res.status(created ? 201 : 200).json(plan);
     }),
+    listInvoices: asyncHandler(async (req, res) => {
+      res.json({ data: await service.listInvoices() });
+    }),
     markInvoicePaid: asyncHandler(async (req, res) => {
       res.json(await service.markInvoicePaid({ actorUserId: req.auth.userId, requestId: req.id, id: req.valid.params.id }));
     }),

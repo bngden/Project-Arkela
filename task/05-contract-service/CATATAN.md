@@ -8,3 +8,8 @@ Usulan untuk PR fondasi Master Data: tambahkan endpoint internal baca keluarga y
 
 - CRM-18 memerlukan event yang dapat dimakan Notification Service untuk membuat notifikasi in-app Admin tentang prospek yang belum ditindaklanjuti. Katalog `@arkela/contracts` saat ini tidak memiliki event itu, dan Notification Service belum memiliki API internal untuk membuat notifikasi. Usulan: tambahkan event khusus (misalnya `lead.follow_up_reminder`) beserta payload `lead_id`, `branch_id`, `source`, `status`, dan `last_status_changed_at`, tambahkan producer contract dan subscription/handler notification. Sampai kontrak tersedia, CRM-18 hanya mencatat aktivitas reminder sebagai deduplikasi/audit; notifikasi belum dikirim.
 - CRM-19 meminta kontrak paused akibat kuota habis dapat menjadi completed setelah 14 hari. Mesin status `contract` di `packages/contracts` saat ini melarang `paused -> completed`. Usulan: tambahkan transisi tersebut di mesin status melalui perubahan fondasi dan tes kontrak. Sampai disetujui, job hanya menyelesaikan kontrak active dengan `end_date` yang telah lewat dan melewati kontrak paused dengan aman.
+
+## Temuan dari UI (30 Des 2026)
+
+- `GET /api/v1/trials` ditambahkan (belum ada di PRD).
+- `GET /api/v1/contracts/:id` mengirim `tutor_fee_per_session` juga ke akun Orang Tua; sebaiknya disaring.

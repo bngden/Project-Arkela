@@ -31,3 +31,7 @@ Usulan perubahan fondasi dan asumsi yang perlu dikonfirmasi. Tidak ada berkas fo
 
 - Identity `POST /internal/users` (IDN-15) — sudah dikerjakan di identity-service; TNT-01 dan job TNT-15 memakainya.
 - Notification & Reporting: pengiriman email/WhatsApp undangan Owner via event `tenant.created` (bukan tanggung jawab service ini).
+
+## Endpoint daftar tambahan (30 Des 2026)
+
+- `GET /api/v1/branches/:id/rooms` dan `GET /platform/api/v1/subscription-invoices` (belum ada di PRD).

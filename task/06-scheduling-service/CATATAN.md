@@ -37,3 +37,11 @@
 - Master Data punya `packages.billing_scheme` dan `contract.created` membawa `package_id`, tetapi endpoint MDS-26 (`GET /internal/packages/:id`) masih `501 NOT_IMPLEMENTED`. SCH-34 menyimpan `package_id` pada snapshot lewat migrasi service-local `003_contract_snapshot_package_id.sql`, meminta billing scheme lewat internal client, dan hanya menggulung kontrak yang terverifikasi `monthly`; bila MDS-26 belum tersedia, kontrak dilewati dengan warning. Job memakai `generateSessions` dengan horizon 4 minggu dan menolak duplikasi lewat pemeriksaan sesi dalam transaksi terkunci. Implementasi penuh masih menunggu MDS-26 aktif.
 - Payload kontrak dan sumber Tenant belum menyediakan zona waktu maupun kalender libur cabang. SCH-34 sementara memakai zona `Asia/Jakarta` dan tanpa hari libur; sediakan nilai zona waktu dan kalender libur resmi sebelum pemakaian rolling lintas zona/cabang.
 - Belum ada event `job_order.expired` di katalog; bila consumer lain perlu tahu tiket kedaluwarsa, tambahkan event dan producer melalui perubahan fondasi/contracts terkoordinasi.
+
+## Perluasan akses SCH-11 (30 Des 2026)
+
+- `GET /api/v1/sessions` kini juga untuk Orang Tua dan Siswa, dibatasi ke keluarga atau sesi mereka sendiri, karena aplikasi mereka membutuhkan daftar jadwal. PRD (`02-api.md`) masih menulis Owner dan Admin saja; perlu disepakati tim.
+
+## Endpoint daftar tambahan (30 Des 2026)
+
+- `GET /api/v1/reschedule-requests`: Owner/Admin melihat pengajuan di cabangnya; tentor dan orang tua hanya miliknya. Belum ada di PRD.
