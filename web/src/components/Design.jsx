@@ -1,23 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import FormDialog from './FormDialog.jsx';
-import { OWNER_EXTRA } from './Layout.jsx';
 import { DESIGN, targetOf } from '../screens/design.jsx';
 import { api, getSession, logout } from '../lib/api.jsx';
 import { hasRole, toast } from '../lib/ui.jsx';
 import { WIRED } from '../wire/index.jsx';
 
-// Tambahkan menu Owner yang belum ada di desain, meniru tautan sidebar yang tidak aktif.
-function addOwnerMenu(doc) {
-  const nav = doc.querySelector('aside nav');
-  const model = nav?.querySelector('a:not([aria-current])');
-  if (!model) return;
-  for (const [icon, label] of OWNER_EXTRA) {
-    const link = model.cloneNode(true);
-    link.querySelector('.material-symbols-outlined').textContent = icon;
-    [...link.querySelectorAll('span:not(.material-symbols-outlined)')].at(-1).textContent = label;
-    nav.append(link);
-  }
+// Sidebar setinggi layar: hanya daftar menu yang digulir, nama akun dan Logout tetap di bawah.
+const SIDEBAR_CSS = `
+aside[data-sidebar] { position: sticky; top: 0; align-self: flex-start; height: 100vh !important; min-height: 0 !important; overflow: hidden !important; }
+aside[data-sidebar] > div:first-child { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+aside[data-sidebar] > div:first-child > * { flex: none; }
+aside[data-sidebar] > div:first-child > nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+aside[data-sidebar] > div:first-child > nav > * { flex-shrink: 0; }
+aside[data-sidebar] > div:not(:first-child) { flex: none; }
+`;
+
+function pinSidebar(doc) {
+  const sidebar = [...doc.querySelectorAll('aside')].find((el) => el.querySelector(':scope > div:first-child > nav'));
+  if (!sidebar) return;
+  sidebar.setAttribute('data-sidebar', '');
+  doc.head.append(Object.assign(doc.createElement('style'), { textContent: SIDEBAR_CSS }));
 }
 
 // Ganti nama contoh di sidebar dan kepala layar dengan akun yang sedang masuk.
@@ -55,7 +58,7 @@ export default function Design({ route, onLive }) {
 
   async function onLoad() {
     const doc = frame.current.contentDocument;
-    if (hasRole('owner') && !route.startsWith('/admin')) addOwnerMenu(doc);
+    pinSidebar(doc);
     showAccount(doc, getSession()?.user);
     if (getSession()) showTenant(doc);
     if (!wired) return;
