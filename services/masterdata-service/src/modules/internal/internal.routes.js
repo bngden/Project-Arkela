@@ -30,5 +30,9 @@ module.exports = function internalRoutes(deps) {
   r.get('/internal/families/:id/contacts', ...svc, validate({ params: schemas.idParams }), ctl.familyContacts);
   // MDS-29 — Alamat + titik koordinat (titik acuan geofence Home Visit)
   r.get('/internal/family-addresses/:id', ...svc, validate({ params: schemas.idParams }), ctl.familyAddress);
+  // Pemetaan akun login (user_id dari token) ke data master; dipakai Scheduling dan Attendance.
+  r.get('/internal/tutors/by-user/:userId', ...svc, validate({ params: schemas.userParams }), ctl.tutorByUser);
+  r.get('/internal/families/by-parent-user/:userId', ...svc, validate({ params: schemas.userParams }), ctl.familiesByParent);
+  r.get('/internal/students/by-user/:userId', ...svc, validate({ params: schemas.userParams }), ctl.studentsByUser);
   return r;
 };

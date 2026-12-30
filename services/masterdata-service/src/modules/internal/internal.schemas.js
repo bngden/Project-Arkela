@@ -5,6 +5,7 @@ const { phoneSchema } = require('../../phone');
 
 const uuid = z.string().uuid();
 const idParams = z.object({ id: uuid });
+const userParams = z.object({ userId: uuid });
 
 /** subject_ids: "id1,id2" atau berulang (?subject_ids=a&subject_ids=b). */
 const idList = z
@@ -50,4 +51,4 @@ const familyWithStudentsBody = z.object({
   students: z.array(student).min(1).max(10),
 });
 
-module.exports = { idParams, eligibleQuery, familyWithStudentsBody };
+module.exports = { idParams, userParams, eligibleQuery, familyWithStudentsBody };

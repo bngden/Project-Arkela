@@ -126,7 +126,40 @@ function createInternalService({ db, internal, maps = createMapsClient({}) }) {
     });
   }
 
-  return { eligibleTutors, tutorSummary, packageDetail, familyWithStudents, familyContacts, familyAddress };
+  /** Akun login -> profil tentor. Dipakai Scheduling & Attendance untuk memeriksa kepemilikan sesi. */
+  async function tutorByUser(tenantId, userId) {
+    return withTenant(tenantId, async (client) => {
+      const row = await repo.findTutorByUser(client, { tenantId, userId });
+      if (!row) throw errors.notFound('Tentor');
+      return { tutor_id: row.id, user_id: row.user_id, status: row.status };
+    });
+  }
+
+  /** Akun orang tua -> keluarga beserta siswanya. */
+  async function familiesByParent(tenantId, userId) {
+    return withTenant(tenantId, async (client) => {
+      const rows = await repo.listFamiliesByParent(client, { tenantId, userId });
+      if (!rows.length) throw errors.notFound('Keluarga');
+      return {
+        family_ids: [...new Set(rows.map((r) => r.family_id))],
+        student_ids: rows.map((r) => r.student_id).filter(Boolean),
+      };
+    });
+  }
+
+  /** Akun siswa -> profil siswa. */
+  async function studentsByUser(tenantId, userId) {
+    return withTenant(tenantId, async (client) => {
+      const studentIds = await repo.listStudentIdsByUser(client, { tenantId, userId });
+      if (!studentIds.length) throw errors.notFound('Siswa');
+      return { student_ids: studentIds };
+    });
+  }
+
+  return {
+    eligibleTutors, tutorSummary, packageDetail, familyWithStudents, familyContacts, familyAddress,
+    tutorByUser, familiesByParent, studentsByUser,
+  };
 }
 
 module.exports = { createInternalService };

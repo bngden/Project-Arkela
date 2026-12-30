@@ -85,7 +85,30 @@ async function findAddress(client, { tenantId, id }) {
   return rows[0] || null;
 }
 
+async function findTutorByUser(client, { tenantId, userId }) {
+  const { rows } = await client.query('SELECT id, user_id, status FROM tutors WHERE user_id = $1 AND tenant_id = $2', [userId, tenantId]);
+  return rows[0] || null;
+}
+
+/** Satu baris per pasangan keluarga-siswa; keluarga tanpa siswa tetap muncul dengan student_id null. */
+async function listFamiliesByParent(client, { tenantId, userId }) {
+  const { rows } = await client.query(
+    `SELECT f.id AS family_id, s.id AS student_id
+       FROM families f LEFT JOIN students s ON s.family_id = f.id AND s.tenant_id = f.tenant_id
+      WHERE f.parent_user_id = $1 AND f.tenant_id = $2
+      ORDER BY f.created_at, f.id, s.created_at, s.id`,
+    [userId, tenantId],
+  );
+  return rows;
+}
+
+async function listStudentIdsByUser(client, { tenantId, userId }) {
+  const { rows } = await client.query('SELECT id FROM students WHERE user_id = $1 AND tenant_id = $2 ORDER BY created_at, id', [userId, tenantId]);
+  return rows.map((r) => r.id);
+}
+
 module.exports = {
   findEligibleTutors, findTutorSummary, findPackageDetail, findFamilyByLead, listStudentIds, insertFamilyFromLead, levelsExist,
   findContacts, findAddress,
+  findTutorByUser, listFamiliesByParent, listStudentIdsByUser,
 };

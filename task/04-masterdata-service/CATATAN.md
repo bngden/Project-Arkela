@@ -49,3 +49,5 @@ Kontrak ini perlu dikonfirmasi pemilik Billing.
 - Identity `POST /internal/users` (IDN-15): sudah dikerjakan; MDS-02 memakainya.
 - Tenant `GET /internal/plan-limits` (TNT-20) dan `GET /internal/branches/:id` (TNT-18): sudah dikerjakan; dipakai MDS-05/13/21/27.
 - Billing `POST /internal/quota/migrations` (BIL-15): belum ada; MDS-23 sudah memanggilnya dan menoleransi kegagalan (lihat di atas).
+- **Pemetaan akun login (tanpa ID tugas):** `GET /internal/tutors/by-user/:userId`, `/internal/families/by-parent-user/:userId`, dan
+  `/internal/students/by-user/:userId` ditambahkan karena Scheduling dan Attendance sudah memanggilnya. Belum tercantum di PRD `02-api.md`.

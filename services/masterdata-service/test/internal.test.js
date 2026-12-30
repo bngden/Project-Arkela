@@ -167,6 +167,49 @@ test('MDS-24..29: hak akses — token pengguna 403, scope salah 403, tanpa token
   }
 });
 
+const BY_USER = ['/internal/tutors/by-user', '/internal/families/by-parent-user', '/internal/students/by-user'];
+
+test('by-user: tentor dicari lewat user_id dan tenant; tidak ada -> 404', async () => {
+  const { app, db } = makeApp({ db: makeDb(() => [{ id: ID1, user_id: ID2, status: 'approved' }]) });
+  const res = await request(app).get(`/internal/tutors/by-user/${ID2}`).set(svc());
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, { tutor_id: ID1, user_id: ID2, status: 'approved' });
+  assert.deepEqual(db.calls.find((c) => c.sql.includes('FROM tutors')).params, [ID2, TENANT_A]);
+  const none = makeApp({ db: makeDb(() => []) });
+  assert.equal((await request(none.app).get(`/internal/tutors/by-user/${ID2}`).set(svc(TENANT_B))).status, 404);
+});
+
+test('by-parent-user: keluarga tanpa duplikat beserta siswa; keluarga tanpa siswa tetap terbaca', async () => {
+  const rows = [{ family_id: ID1, student_id: ID2 }, { family_id: ID1, student_id: ID3 }, { family_id: LEAD, student_id: null }];
+  const { app, db } = makeApp({ db: makeDb(() => rows) });
+  const res = await request(app).get(`/internal/families/by-parent-user/${ID2}`).set(svc());
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, { family_ids: [ID1, LEAD], student_ids: [ID2, ID3] });
+  assert.deepEqual(db.calls.find((c) => c.sql.includes('FROM families f')).params, [ID2, TENANT_A]);
+  const none = makeApp({ db: makeDb(() => []) });
+  assert.equal((await request(none.app).get(`/internal/families/by-parent-user/${ID2}`).set(svc())).status, 404);
+});
+
+test('by-user: siswa dicari lewat user_id; tidak ada -> 404', async () => {
+  const { app, db } = makeApp({ db: makeDb(() => [{ id: ID1 }]) });
+  const res = await request(app).get(`/internal/students/by-user/${ID2}`).set(svc());
+  assert.deepEqual(res.body, { student_ids: [ID1] });
+  assert.deepEqual(db.calls.find((c) => c.sql.includes('FROM students')).params, [ID2, TENANT_A]);
+  const none = makeApp({ db: makeDb(() => []) });
+  assert.equal((await request(none.app).get(`/internal/students/by-user/${ID2}`).set(svc())).status, 404);
+});
+
+test('by-user: hanya token layanan dengan tenant, dan userId harus UUID', async () => {
+  const { app } = makeApp();
+  for (const base of BY_USER) {
+    const path = `${base}/${ID1}`;
+    assert.equal((await request(app).get(path)).status, 401, `${path} tanpa token`);
+    assert.equal((await request(app).get(path).set(staff())).status, 403, `${path} token pengguna`);
+    assert.equal((await request(app).get(path).set(bearer(serviceToken()))).status, 400, `${path} tanpa tenant`);
+    assert.equal((await request(app).get(`${base}/bukan-uuid`).set(svc())).status, 422, `${path} userId salah`);
+  }
+});
+
 const logger = createLogger({ service: 'md-ev-test', level: 'silent' });
 const runHandler = (db, event) => db.withTenant(event.tenant_id, (client) => buildHandlers({})['tenant.created'](event, { client, logger }));
 const createdEvent = { type: 'tenant.created', tenant_id: TENANT_A, data: { tenant_id: TENANT_A, slug: 'demo' } };
