@@ -29,7 +29,7 @@ const reviewSchema = z.object({
 const reportsQuerySchema = z.object({
   ...pagination,
   from: date.optional(), to: date.optional(), branch_id: uuid.optional(),
-  score_below: z.coerce.number().int().min(2).max(5).optional().default(3),
+  score_below: z.coerce.number().int().min(2).max(6).optional().default(3),
 }).superRefine((value, ctx) => {
   if (value.from && value.to && value.from > value.to) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['to'], message: 'Tanggal akhir harus sama atau setelah tanggal awal.' });
