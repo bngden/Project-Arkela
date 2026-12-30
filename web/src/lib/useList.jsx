@@ -11,7 +11,7 @@ export function useList(path, version = 0) {
     let alive = true;
     const done = (next) => alive && setState({ ...EMPTY, loading: false, path, ...next });
     api(path)
-      .then((res) => done({ items: res.items || res.data || [], more: Boolean(res.next_cursor) }))
+      .then((res) => done({ items: Array.isArray(res) ? res : res.items || res.data || [], more: Boolean(res.next_cursor) }))
       .catch((err) => done({ error: err.message }));
     return () => {
       alive = false;

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
+import { Link } from 'react-router-dom';
 import { canUseBackOffice, getSession, login, saveSession, TENANT_SLUG } from '../lib/api.jsx';
+import { OtpForm } from './Public.jsx';
 
 // Belum ada endpoint publik untuk nama lembaga; isi lewat variabel lingkungan.
 const TENANT_NAME = import.meta.env.VITE_TENANT_NAME || 'Bimbel Demo Arkela';
@@ -89,9 +91,14 @@ export default function Login() {
             ))}
           </div>
 
-          {tab !== 'staff' ? (
-            <p className="notice">Portal {tab === 'tutor' ? 'Tentor' : 'Orang Tua dan Siswa'} belum tersedia di versi web ini.</p>
-          ) : (
+          {tab === 'tutor' && <OtpForm />}
+          {tab === 'family' && (
+            <p className="notice">
+              Orang tua masuk lewat tautan ajaib yang dikirim admin ke WhatsApp. <Link to="/keluarga/masuk">Buka portal keluarga</Link> atau{' '}
+              <Link to="/belajar/masuk">akun siswa</Link>.
+            </p>
+          )}
+          {tab === 'staff' && (
             <form onSubmit={submit}>
               <label htmlFor="email">Alamat Email</label>
               <div className="field">
@@ -100,7 +107,7 @@ export default function Login() {
               </div>
               <div className="label-row">
                 <label htmlFor="password">Kata Sandi</label>
-                <button type="button" className="link" disabled title="Segera hadir">Lupa kata sandi?</button>
+                <Link className="link" to="/layar">Semua layar</Link>
               </div>
               <div className="field">
                 <Icon name="lock" />

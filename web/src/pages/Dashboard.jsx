@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import Layout from '../components/Layout.jsx';
 import { useList } from '../lib/useList.jsx';
+import { DemoBar, hasRole, toast } from '../lib/ui.jsx';
 
 const MODE = { home_visit: 'Home Visit', branch: 'Tatap Muka', online: 'Online' };
 const SESSION_STATUS = {
@@ -63,7 +64,7 @@ function CardHead({ title, sub, children }) {
   );
 }
 
-const Soon = ({ children, className = 'link' }) => <button className={className} disabled title="Segera hadir">{children}</button>;
+const Soon = ({ children, className = 'link' }) => <button type="button" className={className} onClick={() => toast()}>{children}</button>;
 
 export default function Dashboard() {
   const [branch, setBranch] = useState('');
@@ -83,14 +84,15 @@ export default function Dashboard() {
   const pipelineTotal = PIPELINE.reduce((sum, [key]) => sum + byStatus(leads, key), 0);
   const contractCode = Object.fromEntries(contracts.items.map((c) => [c.id, c.code]));
   const followUps = [
-    [disputed, 'Sesi Disengketakan', 'Perlu ditinjau hari ini', 'wrong_location', 'danger', 'Buka Monitor'],
-    [pending, 'Kontrak Belum Punya Tentor', 'Status open atau tentatif', 'lock_clock', 'warning', 'Kunci Jadwal'],
-    [orders.items.length, 'Tiket Bursa Terbuka', 'Menunggu penetapan tentor', 'work_outline', 'info', 'Lihat Bursa'],
+    [disputed, 'Sesi Disengketakan', 'Perlu ditinjau hari ini', 'wrong_location', 'danger', 'Buka Monitor', '/presensi'],
+    [pending, 'Kontrak Belum Punya Tentor', 'Status open atau tentatif', 'lock_clock', 'warning', 'Buka Kontrak', '/kontrak'],
+    [orders.items.length, 'Tiket Bursa Terbuka', 'Menunggu penetapan tentor', 'work_outline', 'info', 'Lihat Bursa', '/bursa'],
     [byStatus(leads, 'new'), 'Prospek Belum Dihubungi', 'Segera hubungi orang tua', 'person_add', 'info', 'Buka CRM', '/prospek'],
   ].filter(([n]) => n > 0);
 
   return (
     <Layout
+      variant={hasRole('owner') ? 'owner' : 'admin'}
       title="Dashboard Operasional"
       tools={
         <div className="branch">
@@ -108,6 +110,7 @@ export default function Dashboard() {
         </>
       }
     >
+      <DemoBar live />
       <section className="stats" aria-label="Ringkasan KPI">
         <Stat title="Prospek Baru" icon="person_add" tone="info" value={count(leads, byStatus(leads, 'new'))} note="Lihat CRM" to="/prospek" />
         <Stat title="Kontrak Terbuka" icon="pending_actions" tone="warning" value={count(contracts, pending)} note="Belum punya tentor / tentatif" />
@@ -118,7 +121,7 @@ export default function Dashboard() {
       <div className="row wide">
         <section className="card flush">
           <CardHead title="Ringkasan Sesi & Presensi Hari Ini" sub="Pantauan sesi berjalan, laporan masuk, dan deviasi lokasi.">
-            <Soon>Semua Sesi →</Soon>
+            <Link className="link" to="/jadwal">Semua Sesi →</Link>
           </CardHead>
           <div className="scroll">
             <table>
@@ -181,7 +184,7 @@ export default function Dashboard() {
 
         <section className="card">
           <CardHead title="Status Tiket Bursa Order Terbaru" sub="Lowongan kebutuhan tentor yang siap ditinjau dan ditetapkan.">
-            <Soon>Lihat Bursa →</Soon>
+            <Link className="link" to="/bursa">Lihat Bursa →</Link>
           </CardHead>
           <Status list={orders} empty="Tidak ada tiket terbuka." />
           {orders.items.length > 0 && (

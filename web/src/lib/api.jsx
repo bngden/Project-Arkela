@@ -33,9 +33,11 @@ export function clearSession() {
 
 export const canUseBackOffice = (user) => Boolean(user?.roles?.some((r) => r === 'owner' || r === 'admin'));
 
-async function send(path, { method = 'GET', body, token } = {}) {
+async function send(path, { method = 'GET', body, token, platform } = {}) {
   const headers = {};
-  if (import.meta.env.DEV) headers['X-Tenant-Slug'] = TENANT_SLUG;
+  // Konsol Platform tidak terikat tenant.
+  const isPlatform = platform || path.startsWith('/platform') || getSession()?.user?.roles?.includes('super_admin');
+  if (import.meta.env.DEV && !isPlatform) headers['X-Tenant-Slug'] = TENANT_SLUG;
   if (body) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
   let res;
@@ -45,7 +47,11 @@ async function send(path, { method = 'GET', body, token } = {}) {
     throw new ApiError(0, 'NETWORK', 'Tidak dapat terhubung ke server.');
   }
   const data = res.status === 204 ? null : await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, data?.error?.code, data?.error?.message || 'Server tidak dapat dihubungi.');
+  if (!res.ok) {
+    const error = new ApiError(res.status, data?.error?.code, data?.error?.message || 'Server tidak dapat dihubungi.');
+    error.details = data?.error?.details;
+    throw error;
+  }
   return data;
 }
 
@@ -84,7 +90,8 @@ export async function api(path, options = {}) {
   }
 }
 
-export const login = (body) => send('/api/v1/auth/login', { method: 'POST', body });
+export const login = (body, platform) => send('/api/v1/auth/login', { method: 'POST', body, platform });
+export const publicPost = (path, body) => send(path, { method: 'POST', body });
 
 export async function logout() {
   const session = getSession();

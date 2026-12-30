@@ -1,17 +1,29 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { getSession, logout } from '../lib/api.jsx';
+import { toast } from '../lib/ui.jsx';
 import Icon from './Icon.jsx';
 
-// Menu tanpa `to` belum dikerjakan.
-const MENU = [
-  ['dashboard', 'Dashboard', '/'],
-  ['filter_alt', 'Prospek (CRM)', '/prospek'],
-  ['description', 'Kontrak Kelas'],
-  ['work_outline', 'Bursa Order'],
-  ['calendar_month', 'Jadwal & Sesi'],
-  ['pin_drop', 'Monitor Presensi'],
-  ['menu_book', 'Jurnal & Evaluasi'],
-];
+// [ikon, label, path] — string tunggal = judul kelompok.
+export const MENUS = {
+  owner: [
+    ['dashboard', 'Dashboard', ''], ['filter_alt', 'Prospek (CRM)', 'prospek'], ['description', 'Kontrak Kelas', 'kontrak'],
+    ['work_outline', 'Bursa Order', 'bursa'], ['calendar_month', 'Jadwal & Sesi', 'jadwal'], ['pin_drop', 'Monitor Presensi', 'presensi'],
+    ['menu_book', 'Jurnal & Evaluasi', 'jurnal'],
+  ],
+  admin: [
+    'Ringkasan', ['dashboard', 'Dasbor Operasional', ''],
+    'Operasional Kelas', ['filter_alt', 'Prospek & Trial', 'prospek'], ['description', 'Kontrak Kelas', 'kontrak'], ['work_outline', 'Bursa Order', 'bursa'], ['calendar_month', 'Jadwal & Sesi', 'jadwal'], ['pin_drop', 'Monitor Presensi', 'presensi'],
+    'Pengguna & Data', ['school', 'Tentor', 'tentor'], ['groups', 'Keluarga & Siswa', 'keluarga'], ['menu_book', 'Master Akademik', 'akademik'], ['apartment', 'Cabang & Ruangan', 'cabang'],
+    'Keuangan', ['receipt_long', 'Kuota & Tagihan', 'tagihan'], ['payments', 'Payroll Tentor', 'payroll'],
+    'Komunikasi & Lainnya', ['campaign', 'Komunikasi & Laporan', 'komunikasi'],
+  ],
+  platform: [
+    'Utama', ['dashboard', 'Dasbor Platform', ''],
+    'Tenant & Langganan', ['apartment', 'Manajemen Tenant', 'tenant'], ['layers', 'Paket & Kuota', 'paket'], ['receipt_long', 'Tagihan Langganan', 'invoice'], ['flag', 'Feature Flags', 'flag'], ['language', 'Domain & SSL', 'domain'],
+    'Komunikasi & Data', ['chat', 'Kanal WhatsApp', 'whatsapp'], ['database', 'Master Data Global', 'master'], ['campaign', 'Pengumuman & Changelog', 'pengumuman'],
+    'Operasional & Keamanan', ['support_agent', 'Tiket Dukungan', 'tiket'], ['monitoring', 'Pemantauan & Audit Log', 'monitor'], ['backup', 'Backup & Ekspor Data', 'backup'], ['shield_person', 'Tim Internal Arkela', 'tim'],
+  ],
+};
 
 // Tanda "A" Arkela versi putih untuk latar gelap (dari desain Stitch).
 function Mark() {
@@ -27,37 +39,41 @@ function Mark() {
 }
 
 const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const DEMO_USER = { owner: ['Rina Nirmala', 'Owner'], admin: ['Dina Wulandari', 'Admin / Manajer'], platform: ['Dimas', 'Super Admin'] };
 
-export default function Layout({ title, subtitle, tools, actions, children }) {
+export default function Layout({ variant = 'owner', base = '', crumb, title, subtitle, tools, actions, children }) {
   const navigate = useNavigate();
-  const { user } = getSession();
+  const user = getSession()?.user;
+  const [demoName, role] = DEMO_USER[variant];
+  const name = user?.full_name || demoName;
 
   async function signOut() {
-    await logout();
-    navigate('/masuk', { replace: true });
+    if (user) await logout();
+    navigate(variant === 'platform' ? '/konsol/masuk' : '/masuk', { replace: true });
   }
 
   return (
-    <div className="shell">
+    <div className={`shell ${variant}`}>
       <aside className="sidebar">
         <div className="brand"><Mark />arkela<i /></div>
-        <nav aria-label="Menu Operasional">
-          {MENU.map(([icon, label, to]) =>
-            to ? (
-              <NavLink key={label} to={to} end><Icon name={icon} />{label}</NavLink>
+        {variant === 'platform' && <span className="console-tag">PLATFORM CONSOLE</span>}
+        <nav aria-label="Menu">
+          {MENUS[variant].map((item) =>
+            typeof item === 'string' ? (
+              <p key={item} className="nav-group">{item}</p>
             ) : (
-              <button key={label} disabled title="Segera hadir"><Icon name={icon} />{label}</button>
+              <NavLink key={item[1]} to={`${base}/${item[2]}`.replace(/(.)\/$/, '$1')} end><Icon name={item[0]} />{item[1]}</NavLink>
             ),
           )}
         </nav>
         <div className="side-foot">
-          <div className="account">
-            <span className="avatar">{initials(user.full_name)}</span>
+          <NavLink className="account" to={variant === 'platform' ? `${base}/tim` : `${base}/akun`}>
+            <span className="avatar">{initials(name)}</span>
             <div>
-              <p>Akun Saya<em>{user.roles.includes('owner') ? 'Owner' : 'Admin'}</em></p>
-              <small>{user.full_name}</small>
+              <p>{variant === 'owner' ? 'Akun Saya' : name}<em>{role}</em></p>
+              {variant === 'owner' && <small>{name}</small>}
             </div>
-          </div>
+          </NavLink>
           <button className="signout" onClick={signOut}><Icon name="logout" />Logout</button>
         </div>
       </aside>
@@ -66,12 +82,16 @@ export default function Layout({ title, subtitle, tools, actions, children }) {
         <header className="topbar">
           <div className="topbar-title">
             <div>
+              {crumb && <p className="crumb">{crumb}</p>}
               <h1>{title}</h1>
               {subtitle && <p>{subtitle}</p>}
             </div>
             {tools}
           </div>
-          <div className="topbar-actions">{actions}</div>
+          <div className="topbar-actions">
+            {actions}
+            {variant !== 'owner' && <button className="bell" aria-label="Notifikasi" onClick={() => toast('Belum ada notifikasi.')}><Icon name="notifications" /></button>}
+          </div>
         </header>
         <main className="page">{children}</main>
       </div>

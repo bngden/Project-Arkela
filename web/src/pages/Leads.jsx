@@ -5,6 +5,7 @@ import Layout from '../components/Layout.jsx';
 import Modal from '../components/Modal.jsx';
 import { api } from '../lib/api.jsx';
 import { useList } from '../lib/useList.jsx';
+import { DemoBar, hasRole, toast } from '../lib/ui.jsx';
 
 const STATUS = {
   new: 'Baru',
@@ -59,6 +60,7 @@ export default function Leads() {
 
   return (
     <Layout
+      variant={hasRole('owner') ? 'owner' : 'admin'}
       title="Prospek (CRM)"
       subtitle="Kelola prospek manual & website, jadwal trial class, dan evaluasi trial"
       actions={
@@ -71,6 +73,7 @@ export default function Leads() {
         </>
       }
     >
+      <DemoBar live />
       <section className="card filters" aria-label="Filter Prospek">
         <div className="field">
           <Icon name="search" />
@@ -114,8 +117,8 @@ export default function Leads() {
                       {l.notes && <p className="clamp">{l.notes}</p>}
                       <time className="mono">{when.format(new Date(l.created_at))}</time>
                     </div>
-                    {status === 'contacted' && <button className="btn outline" disabled title="Segera hadir">Jadwalkan Trial</button>}
-                    {status === 'trial' && <button className="btn outline" disabled title="Segera hadir">Isi Evaluasi Trial</button>}
+                    {status === 'contacted' && <button type="button" className="btn outline" onClick={() => toast()}>Jadwalkan Trial</button>}
+                    {status === 'trial' && <button type="button" className="btn outline" onClick={() => toast()}>Isi Evaluasi Trial</button>}
                   </article>
                 ))}
               </section>
@@ -234,8 +237,8 @@ function LeadDetail({ lead, onClose, onSaved }) {
     <Modal side title={lead.parent_name} subtitle={[lead.student_name, lead.level_text, lead.subjects_text].filter(Boolean).join(' · ')} onClose={onClose}>
       <div className="drawer-tabs">
         <button aria-current="page">Detail &amp; Catatan</button>
-        <button disabled title="Segera hadir">Jadwal Trial</button>
-        <button disabled title="Segera hadir">Evaluasi Trial</button>
+        <button type="button" onClick={() => toast()}>Jadwal Trial</button>
+        <button type="button" onClick={() => toast()}>Evaluasi Trial</button>
       </div>
       <dl>
         <dt>WhatsApp</dt><dd className="mono">{lead.phone}</dd>
