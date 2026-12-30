@@ -299,6 +299,8 @@ async function getContractDetails(deps, { tenantId, requestId, id, actor, branch
     const parentIds = [family.parent_user_id, ...(family.contacts || []).map((contact) => contact.user_id)].filter(Boolean);
     if (!parentIds.includes(actor.userId)) throw errors.forbidden('Kontrak bukan milik keluarga Anda.');
   }
+  // Honor tentor adalah data internal bimbel; hanya Owner/Admin yang menerimanya.
+  if (!actor.roles.some((role) => role === ROLES.OWNER || role === ROLES.ADMIN)) delete detail.tutor_fee_per_session;
   return { ...detail, family };
 }
 
