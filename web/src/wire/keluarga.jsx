@@ -16,9 +16,17 @@ export async function perkembangan(doc, { api }) {
     const values = items.map((r) => r[key]).filter((v) => v !== null && v !== undefined).map(Number);
     return values.length ? (values.reduce((a, b) => a + b, 0) / values.length).toLocaleString('id-ID', { maximumFractionDigits: 1 }) : '—';
   };
+  // Saringan anak dan mapel contoh: laporan belum bisa disaring per anak atau mapel.
+  const filters = doc.querySelector('#child-filter')?.closest('button')?.parentElement;
+  if (filters) filters.style.display = 'none';
   const summary = doc.querySelector('section[aria-label="Ringkasan Perkembangan"]');
   const present = items.filter((r) => r.attendance === 'present').length;
-  fill(summary, average('understanding_score'), '/5', 'Skor paham', average('exercise_score'), 'Rata-rata latihan', `${present}/${items.length}`, 'Kehadiran');
+  // Angka skor paham berupa teks bebas di samping span "/5".
+  const [score, exercise, attended] = summary.querySelectorAll('p:first-child');
+  score.firstChild.textContent = average('understanding_score');
+  exercise.textContent = average('exercise_score');
+  attended.textContent = `${present}/${items.length}`;
+  setText(attended.nextElementSibling, 'Kehadiran');
   const chart = doc.querySelector('section[aria-label="Grafik Nilai Latihan"]');
   if (chart) chart.style.display = 'none';
 
@@ -28,7 +36,12 @@ export async function perkembangan(doc, { api }) {
   history.querySelectorAll('article').forEach((a) => a.remove());
   history.append(...items.map((r) => {
     const card = sample.cloneNode(true);
-    fill(card, tanggal(r.submitted_at), r.material_notes || HADIR[r.attendance], `${r.exercise_score ?? '—'} ·`, `${r.understanding_score ?? '—'}/5`, r.note_for_parent || 'Tanpa catatan.');
+    // Nilai latihan adalah teks bebas di samping span skor, jadi tiap bagian ditulis langsung.
+    const title = card.querySelector('h3');
+    setText(title.previousElementSibling, tanggal(r.submitted_at));
+    setText(title, r.material_notes || HADIR[r.attendance]);
+    title.parentElement.nextElementSibling.textContent = `${r.exercise_score === null || r.exercise_score === undefined ? '—' : Number(r.exercise_score)} · ${r.understanding_score ?? '—'}/5`;
+    card.querySelector('p').textContent = r.note_for_parent || 'Tanpa catatan.';
     card.querySelector('button')?.remove();
     return card;
   }));

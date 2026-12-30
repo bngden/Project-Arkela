@@ -1,4 +1,4 @@
-import { badge, bind, byText, fill, listOf, repeated, setOptions, setText, tanggal } from './dom.jsx';
+import { badge, bind, byText, fill, listOf, NEXT, repeated, setOptions, setText, tanggal } from './dom.jsx';
 import { emptyRow } from './data.jsx';
 
 const STATUS = { trial: ['Trial', 'info'], active: ['Active', 'success'], past_due: ['Past Due', 'warning'], suspended: ['Suspended', 'danger'], terminated: ['Terminated', 'danger'] };
@@ -55,13 +55,13 @@ export async function wireKonsolTenant(doc, { api, form, toast, reload }) {
   const plans = [...new Set(tenants.map((t) => t.plan_code))];
   setOptions(plan, [['', 'Semua Paket'], ...plans.map((p) => [p, PLAN(p)])]);
 
-  const change = (t) => form({
+  const change = (t) => (!NEXT.tenant[t.status].length ? toast('Status tenant ini sudah final.') : form({
     title: `Ubah status ${t.name}`,
     note: `Status sekarang: ${STATUS[t.status][0]}`,
     danger: true,
     submit: 'Ubah Status',
     fields: [
-      { name: 'status', label: 'Status baru', type: 'select', options: Object.entries(STATUS).filter(([v]) => v !== t.status).map(([v, [l]]) => [v, l]) },
+      { name: 'status', label: 'Status baru', type: 'select', options: NEXT.tenant[t.status].map((v) => [v, STATUS[v][0]]) },
       { name: 'reason', label: 'Alasan', type: 'textarea', required: true },
     ],
     onSubmit: async (v) => {
@@ -69,7 +69,7 @@ export async function wireKonsolTenant(doc, { api, form, toast, reload }) {
       toast('Status tenant diperbarui.');
       reload();
     },
-  });
+  }));
 
   const tabs = [...doc.querySelector('[aria-label="Filter status tenant"]').querySelectorAll('button')];
   const activeClass = tabs[0].className;

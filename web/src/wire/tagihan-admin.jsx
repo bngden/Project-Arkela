@@ -112,7 +112,7 @@ export default async function wireTagihanAdmin(doc, { api, form, toast, reload }
     date.value = new Date().toLocaleDateString('en-CA');
     issue.disabled = selected.status !== 'draft';
     pay.disabled = !['issued', 'partially_paid', 'overdue'].includes(selected.status);
-    voidButton.disabled = ['paid', 'void'].includes(selected.status);
+    voidButton.disabled = !['draft', 'issued', 'overdue'].includes(selected.status);
     setText(hint, selected.status === 'draft' ? '+ Tambah item' : 'Hanya dapat diedit saat Draft');
   }
 
@@ -202,7 +202,7 @@ export default async function wireTagihanAdmin(doc, { api, form, toast, reload }
     ],
     onSubmit: async (v) => {
       const [contract_id, student_id] = v.pair.split(':');
-      await api('/api/v1/quota/adjustments', { method: 'POST', body: { contract_id, student_id, delta: Number(v.delta), reason: v.reason } });
+      await api('/api/v1/quota/adjustments', { method: 'POST', idempotent: true, body: { contract_id, student_id, delta: Number(v.delta), reason: v.reason } });
       toast('Kuota disesuaikan.');
       reload();
     },

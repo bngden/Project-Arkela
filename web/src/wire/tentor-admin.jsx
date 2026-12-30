@@ -81,13 +81,14 @@ export default async function wireTentorAdmin(doc, { api, form, toast, reload })
     fill(doc.querySelector('#drawer-wa'), tutor.phone);
     setText(doc.querySelector('#drawer-gender'), GENDER[tutor.gender]);
     badge(doc.querySelector('#drawer-status'), ...(STATUS[tutor.status] || [tutor.status]));
-    approve.disabled = tutor.status === 'approved';
+    approve.disabled = !['pending', 'suspended'].includes(tutor.status);
     suspend.disabled = tutor.status !== 'approved';
-    archive.disabled = tutor.status === 'archived';
+    archive.disabled = tutor.status !== 'approved';
 
     competencies.replaceChildren(...(tutor.competencies || []).map((c) => {
       const node = chip.cloneNode(true);
-      fill(node, nameIn(subjects, c.subject_id) || c.subject_name, nameIn(levels, c.level_id) || c.level_name);
+      fill(node, [nameIn(subjects, c.subject_id) || c.subject_name, nameIn(levels, c.level_id) || c.level_name].filter(Boolean).join(' — '));
+      node.querySelector('button').setAttribute('aria-label', 'Hapus kompetensi');
       bind(node.querySelector('button'), async () => {
         try {
           await saveCompetencies(tutor.competencies.filter((x) => x !== c));

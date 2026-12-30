@@ -65,7 +65,8 @@ export default function FormDialog({ spec, onClose }) {
       await spec.onSubmit(Object.fromEntries(visible.map((f) => [f.name, values[f.name]])));
       onClose();
     } catch (err) {
-      const issues = err.details?.issues?.map((i) => `${i.path}: ${i.message}`).join('; ');
+      const { issues: list, upstream, ...rest } = err.details || {};
+      const issues = list ? list.map((i) => `${i.path}: ${i.message}`).join('; ') : Object.values(rest).filter((v) => typeof v === 'string').join('; ');
       setError(issues ? `${err.message} (${issues})` : err.message);
       setBusy(false);
     }

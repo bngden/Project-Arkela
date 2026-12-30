@@ -85,7 +85,7 @@ export default async function wireJadwal(doc, { api, form, toast, reload }) {
 // Aksi sesi yang sama dipakai layar Owner dan Admin.
 export function sessionActions({ api, form, toast, reload, dir, selected }) {
   const send = async (path, body, message) => {
-    await api(`/api/v1/sessions/${selected().id}/${path}`, { method: 'POST', body });
+    await api(`/api/v1/sessions/${selected().id}/${path}`, { method: 'POST', body, idempotent: true });
     toast(message);
     reload();
   };

@@ -56,6 +56,18 @@ export default async function wirePresensi(doc, { api, form, toast, reload }) {
         photo.textContent = 'Belum ada swafoto.';
       }
     }
+    // Desain Admin tidak memberi id pada isi panel, jadi bloknya disusun dari data.
+    if (!doc.querySelector('#detail-coords')) {
+      const [header, evidence, list] = aside.children;
+      header.lastElementChild.style.display = 'none';
+      const line = (text) => Object.assign(doc.createElement('p'), { textContent: text });
+      evidence.replaceChildren(
+        line(checkIn ? `${Number(checkIn.lat).toFixed(4)}, ${Number(checkIn.lng).toFixed(4)} · ±${Math.round(checkIn.accuracy_m)} m` : 'Belum check-in'),
+        checkIn?.selfie_url ? Object.assign(doc.createElement('img'), { src: checkIn.selfie_url, alt: 'Swafoto check-in', className: 'w-full rounded-md' }) : line('Belum ada swafoto.'),
+      );
+      const values = [checkIn ? waktu(checkIn.device_time) : '—', row.checked_out_at ? waktu(row.checked_out_at) : 'Belum', checkIn?.reason || '—'];
+      list.querySelectorAll('dd').forEach((dd, i) => { dd.textContent = values[i]; });
+    }
     // Server hanya menerima tinjauan untuk presensi beranomali yang sudah dilaporkan atau disengketakan.
     approve.disabled = !(anomaly(row).length && row.status === 'disputed');
     reject.disabled = !(anomaly(row).length && row.status === 'reported');
@@ -130,7 +142,7 @@ export default async function wirePresensi(doc, { api, form, toast, reload }) {
 }
 
 async function wireJournalTab(doc, tbody, api, dir) {
-  const [reports, subjects] = await Promise.all(['/api/v1/attendances/reports?limit=100', '/api/v1/subjects'].map((p) => api(p).then(listOf)));
+  const [reports, subjects] = await Promise.all(['/api/v1/attendances/reports?limit=100&score_below=5', '/api/v1/subjects'].map((p) => api(p).then(listOf)));
   const template = tbody.querySelector('tr').cloneNode(true);
   const low = reports.filter((r) => r.understanding_score !== null && r.understanding_score < 3);
   const count = doc.querySelector('#tab-journal span:last-child');

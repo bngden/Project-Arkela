@@ -162,13 +162,13 @@ export default async function wireKontrak(doc, { api, form, toast, reload }) {
   }));
   bind(actions.change, () => form({
     title: `Ubah tentor / harga ${selected.code}`,
-    note: 'Hanya memengaruhi sesi mendatang.',
+    note: selected.status === 'open' ? 'Tentor untuk kontrak yang masih Open ditunjuk lewat menu Bursa Order.' : 'Hanya memengaruhi sesi mendatang.',
     fields: [
-      { name: 'tutor_id', label: 'Tentor', type: 'select', options: [['', 'Tidak diubah'], ...tutors.filter((t) => t.status === 'approved').map((t) => [t.id, t.full_name])] },
+      selected.status !== 'open' && { name: 'tutor_id', label: 'Tentor', type: 'select', options: [['', 'Tidak diubah'], ...tutors.filter((t) => t.status === 'approved').map((t) => [t.id, t.full_name])] },
       { name: 'effective_from', label: 'Berlaku mulai', type: 'date', show: (v) => Boolean(v.tutor_id), required: true },
       { name: 'price', label: 'Harga per sesi baru (Rp)', type: 'number' },
       { name: 'reason', label: 'Alasan (wajib)', type: 'textarea', required: true },
-    ],
+    ].filter(Boolean),
     onSubmit: async (v) => {
       const body = { reason: v.reason, ...(v.tutor_id && { tutor_id: v.tutor_id, effective_from: v.effective_from }), ...(v.price && { price_per_session: Number(v.price) }) };
       await api(`/api/v1/contracts/${selected.id}`, { method: 'PATCH', body });
@@ -198,7 +198,7 @@ export default async function wireKontrak(doc, { api, form, toast, reload }) {
       { name: 'subject_ids', label: 'Mata pelajaran', type: 'checks', options: subjects.map((s) => [s.id, s.level_name ? `${s.name} (${s.level_name})` : s.name]) },
       { name: 'mode', label: 'Mode (mengikuti paket)', type: 'select', dependsOn: 'package_id', options: (v) => { const mode = packages.find((p) => p.id === v.package_id)?.mode; return mode ? [[mode, MODE[mode]]] : []; } },
       { name: 'meeting_url', label: 'Tautan pertemuan', type: 'url', required: true, show: (v) => v.mode === 'online' },
-      { name: 'family_address_id', label: 'Alamat keluarga', type: 'select', required: true, dependsOn: 'family_id', show: (v) => v.mode === 'home_visit', options: async (v) => (v.family_id ? (await family(v.family_id)).addresses.map((a) => [a.id, `${a.label} · ${a.address_text}`]) : []) },
+      { name: 'family_address_id', label: 'Alamat keluarga (bila kosong, tambahkan dulu di layar Keluarga)', type: 'select', required: true, dependsOn: 'family_id', show: (v) => v.mode === 'home_visit', options: async (v) => (v.family_id ? (await family(v.family_id)).addresses.map((a) => [a.id, `${a.label} · ${a.address_text}`]) : []) },
       { name: 'room_id', label: 'Ruangan', type: 'select', required: true, dependsOn: 'branch_id', show: (v) => v.mode === 'branch', options: async (v) => ((await api('/api/v1/branches?limit=100').then(listOf)).find((b) => b.id === v.branch_id)?.rooms || []).map((r) => [r.id, r.name]) },
       { name: 'weekdays', label: 'Hari belajar', type: 'checks', options: WEEKDAYS },
       { name: 'start_time', label: 'Jam mulai', type: 'time', required: true, value: '16:00' },

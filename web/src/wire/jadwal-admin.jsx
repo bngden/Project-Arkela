@@ -1,4 +1,4 @@
-import { bind, byText, fill, HARI, listOf, setOptions, setText, tanggal } from './dom.jsx';
+import { badge, bind, byText, fill, HARI, listOf, setOptions, setText, tanggal } from './dom.jsx';
 import { directory, jam, MODE, rentang, SESI } from './data.jsx';
 import { sessionActions } from './jadwal.jsx';
 
@@ -55,7 +55,10 @@ export default async function wireJadwalAdmin(doc, context) {
   const aside = doc.querySelector('aside[aria-label="Detail Sesi dan Antrean Pengajuan"]');
   const panel = aside.firstElementChild;
   const queue = byText(aside, 'h2', 'Antrean Pengajuan')?.closest('aside > *');
-  if (queue) fill(queue, 'Antrean Pengajuan Pindah/Izin', note);
+  if (queue) {
+    const heading = byText(queue, 'h2', 'Antrean Pengajuan');
+    queue.replaceChildren(heading, Object.assign(doc.createElement('p'), { textContent: note, className: 'p-4 text-text-secondary' }));
+  }
   const requests = doc.querySelector('#requests-view tbody');
   requests.replaceChildren();
   requests.closest('table').after(Object.assign(doc.createElement('p'), { textContent: note, className: 'p-4 text-text-secondary' }));
@@ -69,8 +72,10 @@ export default async function wireJadwalAdmin(doc, context) {
   act(byText(panel, 'button', 'Batalkan Sesi'), 'cancel');
 
   const [title, details] = [byText(panel, 'p', 'JKS-2612-0042'), panel.querySelectorAll('dd')];
+  const statusBadge = [...panel.querySelectorAll('span')].find((el) => el.textContent.trim() === 'Scheduled');
   function show(s) {
     selected = s;
+    badge(statusBadge, SESI[s.status]?.[0] || s.status, SESI[s.status]?.[1] || 'info');
     const contract = dir.contract(s.contract_id);
     setText(title, `${contract?.code || 'Kontrak'} · ${rentang(s)}`);
     setText(details[0], dir.tutor(s.tutor_id));

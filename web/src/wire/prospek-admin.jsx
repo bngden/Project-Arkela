@@ -1,4 +1,4 @@
-import { bind, byText, fill, listOf, setOptions, setText, waktu } from './dom.jsx';
+import { bind, byText, fill, listOf, NEXT, setOptions, setText, waktu } from './dom.jsx';
 import { emptyRow } from './data.jsx';
 
 const SOURCE = { website: 'Website', instagram: 'Instagram', facebook_ads: 'Facebook Ads', referral: 'Referral', walk_in: 'Walk In', other: 'Lainnya' };
@@ -22,11 +22,11 @@ export default async function wireProspekAdmin(doc, { api, form, toast, reload }
     return { statuses, host, count };
   });
 
-  const change = (lead) => form({
+  const change = (lead) => (!NEXT.lead[lead.status].length ? toast(`Prospek ${STATUS[lead.status].toLowerCase()} tidak bisa diubah lagi.`) : form({
     title: `${lead.parent_name} · ${lead.phone}`,
     note: `Status sekarang: ${STATUS[lead.status]}`,
     fields: [
-      { name: 'status', label: 'Status baru', type: 'select', options: Object.entries(STATUS).filter(([v]) => v !== lead.status) },
+      { name: 'status', label: 'Status baru', type: 'select', options: NEXT.lead[lead.status].map((v) => [v, STATUS[v]]) },
       { name: 'lost_reason', label: 'Alasan gugur', type: 'textarea', required: true, show: (v) => v.status === 'lost' },
       { name: 'notes', label: 'Catatan', type: 'textarea', value: lead.notes || '' },
     ],
@@ -35,7 +35,7 @@ export default async function wireProspekAdmin(doc, { api, form, toast, reload }
       toast('Prospek diperbarui.');
       reload();
     },
-  });
+  }));
 
   // Panel detail contoh dari desain ditutup; perubahan status memakai formulir.
   let drawer = byText(doc, 'p', 'Detail Prospek');

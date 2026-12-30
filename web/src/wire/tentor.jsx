@@ -13,6 +13,10 @@ const sessionsOf = (api) => {
   return safe(api(`/api/v1/tutor/sessions?limit=100&from=${at(-45)}&to=${at(60)}`).then(listOf));
 };
 const honor = (o) => o.tutor_fee_per_session ? `${rupiah(o.tutor_fee_per_session)}/sesi` : 'Lihat detail';
+// Tanpa pilihan, sesi yang sedang berjalan atau menunggu evaluasi didahulukan.
+const pickSession = (sessions) => sessions.find((x) => x.id === current?.id)
+  || ['ongoing', 'done', 'scheduled'].map((status) => sessions.find((x) => x.status === status)).find(Boolean)
+  || sessions[0];
 const open = (navigate, session, path = '/tentor/sesi') => { current = session; navigate(path); };
 
 export async function beranda(doc, { api, navigate }) {
@@ -100,6 +104,8 @@ export async function jadwal(doc, { api, navigate, toast }) {
     host.replaceChildren(...list.map((s) => {
       const card = sample.cloneNode(true);
       fill(card, `${jam(s.starts_at)}–${jam(s.ends_at)}`, MODE[s.mode] || s.mode, 'Sesi les', s.address_text || ' ', ' ', (SESI[s.status] || [s.status])[0], 'Detail & Check-In →');
+      // Alamat contoh berupa teks bebas di samping span, jadi barisnya ditulis ulang.
+      card.querySelector('p').textContent = s.address_text || 'Alamat ada di detail sesi';
       bind(card.querySelector('button'), () => open(navigate, s));
       return card;
     }));
@@ -131,8 +137,17 @@ export async function bursa(doc, { api, form, toast, reload }) {
   const sample = panel.querySelector('article').cloneNode(true);
   panel.replaceChildren(...orders.map((o) => {
     const card = sample.cloneNode(true);
-    fill(card, o.code, MODE[o.mode] || o.mode || 'Les', o.applied ? 'Sudah Dilamar' : 'Tersedia', o.level_text || o.subjects_text || o.code, o.district || 'Lokasi belum diisi', ' ', o.schedule_text || 'Jadwal menyusul', ' ', 'Estimasi Honor', honor(o), 'Ajukan Mengajar');
+    // Baris lokasi dan jadwal berisi teks bebas di samping span, jadi seluruh barisnya ditulis ulang.
+    const [place, time] = card.querySelectorAll('p > span:not([aria-hidden])');
+    place.textContent = o.district || 'Lokasi belum diisi';
+    time.textContent = o.schedule_text || 'Jadwal menyusul';
+    const [code, mode, , status] = card.querySelectorAll('span:not([aria-hidden])');
+    setText(code, o.code);
+    setText(mode, MODE[o.mode] || o.mode || 'Les');
+    fill(status.parentElement, o.applied ? 'Sudah Dilamar' : 'Tersedia');
+    setText(card.querySelector('h2'), [o.subjects_text, o.level_text].filter((t) => t && !/^[0-9a-f-]{36}/.test(t)).join(' · ') || o.code);
     const button = card.querySelector('button');
+    fill(button.previousElementSibling, 'Estimasi Honor', honor(o));
     button.disabled = Boolean(o.applied);
     bind(button, () => form({
       title: `Ajukan mengajar ${o.code}`,
@@ -187,18 +202,41 @@ export async function akun(doc, { api, navigate }) {
   bind(byText(doc, 'button', 'Keluar'), () => navigate('/tentor/masuk'));
 }
 
-export async function sesi(doc, { api, navigate }) {
+export async function sesi(doc, { api, navigate, form, toast }) {
   const result = await sessionsOf(api);
   const sessions = result.data || [];
-  const s = sessions.find((x) => x.id === current?.id) || sessions.find((x) => x.status === 'scheduled') || sessions[0];
+  const s = pickSession(sessions);
   const head = doc.querySelector('section[aria-label="Ringkasan Sesi"]');
   setText(byText(doc.querySelector('header'), 'span, p', 'JKS-'), s ? 'Sesi les' : ' ');
   if (!s) return doc.querySelector('main').replaceChildren(note(doc, result.error ? `Sesi belum bisa dimuat: ${result.error.message}` : 'Belum ada sesi.'));
   current = s;
   fill(head, MODE[s.mode] || s.mode, (SESI[s.status] || [s.status])[0], 'Sesi les', `${tanggal(s.starts_at)} · ${jam(s.starts_at)}–${jam(s.ends_at)}`, s.address_text || 'Alamat belum tersedia', 'Buka Maps');
   ['Profil Pedagogis Siswa', '3 Evaluasi Sesi Terakhir'].forEach((name) => { const section = doc.querySelector(`section[aria-label="${name}"]`); if (section) section.style.display = 'none'; });
+  const move = byText(doc, 'button', 'Ajukan Reschedule');
+  if (move) {
+    move.disabled = s.status !== 'scheduled';
+    bind(move, () => form({
+      title: 'Ajukan reschedule / izin',
+      note: 'Menunggu persetujuan Admin.',
+      submit: 'Kirim Pengajuan',
+      fields: [
+        { name: 'type', label: 'Jenis', type: 'select', options: [['reschedule', 'Pindah jadwal'], ['leave', 'Izin'], ['substitute', 'Minta pengganti']] },
+        { name: 'date', label: 'Tanggal usulan', type: 'date', required: true, show: (v) => v.type === 'reschedule' },
+        { name: 'time', label: 'Jam usulan', type: 'time', required: true, show: (v) => v.type === 'reschedule' },
+        { name: 'reason', label: 'Alasan', type: 'textarea', required: true },
+      ],
+      onSubmit: async (v) => {
+        await api('/api/v1/reschedule-requests', { method: 'POST', body: { session_id: s.id, type: v.type, reason: v.reason, ...(v.type === 'reschedule' && { proposed_starts_at: new Date(`${v.date}T${v.time}`).toISOString() }) } });
+        toast('Pengajuan terkirim.');
+      },
+    }));
+  }
   const checkIn = byText(doc, 'button', 'Check-In');
-  if (checkIn) bind(checkIn, () => navigate(s.status === 'done' ? '/tentor/evaluasi' : '/tentor/check-in'));
+  if (checkIn) {
+    bind(checkIn, () => navigate(s.status === 'done' ? '/tentor/evaluasi' : '/tentor/check-in'));
+    if (['ongoing', 'done'].includes(s.status)) fill(checkIn, s.status === 'ongoing' ? 'Check-Out' : 'Isi Evaluasi');
+    checkIn.disabled = !['scheduled', 'ongoing', 'done'].includes(s.status);
+  }
   return undefined;
 }
 
@@ -283,6 +321,9 @@ const location = async () => {
 };
 
 export async function checkin(doc, { api, navigate, toast }) {
+  // Status sesi dibaca ulang: setelah check-in, layar yang sama dipakai untuk check-out.
+  current = pickSession((await sessionsOf(api)).data || []);
+  const leaving = current?.status === 'ongoing';
   const gps = doc.querySelector('section[aria-label="Verifikasi Lokasi GPS"]');
   const photo = doc.querySelector('section[aria-label="Swafoto Kehadiran"]');
   const reason = doc.querySelector('#checkin-note');
@@ -292,16 +333,26 @@ export async function checkin(doc, { api, navigate, toast }) {
   input.setAttribute('data-wired', '');
   const picker = note(doc, 'Pilih swafoto:');
   picker.append(input);
-  photo.replaceChildren(picker);
+  photo.replaceChildren(leaving ? note(doc, 'Check-out tidak memerlukan swafoto. Isi catatan bila sesi lebih singkat dari setengah durasi.') : picker);
+  if (leaving) {
+    fill(submit, 'Konfirmasi Check-Out');
+    setText(byText(doc.querySelector('header'), 'h1, h2, span', 'Check-In'), 'Check-Out Sesi');
+  }
   const status = note(doc, current ? `Sesi ${tanggal(current.starts_at)} ${jam(current.starts_at)}. Lokasi dibaca saat dikirim.` : 'Buka sesi dari Beranda atau Jadwal terlebih dahulu.');
   gps.replaceChildren(status);
   bind(submit, async () => {
     const file = input.files[0];
-    if (!current || !file) return toast(current ? 'Ambil swafoto terlebih dahulu.' : 'Pilih sesi terlebih dahulu.');
+    if (!current || (!leaving && !file)) return toast(current ? 'Ambil swafoto terlebih dahulu.' : 'Pilih sesi terlebih dahulu.');
     try {
       const here = await location();
+      const extra = reason.value.trim().length >= 3 && { reason: reason.value.trim() };
+      if (leaving) {
+        await api(`/api/v1/sessions/${current.id}/check-out`, { method: 'POST', idempotent: true, body: { ...here, ...extra } });
+        toast('Check-out berhasil. Lanjutkan dengan evaluasi.');
+        return navigate('/tentor/evaluasi');
+      }
       const data = await new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result.split(',')[1]); r.readAsDataURL(file); });
-      await api(`/api/v1/sessions/${current.id}/check-in`, { method: 'POST', idempotent: true, body: { ...here, ...(reason.value.trim().length >= 3 && { reason: reason.value.trim() }), selfie_base64: data, selfie_mime_type: file.type } });
+      await api(`/api/v1/sessions/${current.id}/check-in`, { method: 'POST', idempotent: true, body: { ...here, ...extra, selfie_base64: data, selfie_mime_type: file.type } });
       toast('Check-in berhasil.');
       navigate('/tentor/sesi');
     } catch (err) {
@@ -312,6 +363,7 @@ export async function checkin(doc, { api, navigate, toast }) {
 }
 
 export async function evaluasi(doc, { api, navigate, toast }) {
+  if (!current) current = (await sessionsOf(api)).data?.find((x) => x.status === 'done');
   const topics = listOf(await api('/api/v1/topics?limit=100'));
   const select = doc.querySelector('#bab-select');
   const score = doc.querySelector('#exercise-score');
@@ -338,7 +390,8 @@ export async function evaluasi(doc, { api, navigate, toast }) {
   const attendance = pick('Status Kehadiran Siswa');
   const understanding = pick('Skor Pemahaman');
   const photos = byText(doc, 'button', 'Tambah Foto')?.closest('section, div');
-  if (photos) photos.style.display = 'none';
+  // Unggah foto belum tersambung; seluruh blok beserta judulnya disembunyikan.
+  if (photos) photos.parentElement.style.display = 'none';
   const submit = parent.closest('main').nextElementSibling.querySelector('button');
   bind(submit, async () => {
     if (!current?.student_ids?.length) return toast('Buka sesi dari Jadwal terlebih dahulu.');

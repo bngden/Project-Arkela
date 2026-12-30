@@ -1,5 +1,6 @@
 import { bind, byText, fill, listOf, repeated, rupiah, setOptions, setText, tanggal } from './dom.jsx';
 import { emptyRow, MODE } from './data.jsx';
+import { hasRole } from '../lib/ui.jsx';
 
 const SKEMA = { prepaid: 'Prabayar', monthly: 'Bulanan' };
 const TIPE = { private: 'Privat', semi_private: 'Semi Privat', group: 'Grup' };
@@ -90,18 +91,27 @@ export default async function wireAkademikAdmin(doc, { api, form, toast, reload 
   const holidays = doc.querySelector('#panel-libur');
   const entries = repeated(holidays, 'Tahun Baru', 'Cuti Bersama');
   const added = [];
+  // Libur seluruh lembaga hanya boleh dibuat Owner; Admin harus memilih cabangnya.
+  const branches = listOf(await api('/api/v1/branches'));
+  const owner = hasRole('owner');
+  const branchName = (id) => branches.find((b) => b.id === id)?.name || 'Semua Cabang';
   const showHolidays = () => entries?.set(added.map((h) => {
     const row = entries.template.cloneNode(true);
-    fill(row, h.name, `${tanggal(h.date)} · Semua Cabang`, 'Baru ditambahkan');
+    fill(row, h.name, `${tanggal(h.date)} · ${branchName(h.branch_id)}`, 'Baru ditambahkan');
     return row;
   }), 'Daftar hari libur belum bisa ditampilkan: server belum menyediakannya.');
   showHolidays();
   bind(byText(holidays, 'button', 'Tambah Hari Libur'), () => form({
     title: 'Tambah Hari Libur',
-    fields: [{ name: 'date', label: 'Tanggal', type: 'date', required: true }, { name: 'name', label: 'Keterangan', required: true }],
+    fields: [
+      { name: 'date', label: 'Tanggal', type: 'date', required: true },
+      { name: 'name', label: 'Keterangan', required: true },
+      { name: 'branch_id', label: 'Cabang', type: 'select', required: !owner, options: [...(owner ? [['', 'Semua Cabang']] : []), ...branches.map((b) => [b.id, b.name])] },
+    ],
     onSubmit: async (v) => {
-      await api('/api/v1/holidays', { method: 'POST', body: v });
-      added.push(v);
+      const body = { date: v.date, name: v.name, ...(v.branch_id && { branch_id: v.branch_id }) };
+      await api('/api/v1/holidays', { method: 'POST', body });
+      added.push(body);
       showHolidays();
       toast('Hari libur ditambahkan.');
     },

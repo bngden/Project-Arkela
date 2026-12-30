@@ -1,4 +1,4 @@
-import { bind, byText, fill, listOf, setText, waktu } from './dom.jsx';
+import { bind, byText, fill, listOf, NEXT, setText, waktu } from './dom.jsx';
 
 const STATUS = { open: 'Open', in_progress: 'In Progress', waiting: 'Menunggu', resolved: 'Selesai', closed: 'Ditutup' };
 const CATEGORY = { schedule: 'Jadwal', tutor: 'Tentor', billing: 'Tagihan', academic: 'Akademik', technical: 'Teknis', other: 'Lainnya' };
@@ -6,7 +6,7 @@ const ROLE = { parent: 'Orang Tua', tutor: 'Tentor', staff: 'Staf' };
 const DONE = ['resolved', 'closed'];
 const sent = new Map(); // balasan yang dikirim selama sesi ini, per tiket
 
-export default async function wireKomunikasiAdmin(doc, { api, form, toast, reload }) {
+export default async function wireKomunikasiAdmin(doc, { api, form, toast, reload, navigate }) {
   const tickets = listOf(await api('/api/v1/tickets?limit=100'));
   setText(doc.querySelector('#tab-btn-helpdesk span:not(.material-symbols-outlined)'), `Helpdesk & Tiket (${tickets.length})`);
 
@@ -27,7 +27,7 @@ export default async function wireKomunikasiAdmin(doc, { api, form, toast, reloa
   const wa = doc.querySelector('#send-wa-check');
   if (wa) wa.closest('label, div').style.display = 'none';
   const followUp = byText(aside, 'span', 'Tindak Lanjuti')?.closest('button, a');
-  if (followUp) followUp.setAttribute('data-nav', '/admin/jadwal');
+  if (followUp) bind(followUp, () => navigate('/admin/jadwal'));
   let selected;
 
   const renderThread = () => {
@@ -45,7 +45,7 @@ export default async function wireKomunikasiAdmin(doc, { api, form, toast, reloa
     setText(doc.querySelector('#thread-id'), t.id.slice(-6).toUpperCase());
     setText(doc.querySelector('#thread-status-badge'), STATUS[t.status]);
     setText(title, t.subject);
-    statusSelect.replaceChildren(...Object.entries(STATUS).map(([value, label]) => Object.assign(doc.createElement('option'), { value, textContent: label })));
+    statusSelect.replaceChildren(...[t.status, ...NEXT.ticket[t.status]].map((value) => [value, STATUS[value]]).map(([value, label]) => Object.assign(doc.createElement('option'), { value, textContent: label })));
     statusSelect.value = t.status;
     reply.disabled = DONE.includes(t.status);
     renderThread();
@@ -112,6 +112,15 @@ export default async function wireKomunikasiAdmin(doc, { api, form, toast, reloa
       reload();
     },
   }));
+
+  // Server belum menyediakan kontrak terkait, penanggung jawab, dan SLA tiket.
+  ['Kontrak Terkait', 'Penanggung Jawab'].forEach((name) => {
+    const block = byText(aside, 'p', name)?.parentElement;
+    if (block) block.style.display = 'none';
+  });
+  doc.querySelectorAll('#panel-broadcast p').forEach((el) => {
+    if (el.textContent.includes('Tingkat terbaca')) el.textContent = 'Kuota dan tingkat terbaca belum tersedia dari server.';
+  });
 
   // Angka contoh pada tab lain dikosongkan; aksinya belum disambungkan.
   doc.querySelectorAll('#panel-broadcast span, section[aria-label="Pratinjau Tab Lainnya"] p').forEach((el) => {

@@ -77,3 +77,10 @@ export function repeated(root, first, second) {
     },
   };
 }
+
+// Salinan mesin status di packages/contracts (statuses.js) agar hanya pilihan yang sah yang ditawarkan.
+export const NEXT = {
+  lead: { new: ['contacted', 'lost'], contacted: ['trial', 'negotiation', 'converted', 'lost'], trial: ['negotiation', 'converted', 'lost'], negotiation: ['converted', 'lost'], converted: [], lost: [] },
+  tenant: { trial: ['active', 'terminated'], active: ['past_due'], past_due: ['active', 'suspended'], suspended: ['active', 'terminated'], terminated: [] },
+  ticket: { open: ['in_progress', 'resolved'], in_progress: ['waiting', 'resolved'], waiting: ['in_progress', 'resolved'], resolved: ['closed', 'in_progress'], closed: [] },
+};

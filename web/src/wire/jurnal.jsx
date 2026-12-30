@@ -5,7 +5,7 @@ const HADIR = { present: 'Hadir', sick: 'Sakit', permitted: 'Izin', absent: 'Alp
 
 export default async function wireJurnal(doc, { api }) {
   const [dir, reports, subjects, branches] = await Promise.all([
-    directory(api), api('/api/v1/attendances/reports?limit=100').then(listOf), api('/api/v1/subjects').then(listOf),
+    directory(api), api('/api/v1/attendances/reports?limit=100&score_below=5').then(listOf), api('/api/v1/subjects').then(listOf),
     api('/api/v1/branches?limit=100').then(listOf),
   ]);
   const subject = (id) => subjects.find((s) => s.id === id)?.name || 'Tanpa mapel';
@@ -21,12 +21,16 @@ export default async function wireJurnal(doc, { api }) {
   const count = [...doc.querySelectorAll('span')].find((s) => /^\s*\d+ laporan\s*$/.test(s.textContent));
   setText(count, `${reports.length} laporan`);
 
+  // Server hanya mengembalikan skor di bawah batas yang diminta, paling tinggi 5.
   const tbody = doc.querySelector('#journal-table-body');
+  tbody.closest('table').before(Object.assign(doc.createElement('p'), { textContent: 'Laporan dengan skor paham 5 atau tanpa skor belum disertakan server.', className: 'p-3 text-text-secondary' }));
   const template = tbody.querySelector('tr').cloneNode(true);
   template.removeAttribute('onclick');
   const aside = doc.querySelector('aside[aria-label="Pratinjau Laporan Sesi"]');
   // Lampiran contoh dibuang; daftar ini hanya membawa nama berkas, bukan tautan.
   aside.querySelectorAll('button').forEach((b) => b.remove());
+  const attachments = byText(aside, 'span', 'Lampiran Foto') || byText(aside, 'p', 'Lampiran Foto') || byText(aside, 'h3', 'Lampiran Foto');
+  if (attachments) attachments.parentElement.style.display = 'none';
   const names = (id) => dir.students([id]);
 
   function show(r) {
