@@ -1,7 +1,11 @@
 'use strict';
 
 async function findContract(client, id) {
-  const { rows } = await client.query('SELECT * FROM contracts WHERE id = $1', [id]);
+  // start_date/end_date dikirim sebagai 'YYYY-MM-DD'; bila dibiarkan bertipe date, JSON menggesernya ke UTC.
+  const { rows } = await client.query(
+    `SELECT *, to_char(start_date, 'YYYY-MM-DD') AS start_date, to_char(end_date, 'YYYY-MM-DD') AS end_date
+       FROM contracts WHERE id = $1`, [id],
+  );
   return rows[0] || null;
 }
 
