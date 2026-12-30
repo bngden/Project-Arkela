@@ -107,7 +107,6 @@ export default function Login() {
               </div>
               <div className="label-row">
                 <label htmlFor="password">Kata Sandi</label>
-                <Link className="link" to="/layar">Semua layar</Link>
               </div>
               <div className="field">
                 <Icon name="lock" />
@@ -118,14 +117,17 @@ export default function Login() {
               </div>
               <label className="check">
                 <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-                Ingat perangkat ini (7 hari)
+                Ingat perangkat ini
               </label>
               {error && <p className="error" role="alert">{error}</p>}
               <button className="btn primary" disabled={busy}>{busy ? 'Memproses…' : 'Masuk ke Dashboard'}</button>
             </form>
           )}
         </div>
-        <p className="secure"><Icon name="lock" size={16} />Koneksi terenkripsi • Kebijakan Privasi &amp; UU PDP</p>
+        <nav className="public-links" aria-label="Halaman publik">
+          <Link className="link" to="/profil">Profil &amp; Pendaftaran</Link>
+          <Link className="link" to="/karir">Karir Tentor</Link>
+        </nav>
       </section>
     </div>
   );

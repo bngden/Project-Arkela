@@ -70,7 +70,6 @@ export function OtpForm() {
         <p className="muted">Masukkan 6 digit kode OTP yang dikirim ke WhatsApp Anda.</p>
       </div>
       <CodeBoxes value={code} onChange={setCode} label="OTP" />
-      <p className="note warning"><span>Kode berlaku 5 menit · maks. 3 permintaan / 10 menit</span></p>
       {error && <p className="error" role="alert">{error}</p>}
       <button className="btn primary block" disabled={busy || (sent && code.length < 6)}>{sent ? 'Verifikasi & Masuk' : 'Kirim Kode OTP'}</button>
     </form>
@@ -87,7 +86,6 @@ export function PortalLogin() {
       </header>
       <main className="phone-body">
         <OtpForm />
-        <p className="muted device-note"><Icon name="verified_user" />Sesi perangkat aktif selama 30 hari.</p>
       </main>
     </div>
   );

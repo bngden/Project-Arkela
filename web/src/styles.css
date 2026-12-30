@@ -396,3 +396,4 @@ a.account { color: inherit; }
 .form fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 0; max-height: 150px; overflow: auto; }
 .form legend { font-size: 12px; font-weight: 500; }
 .form label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }
+.public-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 24px; margin-top: 24px; font-size: 13px; }

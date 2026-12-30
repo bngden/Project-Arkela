@@ -119,7 +119,11 @@ export async function beranda(doc, { api, navigate, toast, form }) {
   const latest = reports?.[0];
   const evaluation = doc.querySelector('section[aria-label="Evaluasi Terbaru dari Tentor"]');
   if (latest) {
-    fill(evaluation, 'Evaluasi Terbaru dari Tentor', `Skor ${latest.understanding_score ?? '—'}/5`, tanggal(latest.submitted_at), latest.material_notes || 'Evaluasi', ' ', latest.note_for_parent || 'Tanpa catatan.', 'Lihat Semua Perkembangan →');
+    // Diisi per blok; tautan "Lihat Semua Perkembangan" dibiarkan sesuai desain.
+    const [head, meta, quote] = evaluation.children;
+    fill(head, 'Evaluasi Terbaru dari Tentor', `Skor ${latest.understanding_score ?? '—'}/5`);
+    fill(meta, tanggal(latest.submitted_at), '·', latest.material_notes || 'Evaluasi');
+    quote.textContent = latest.note_for_parent || 'Tanpa catatan.';
   } else evaluation.replaceChildren(note(doc, 'Belum ada evaluasi dari tentor.'));
 }
 

@@ -52,16 +52,17 @@ const platform = {
 const tentor = { beranda: '', jadwal: '/jadwal', bursa: '/bursa', pendapatan: '/pendapatan', akun: '/akun', 'check-in gps & swafoto': '/check-in', 'detail sesi': '/sesi', 'detail & check-in': '/sesi', 'isi sekarang': '/evaluasi', notifikasi: '/notifikasi', 'tiket bantuan': '/bantuan', kembali: '' };
 const keluarga = { beranda: '', jadwal: '/jadwal', perkembangan: '/perkembangan', tagihan: '/tagihan', akun: '/akun', 'detail sesi': '/sesi', 'bayar sekarang': '/tagihan', 'lihat semua perkembangan': '/perkembangan', 'lihat rincian': '/tagihan', 'verifikasi & masuk': '', kembali: '' };
 const belajar = { beranda: '', jadwal: '/jadwal', belajar: '/materi', akun: '/akun', 'detail sesi': '/sesi', 'lihat jadwal': '/jadwal', 'buka semua materi': '/materi', masuk: '', kembali: '' };
-const site = { masuk: '/masuk', 'karir tentor': '/karir', program: '/profil', 'simpan & lanjutkan nanti': '/' };
+const site = { masuk: '/masuk', 'karir tentor': '/karir', program: '/profil', 'lowongan tentor': '/karir', 'simpan & lanjutkan nanti': '/' };
 
 // Layar yang hanya ada di bagian Admin; Owner memakainya juga.
 const ADMIN_ONLY = ['/tentor', '/keluarga', '/akademik', '/cabang', '/tagihan', '/payroll', '/komunikasi'];
 
 const clean = (text) => text.toLowerCase().replace(/[→←>+]/g, '').replace(/\s*\(\d+\)$/, '').replace(/\s+\d+$/, '').trim();
 
-export function targetOf(route, { label, aria, icon }, owner = false) {
+export function targetOf(route, { label, aria, icon, href = '' }, owner = false) {
   const text = clean(label);
   const back = icon === 'arrow_back' || /^kembali/i.test(aria || text);
+  if (route === '/konsol/error' && text === 'ganti akun') return '/konsol/masuk';
   if (route.startsWith('/konsol')) return text in platform ? `/konsol${platform[text]}` : null;
   for (const [base, map] of [['/tentor', tentor], ['/keluarga', keluarga], ['/belajar', belajar]]) {
     if (route !== base && !route.startsWith(`${base}/`)) continue;
@@ -69,7 +70,11 @@ export function targetOf(route, { label, aria, icon }, owner = false) {
     const key = back ? 'kembali' : text in map ? text : Object.keys(map).find((k) => k.length > 6 && text.startsWith(k));
     return key === undefined ? null : `${base}${map[key]}` || '/';
   }
-  if (route === '/profil' || route === '/karir' || route === '/setup') return site[text] ?? null;
+  if (route === '/profil' || route === '/karir' || route === '/setup') {
+    // Ekspor desain menautkan antarhalaman lewat nama berkas aslinya.
+    if (href.startsWith('../')) return href.includes('TenantLogin') ? '/masuk' : href.includes('PublicProfileHome') ? '/profil' : site[text] ?? null;
+    return site[text] ?? null;
+  }
   if (!(text in office)) return null;
   const path = office[text];
   // Owner yang membuka layar Admin kembali ke layar Owner lewat menu.

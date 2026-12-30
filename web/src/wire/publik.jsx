@@ -12,10 +12,8 @@ export async function profil(doc, { api, toast }) {
   setText(hero.querySelector('h1'), site.tagline || site.name);
   const intro = hero.querySelector('h1').parentElement.querySelector('p');
   if (site.about) setText(intro, site.about);
-  // Bagian ini berisi angka, ulasan, dan cabang contoh; server belum menyediakannya untuk publik.
-  hide(doc.querySelector('#testimoni'));
-  hide(doc.querySelector('#cabang'));
 
+  // Angka, ulasan, dan cabang di halaman ini masih isi contoh desain: belum ada endpoint publiknya.
   const program = doc.querySelector('#program');
   const card = program.querySelector('article').cloneNode(true);
   const grid = program.querySelector('article').parentElement;

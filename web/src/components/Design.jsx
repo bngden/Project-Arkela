@@ -65,7 +65,7 @@ export default function Design({ route, onLive }) {
     pinSidebar(doc);
     showAccount(doc, getSession()?.user);
     if (getSession()) showTenant(doc);
-    bell.current = getSession() && /^\/(admin|keluarga)(\/|$)/.test(route) ? doc.querySelector('a[aria-label^="Notifikasi"], button[aria-label^="Notifikasi"]') : null;
+    bell.current = getSession() && /^\/(admin|keluarga|belajar)(\/|$)/.test(route) ? doc.querySelector('a[aria-label^="Notifikasi"], button[aria-label^="Notifikasi"]') : null;
     if (bell.current) {
       const current = bell.current;
       bind(current, () => setNotifications(true));

@@ -126,7 +126,10 @@ export async function materi(doc, { api }) {
   const row = history.querySelector('button').cloneNode(true);
   const host = history.querySelector('button').parentElement;
   host.replaceChildren(...reports.map((r) => {
-    const card = row.cloneNode(true);
+    // Nilai tidak punya halaman rincian, jadi kartunya bukan tombol.
+    const card = doc.createElement('div');
+    card.className = row.className;
+    card.append(...row.cloneNode(true).childNodes);
     fill(card, r.material_notes || 'Sesi les', tanggal(r.submitted_at), nilai(r.exercise_score), `Skor paham ${r.understanding_score ?? '—'}/5`);
     return card;
   }));

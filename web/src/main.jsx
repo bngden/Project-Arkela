@@ -20,7 +20,8 @@ function Page() {
   if (!DESIGN[route]) return <Navigate to="/layar" replace />;
 
   const signedInOffice = canUseBackOffice(getSession()?.user);
-  if (route === '/' && !signedInOffice) return <Navigate to="/masuk" replace />;
+  // Pengunjung umum melihat profil lembaga lebih dulu; tombol Masuk ada di sana.
+  if (route === '/' && !signedInOffice) return <Navigate to="/profil" replace />;
   // Admin/Manajer punya tampilan sendiri.
   if (hasRole('admin') && !hasRole('owner') && route !== '/' && route !== '/prospek' && DESIGN[`/admin${route}`]) return <Navigate to={`/admin${route}`} replace />;
   // Dashboard dan Prospek sudah tersambung penuh ke server.

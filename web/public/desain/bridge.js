@@ -26,8 +26,12 @@
     if (el.closest('[data-wired]')) return;
     const icon = el.querySelector('.material-symbols-outlined')?.textContent.trim() || '';
     changed = false;
+    // Tautan lompat (#bagian) diblokir preventDefault di atas, jadi digulirkan di sini.
+    const href = el.getAttribute('href') || '';
+    const section = href.length > 1 && href.startsWith('#') ? document.getElementById(href.slice(1)) : null;
+    if (section) section.scrollIntoView({ behavior: 'smooth' });
     // Parent memutuskan apakah label ini punya tujuan; bila tidak dan desain tidak bereaksi, muncul pemberitahuan.
-    setTimeout(() => send({ label: labelOf(el), aria: el.getAttribute('aria-label') || '', icon, handled: changed }), 60);
+    setTimeout(() => send({ label: labelOf(el), aria: el.getAttribute('aria-label') || '', icon, href, handled: changed || Boolean(section) }), 60);
   }, true);
 
   document.addEventListener('submit', (event) => {
