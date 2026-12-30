@@ -97,6 +97,26 @@ test('MDS-11: detail keluarga + anak; catatan medis dimask; Orang Tua hanya kelu
   assert.equal((await request(other.app).get(`/api/v1/families/${ID1}`).set(staff({ tenantId: TENANT_B }))).status, 404);
 });
 
+test('families/me: orang tua menerima keluarganya lewat user_id token; belum tertaut 404; peran lain 403', async () => {
+  const db = makeDb((sql) => {
+    if (sql.includes('WHERE parent_user_id = $1')) return [{ id: ID1 }];
+    if (sql.includes('FROM families WHERE id')) return [FAMILY];
+    if (sql.includes('FROM students')) return [STUDENT];
+    return [];
+  });
+  const { app } = appWith({ db });
+  const own = staff({ userId: PARENT_USER, roles: [ROLES.PARENT] });
+  const res = await request(app).get('/api/v1/families/me').set(own);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.id, ID1);
+  assert.equal(res.body.students[0].full_name, 'Ani');
+  assert.equal(db.calls.find((c) => c.sql.includes('WHERE parent_user_id = $1')).params[0], PARENT_USER);
+  assert.equal((await request(app).get('/api/v1/families/me').set(staff())).status, 403);
+  assert.equal((await request(app).get('/api/v1/families/me')).status, 401);
+  const none = appWith({ db: makeDb(() => []) });
+  assert.equal((await request(none.app).get('/api/v1/families/me').set(own)).status, 404);
+});
+
 test('MDS-11: catatan medis tidak pernah dikembalikan penuh', async () => {
   const { encryptField } = require('../src/crypto');
   const db = makeDb((sql) => {

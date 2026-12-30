@@ -146,7 +146,14 @@ function createFamiliesService({ db, internal, maps = createMapsClient({}) }) {
     });
   }
 
-  return { list, create, get, addAddress, createStudent, updateStudent };
+  /** Keluarga milik orang tua yang sedang login; dicari lewat user_id token, bukan input klien. */
+  async function mine({ tenantId, actor }) {
+    const id = await db.withTenant(tenantId, (client) => repo.findFamilyIdByParent(client, { tenantId, userId: actor.userId }));
+    if (!id) throw errors.notFound('Keluarga');
+    return get({ tenantId, id, actor });
+  }
+
+  return { list, mine, create, get, addAddress, createStudent, updateStudent };
 }
 
 module.exports = { createFamiliesService };

@@ -51,3 +51,5 @@ Kontrak ini perlu dikonfirmasi pemilik Billing.
 - Billing `POST /internal/quota/migrations` (BIL-15): belum ada; MDS-23 sudah memanggilnya dan menoleransi kegagalan (lihat di atas).
 - **Pemetaan akun login (tanpa ID tugas):** `GET /internal/tutors/by-user/:userId`, `/internal/families/by-parent-user/:userId`, dan
   `/internal/students/by-user/:userId` ditambahkan karena Scheduling dan Attendance sudah memanggilnya. Belum tercantum di PRD `02-api.md`.
+- **`GET /api/v1/families/me` (tanpa ID tugas, di luar PRD):** disetujui pemilik repo agar aplikasi Keluarga tahu keluarga milik akun orang tua
+  yang login. Hanya peran `parent`; bila akun punya lebih dari satu keluarga, yang paling lama terdaftar yang dikirim.
