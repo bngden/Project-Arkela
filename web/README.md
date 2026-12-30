@@ -1,6 +1,6 @@
 # Arkela Web
 
-Antarmuka Arkela (React + Vite). Saat ini: login Owner/Admin dan dashboard operasional.
+Antarmuka Arkela (React + Vite). Saat ini: login Owner/Admin, dashboard operasional, dan Prospek (CRM).
 
 ```bash
 cd web

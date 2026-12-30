@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
+import Icon from '../components/Icon.jsx';
 import { canUseBackOffice, getSession, login, saveSession, TENANT_SLUG } from '../lib/api.jsx';
+
+// Belum ada endpoint publik untuk nama lembaga; isi lewat variabel lingkungan.
+const TENANT_NAME = import.meta.env.VITE_TENANT_NAME || 'Bimbel Demo Arkela';
 
 const TABS = [
   ['staff', 'Owner / Admin'],
@@ -41,25 +45,36 @@ export default function Login() {
   }
 
   return (
-    <main className="login">
-      <section className="login-brand">
-        <div className="wordmark dark">arkela<i /></div>
-        <div>
-          <p className="eyebrow">{'// PORTAL LEMBAGA'}</p>
+    <div className="login">
+      <aside className="login-brand">
+        <span className="pixels top" aria-hidden="true"><i /><i /></span>
+        <span className="pixels bottom" aria-hidden="true"><i /><i /></span>
+        <div className="tenant">
+          <span className="tenant-mark">{TENANT_NAME.split(' ').slice(0, 2).map((w) => w[0]).join('')}</span>
+          <div>
+            <b>{TENANT_NAME}</b>
+            <span>Didukung oleh <img src="/logo.png" alt="arkela" /></span>
+          </div>
+        </div>
+        <div className="hero">
+          <p className="eyebrow"><i /><i />{'// PORTAL LEMBAGA'}</p>
           <h1>Satu Sistem untuk Setiap Sesi Belajar</h1>
           <p className="lead">
             Kelola jadwal kelas tatap muka maupun daring, pantau presensi tentor secara real-time, hingga kirim tagihan SPP otomatis dalam
             satu ruang kerja yang rapi.
           </p>
-          <img src="/maskot.jpg" alt="Maskot rubah Arkela" width="220" height="220" />
+          <img className="mascot" src="/maskot.jpg" alt="Maskot rubah Arkela" />
           <ul className="pills">
             <li>Absensi GPS</li>
             <li>Laporan WA Otomatis</li>
             <li>Payroll 1 Klik</li>
           </ul>
         </div>
-        <p className="help">Butuh bantuan akses? Hubungi admin cabang Anda.</p>
-      </section>
+        <div className="login-foot">
+          <span>Butuh bantuan akses, Kak? Hubungi admin cabang Anda.</span>
+          <span className="mono">arkela.id</span>
+        </div>
+      </aside>
 
       <section className="login-form">
         <p className="host">{TENANT_SLUG}.arkela.id/masuk</p>
@@ -79,11 +94,20 @@ export default function Login() {
           ) : (
             <form onSubmit={submit}>
               <label htmlFor="email">Alamat Email</label>
-              <input id="email" type="email" autoComplete="username" required value={form.email} onChange={set('email')} />
-              <label htmlFor="password">Kata Sandi</label>
-              <div className="password">
-                <input id="password" type={show ? 'text' : 'password'} autoComplete="current-password" required value={form.password} onChange={set('password')} />
-                <button type="button" onClick={() => setShow(!show)}>{show ? 'Sembunyikan' : 'Lihat'}</button>
+              <div className="field">
+                <Icon name="mail" />
+                <input id="email" type="email" autoComplete="username" placeholder="nama@lembaga.id" required value={form.email} onChange={set('email')} />
+              </div>
+              <div className="label-row">
+                <label htmlFor="password">Kata Sandi</label>
+                <button type="button" className="link" disabled title="Segera hadir">Lupa kata sandi?</button>
+              </div>
+              <div className="field">
+                <Icon name="lock" />
+                <input id="password" type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="Masukkan kata sandi" required value={form.password} onChange={set('password')} />
+                <button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}>
+                  <Icon name={show ? 'visibility_off' : 'visibility'} />
+                </button>
               </div>
               <label className="check">
                 <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
@@ -94,8 +118,8 @@ export default function Login() {
             </form>
           )}
         </div>
-        <p className="help">Kebijakan Privasi &amp; UU PDP</p>
+        <p className="secure"><Icon name="lock" size={16} />Koneksi terenkripsi • Kebijakan Privasi &amp; UU PDP</p>
       </section>
-    </main>
+    </div>
   );
 }

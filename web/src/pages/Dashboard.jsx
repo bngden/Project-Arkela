@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { api, getSession, logout } from '../lib/api.jsx';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import Icon from '../components/Icon.jsx';
+import Layout from '../components/Layout.jsx';
+import { useList } from '../lib/useList.jsx';
 
-const MENU = ['Dashboard', 'Prospek (CRM)', 'Kontrak Kelas', 'Bursa Order', 'Jadwal & Sesi', 'Monitor Presensi', 'Jurnal & Evaluasi'];
 const MODE = { home_visit: 'Home Visit', branch: 'Tatap Muka', online: 'Online' };
 const SESSION_STATUS = {
   scheduled: ['Terjadwal', 'neutral'],
@@ -28,22 +29,6 @@ const longDate = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numer
 // Tanggal lokal dalam format YYYY-MM-DD.
 const today = () => new Intl.DateTimeFormat('en-CA').format(new Date());
 
-// Setiap sumber data dimuat terpisah: satu service mati tidak mengosongkan seluruh dashboard.
-function useList(path) {
-  const [state, setState] = useState({ loading: true, items: [], more: false, error: '' });
-  useEffect(() => {
-    let alive = true;
-    setState({ loading: true, items: [], more: false, error: '' });
-    api(path)
-      .then((res) => alive && setState({ loading: false, items: res.items || res.data || [], more: Boolean(res.next_cursor), error: '' }))
-      .catch((err) => alive && setState({ loading: false, items: [], more: false, error: err.message }));
-    return () => {
-      alive = false;
-    };
-  }, [path]);
-  return state;
-}
-
 const count = (list, n = list.items.length) => (list.loading || list.error ? '–' : `${n}${list.more ? '+' : ''}`);
 
 function Status({ list, empty }) {
@@ -53,19 +38,34 @@ function Status({ list, empty }) {
   return null;
 }
 
-function Stat({ title, value, note, tone = 'info' }) {
+function Stat({ title, icon, tone, value, note, to }) {
   return (
-    <div className="card stat">
-      <span>{title}</span>
+    <article className="card stat">
+      <div>
+        <span>{title}</span>
+        <span className={`icon-box ${tone}`}><Icon name={icon} /></span>
+      </div>
       <strong>{value}</strong>
-      <small className={tone}>{note}</small>
+      {to ? <Link to={to}>{note} →</Link> : <small className={tone}>{note}</small>}
+    </article>
+  );
+}
+
+function CardHead({ title, sub, children }) {
+  return (
+    <div className="card-head">
+      <div>
+        <h2>{title}</h2>
+        <p>{sub}</p>
+      </div>
+      {children}
     </div>
   );
 }
 
+const Soon = ({ children, className = 'link' }) => <button className={className} disabled title="Segera hadir">{children}</button>;
+
 export default function Dashboard() {
-  const navigate = useNavigate();
-  const { user } = getSession();
   const [branch, setBranch] = useState('');
   const scope = branch ? `&branch_id=${branch}` : '';
 
@@ -81,132 +81,125 @@ export default function Dashboard() {
   const pending = contracts.items.filter((c) => c.status === 'open' || c.status === 'tentative').length;
   const disputed = byStatus(sessions, 'disputed');
   const pipelineTotal = PIPELINE.reduce((sum, [key]) => sum + byStatus(leads, key), 0);
+  const contractCode = Object.fromEntries(contracts.items.map((c) => [c.id, c.code]));
   const followUps = [
-    [disputed, 'sesi disengketakan', 'Perlu ditinjau hari ini.'],
-    [pending, 'kontrak belum punya tentor tetap', 'Status open atau tentatif.'],
-    [orders.items.length, 'tiket bursa masih terbuka', 'Menunggu penetapan tentor.'],
-    [byStatus(leads, 'new'), 'prospek baru belum dihubungi', 'Segera hubungi orang tua.'],
+    [disputed, 'Sesi Disengketakan', 'Perlu ditinjau hari ini', 'wrong_location', 'danger', 'Buka Monitor'],
+    [pending, 'Kontrak Belum Punya Tentor', 'Status open atau tentatif', 'lock_clock', 'warning', 'Kunci Jadwal'],
+    [orders.items.length, 'Tiket Bursa Terbuka', 'Menunggu penetapan tentor', 'work_outline', 'info', 'Lihat Bursa'],
+    [byStatus(leads, 'new'), 'Prospek Belum Dihubungi', 'Segera hubungi orang tua', 'person_add', 'info', 'Buka CRM', '/prospek'],
   ].filter(([n]) => n > 0);
 
-  async function signOut() {
-    await logout();
-    navigate('/masuk', { replace: true });
-  }
-
   return (
-    <div className="shell">
-      <aside className="sidebar">
-        <div className="wordmark">arkela<i /></div>
-        <nav>
-          {MENU.map((item, i) => (
-            <button key={item} className={i === 0 ? 'active' : ''} disabled={i > 0} title={i > 0 ? 'Segera hadir' : undefined}>
-              {item}
-            </button>
-          ))}
-        </nav>
-        <div className="account">
-          <b>{user.full_name}</b>
-          <span>{user.roles.includes('owner') ? 'Owner' : 'Admin'}</span>
-        </div>
-        <button className="signout" onClick={signOut}>Logout</button>
-      </aside>
-
-      <div className="content">
-        <header>
-          <h1>Dashboard Operasional</h1>
+    <Layout
+      title="Dashboard Operasional"
+      tools={
+        <div className="branch">
+          <Icon name="storefront" size={16} />
           <select value={branch} onChange={(e) => setBranch(e.target.value)} aria-label="Cabang">
             <option value="">Semua Cabang</option>
             {branches.items.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
-          <time>{longDate.format(new Date())}</time>
-        </header>
-
-        <div className="page">
-          <div className="stats">
-            <Stat title="Prospek Baru" value={count(leads, byStatus(leads, 'new'))} note="Belum dihubungi" />
-            <Stat title="Kontrak Terbuka" value={count(contracts, pending)} note="Belum punya tentor / tentatif" tone="warning" />
-            <Stat title="Tiket Bursa Aktif" value={count(orders)} note="Status terbuka" />
-            <Stat title="Sesi Hari Ini" value={count(sessions)} note={`${disputed} sesi disengketakan`} tone={disputed ? 'danger' : 'info'} />
-          </div>
-
-          <div className="row wide">
-            <section className="card">
-              <h3>Ringkasan Sesi &amp; Presensi Hari Ini</h3>
-              <p className="sub">Pantauan sesi berjalan dan laporan masuk.</p>
-              <Status list={sessions} empty="Belum ada sesi hari ini." />
-              {sessions.items.length > 0 && (
-                <div className="scroll">
-                  <table>
-                    <thead><tr><th>Waktu</th><th>Mode</th><th>Tentor</th><th>Siswa</th><th>Status</th></tr></thead>
-                    <tbody>
-                      {sessions.items.map((s) => {
-                        const [label, tone] = SESSION_STATUS[s.status] || [s.status, 'neutral'];
-                        return (
-                          <tr key={s.id}>
-                            <td className="mono">{clock.format(new Date(s.starts_at))}</td>
-                            <td><span className="chip neutral">{MODE[s.mode] || s.mode}</span></td>
-                            <td>{tutorName[s.tutor_id] || '—'}</td>
-                            <td>{s.student_ids?.length || 0} siswa</td>
-                            <td><span className={`chip ${tone}`}>{label}</span></td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-
-            <section className="card">
-              <h3>Perlu Tindak Lanjut</h3>
-              <p className="sub">Prioritas tindakan operasional hari ini.</p>
-              {followUps.length === 0 && <p className="empty">Tidak ada yang tertunda.</p>}
-              <ul className="list">
-                {followUps.map(([n, title, note]) => (
-                  <li key={title}><div><b>{n} {title}</b><span>{note}</span></div></li>
-                ))}
-              </ul>
-            </section>
-          </div>
-
-          <div className="row">
-            <section className="card">
-              <h3>Pipeline Prospek Ringkas</h3>
-              <p className="sub">Distribusi {pipelineTotal} prospek berdasarkan tahapan CRM.</p>
-              <Status list={leads} empty="Belum ada prospek." />
-              {pipelineTotal > 0 && (
-                <>
-                  <div className="bar">
-                    {PIPELINE.map(([key]) => <i key={key} className={key} style={{ flexGrow: byStatus(leads, key) }} />)}
-                  </div>
-                  <div className="legend">
-                    {PIPELINE.map(([key, label]) => (
-                      <div key={key}><span><i className={key} />{label}</span><b>{byStatus(leads, key)}</b></div>
-                    ))}
-                  </div>
-                </>
-              )}
-            </section>
-
-            <section className="card">
-              <h3>Tiket Bursa Order Terbaru</h3>
-              <p className="sub">Kebutuhan tentor yang masih terbuka.</p>
-              <Status list={orders} empty="Tidak ada tiket terbuka." />
-              <ul className="list">
-                {orders.items.slice(0, 5).map((o) => (
-                  <li key={o.id}>
-                    <span className="code">{o.code}</span>
-                    <div>
-                      <b>{[o.district, o.subjects_text].filter(Boolean).join(' · ')}</b>
-                      <span>{[MODE[o.mode] || o.mode, o.level_text].filter(Boolean).join(' · ')}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
         </div>
+      }
+      actions={
+        <>
+          <time className="date-pill"><Icon name="today" size={16} />{longDate.format(new Date())}</time>
+          <Link className="btn primary" to="/prospek" state={{ add: true }}><Icon name="add" />Input Prospek</Link>
+        </>
+      }
+    >
+      <section className="stats" aria-label="Ringkasan KPI">
+        <Stat title="Prospek Baru" icon="person_add" tone="info" value={count(leads, byStatus(leads, 'new'))} note="Lihat CRM" to="/prospek" />
+        <Stat title="Kontrak Terbuka" icon="pending_actions" tone="warning" value={count(contracts, pending)} note="Belum punya tentor / tentatif" />
+        <Stat title="Tiket Bursa Aktif" icon="assignment_ind" tone="primary" value={count(orders)} note="Menunggu penetapan tentor" />
+        <Stat title="Sesi Hari Ini" icon="event_available" tone="danger" value={count(sessions)} note={`${disputed} sesi perlu ditinjau`} />
+      </section>
+
+      <div className="row wide">
+        <section className="card flush">
+          <CardHead title="Ringkasan Sesi & Presensi Hari Ini" sub="Pantauan sesi berjalan, laporan masuk, dan deviasi lokasi.">
+            <Soon>Semua Sesi →</Soon>
+          </CardHead>
+          <div className="scroll">
+            <table>
+              <thead><tr><th>Waktu</th><th>Siswa / Kontrak</th><th>Mode</th><th>Tentor</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody>
+                {sessions.items.map((s) => {
+                  const [label, tone] = SESSION_STATUS[s.status] || [s.status, 'neutral'];
+                  return (
+                    <tr key={s.id}>
+                      <td className="mono">{clock.format(new Date(s.starts_at))}</td>
+                      <td><b>{s.student_ids?.length || 0} siswa</b><span className="mono">{contractCode[s.contract_id]}</span></td>
+                      <td><span className={`tag ${s.mode === 'online' ? 'info' : 'neutral'}`}>{MODE[s.mode] || s.mode}</span></td>
+                      <td>{tutorName[s.tutor_id] || '—'}</td>
+                      <td><span className={`chip ${tone}`}>{label}</span></td>
+                      <td><Soon className="link underline">Tinjau</Soon></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <Status list={sessions} empty="Belum ada sesi hari ini." />
+        </section>
+
+        <section className="card">
+          <CardHead title="Perlu Tindak Lanjut" sub="Prioritas tindakan operasional hari ini.">
+            <span className="chip danger">{followUps.reduce((sum, [n]) => sum + n, 0)} Item</span>
+          </CardHead>
+          {followUps.length === 0 && <p className="empty">Tidak ada yang tertunda.</p>}
+          <ul className="follow">
+            {followUps.map(([n, title, note, icon, tone, action, to]) => (
+              <li key={title}>
+                <span className={`icon-box ${tone}`}><Icon name={icon} /></span>
+                <div><b>{n} {title}</b><span>{note}</span></div>
+                {to ? <Link className="btn small" to={to}>{action}</Link> : <Soon className="btn small">{action}</Soon>}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
-    </div>
+
+      <div className="row">
+        <section className="card">
+          <CardHead title="Pipeline Prospek Ringkas" sub={`Distribusi ${pipelineTotal} prospek aktif berdasarkan tahapan CRM.`}>
+            <Link className="link" to="/prospek">Detail CRM →</Link>
+          </CardHead>
+          <Status list={leads} empty="Belum ada prospek." />
+          <div className="bar">
+            {PIPELINE.map(([key]) => byStatus(leads, key) > 0 && <i key={key} className={key} style={{ flexGrow: byStatus(leads, key) }}>{byStatus(leads, key)}</i>)}
+          </div>
+          <div className="legend">
+            {PIPELINE.filter(([key]) => key !== 'negotiation' || byStatus(leads, key) > 0).map(([key, label]) => (
+              <div key={key}>
+                <span><i className={key} />{label}</span>
+                <b>{byStatus(leads, key)} <small>({pipelineTotal ? Math.round((byStatus(leads, key) / pipelineTotal) * 100) : 0}%)</small></b>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="card">
+          <CardHead title="Status Tiket Bursa Order Terbaru" sub="Lowongan kebutuhan tentor yang siap ditinjau dan ditetapkan.">
+            <Soon>Lihat Bursa →</Soon>
+          </CardHead>
+          <Status list={orders} empty="Tidak ada tiket terbuka." />
+          {orders.items.length > 0 && (
+            <ul className="orders">
+              {orders.items.slice(0, 3).map((o) => (
+                <li key={o.id}>
+                  <span className="code">{o.code}</span>
+                  <div>
+                    <b>{[o.district, o.subjects_text].filter(Boolean).join(' · ')}</b>
+                    <span>{[MODE[o.mode] || o.mode, o.level_text].filter(Boolean).join(' · ')}</span>
+                  </div>
+                  <Soon className="btn small">Tetapkan</Soon>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </Layout>
   );
 }
