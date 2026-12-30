@@ -94,8 +94,8 @@ async function insertAnomalyReview(client, values) {
 
 async function updateRunStatus(client, sessionId, fromStatus, toStatus, reportedAt = null) {
   const { rows } = await client.query(
-    `UPDATE session_runs SET status = $3,
-       reported_at = CASE WHEN $3 = 'reported' THEN COALESCE($4, reported_at) ELSE reported_at END
+    `UPDATE session_runs SET status = $3::text,
+       reported_at = CASE WHEN $3::text = 'reported' THEN COALESCE($4::timestamptz, reported_at) ELSE reported_at END
       WHERE session_id = $1 AND status = $2 RETURNING *`, [sessionId, fromStatus, toStatus, reportedAt],
   );
   return rows[0] || null;

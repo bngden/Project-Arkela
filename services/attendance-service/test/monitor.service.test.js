@@ -131,3 +131,11 @@ test('ATT-08 memfilter skor di bawah 3, cakupan cabang, dan paginasi', async () 
     assert.equal(result.items[0].photo_urls[0], `signed:tenants/${tenantId}/reports/a.jpg:900`);
   } finally { restore(); }
 });
+
+test('ATT-07 memberi tipe eksplisit pada status tinjauan yang dipakai dua kali', async () => {
+  const { updateRunStatus } = require('../src/modules/monitor/monitor.repository');
+  let sql;
+  await updateRunStatus({ query: async (text) => { sql = text; return { rows: [] }; } }, 'id', 'reported', 'disputed');
+  assert.match(sql, /status = \$3::text,/);
+  assert.match(sql, /WHEN \$3::text = 'reported'/);
+});

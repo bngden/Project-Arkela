@@ -18,3 +18,8 @@
 
 - Klien S3-compatible tetap berada di `services/attendance-service/src/integrations/storage.js` sesuai lingkup ATT-16. Modul menyediakan upload selfie dan signed URL dengan TTL maksimal 15 menit. Implementasi memakai presigned request SigV4 dan API `fetch` Node, tanpa dependensi S3 tambahan.
 - Bila kelak service lain membutuhkan perilaku yang sama, pemindahan atau ekstraksi ke `@arkela/common` perlu dibahas sebagai perubahan fondasi terpisah. Saat ini integrasi tidak dipindah ke packages.
+
+## Temuan uji alur dari UI (30 Des 2026)
+
+- **Usulan fondasi:** bucket object storage (`S3_BUCKET`, bawaan `arkela`) tidak dibuat oleh `docker-compose.yml` maupun skrip setup, sehingga check-in gagal 500 di lingkungan baru. Usul: buat bucket otomatis saat infra dinyalakan.
+- `GET /api/v1/attendances/reports` hanya mengembalikan skor di bawah `score_below` (bawaan 3, maks. 5). Layar Jurnal butuh semua laporan; perlu cara meminta tanpa saringan skor.

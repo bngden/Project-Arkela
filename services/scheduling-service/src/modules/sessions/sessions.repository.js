@@ -32,7 +32,8 @@ async function listSessions(client, filters) {
 }
 
 async function findSession(client, id, { forUpdate = false } = {}) {
-  const lock = forUpdate ? ' FOR UPDATE' : '';
+  // OF s: PostgreSQL menolak FOR UPDATE pada sisi nullable LEFT JOIN.
+  const lock = forUpdate ? ' FOR UPDATE OF s' : '';
   const { rows } = await client.query(
     `SELECT s.*, c.family_id,
             CASE WHEN s.reference_point IS NULL THEN NULL
@@ -65,7 +66,7 @@ async function insertStatusHistory(client, values) {
 
 async function updateSessionStatus(client, id, status, reason = null) {
   const { rows } = await client.query(
-    `UPDATE sessions SET status = $2, cancel_reason = CASE WHEN $2 = 'cancelled' THEN $3 ELSE cancel_reason END,
+    `UPDATE sessions SET status = $2::text, cancel_reason = CASE WHEN $2::text = 'cancelled' THEN $3::text ELSE cancel_reason END,
             updated_at = now() WHERE id = $1 RETURNING *`, [id, status, reason],
   );
   return rows[0] || null;
