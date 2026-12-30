@@ -84,7 +84,9 @@ export default function Design({ route, onLive }) {
       const { label, icon, handled } = event.data;
       if (icon === 'logout' || /^(logout|keluar( dari akun)?)$/i.test(label)) {
         if (getSession()) await logout();
-        navigate('/layar');
+        // Kembali ke halaman masuk bagian aplikasi yang sedang dibuka.
+        const app = ['konsol', 'tentor', 'keluarga', 'belajar'].find((name) => route === `/${name}` || route.startsWith(`/${name}/`));
+        navigate(app ? `/${app}/masuk` : '/masuk', { replace: true });
         return;
       }
       const target = targetOf(route, event.data, hasRole('owner'));

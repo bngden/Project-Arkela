@@ -1,5 +1,6 @@
 import { bind, byText, fill, listOf, repeated, rupiah, setText, tanggal, waktu } from './dom.jsx';
 import { jam, MODE, SESI } from './data.jsx';
+import { logout } from '../lib/api.jsx';
 import { ubahKetersediaan } from './ketersediaan.jsx';
 
 const CATEGORY = [['schedule', 'Jadwal'], ['tutor', 'Tentor'], ['billing', 'Honor'], ['academic', 'Akademik'], ['technical', 'Teknis'], ['other', 'Lainnya']];
@@ -219,7 +220,7 @@ export async function akun(doc, { api, navigate }) {
   if (count) count.hidden = true;
   const bank = doc.querySelector('section[aria-label="Rekening Penerima Honor"]');
   fill(bank, 'Rekening Penerima Honor', `${p.bank_name || 'Bank belum diisi'} · ${p.bank_account_masked || '—'}`, `a.n. ${p.full_name}`, 'Perubahan rekening dilakukan lewat Admin.');
-  bind(byText(doc, 'button', 'Keluar'), () => navigate('/tentor/masuk'));
+  bind(byText(doc, 'button', 'Keluar'), async () => { await logout(); navigate('/tentor/masuk', { replace: true }); });
 }
 
 export async function sesi(doc, { api, navigate, form, toast }) {

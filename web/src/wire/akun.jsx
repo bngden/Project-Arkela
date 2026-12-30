@@ -18,7 +18,7 @@ export default async function wireAkun(doc, { api, navigate }) {
   setText(profile.querySelector('p'), me.email || me.phone || '—');
   const tenant = byText(profile, 'span', 'slug:');
   if (tenant) tenant.textContent = `${site?.tenant?.name || site?.name || 'Lembaga'} (slug: ${TENANT_SLUG})`;
-  bind(byText(profile, 'button', 'Logout'), async () => { await logout(); navigate('/layar'); });
+  bind(byText(profile, 'button', 'Logout'), async () => { await logout(); navigate('/masuk', { replace: true }); });
 
   const scope = doc.querySelector('section[aria-label="Peran, Izin dan Cakupan Cabang"]');
   const endpoint = byText(scope, 'span', 'GET /');
