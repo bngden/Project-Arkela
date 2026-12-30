@@ -15,7 +15,7 @@
   "scripts": {
     "setup": "npm install && npm run keys:generate && node -e \"require('fs').existsSync('.env')||require('fs').copyFileSync('.env.example','.env')\"",
     "keys:generate": "node scripts/generate-keys.js",
-    "infra:up": "docker compose up -d postgres rabbitmq redis minio minio-init",
+    "infra:up": "docker compose up -d postgres rabbitmq redis minio minio-init gotenberg",
     "infra:down": "docker compose down",
     "migrate": "node scripts/migrate.js all",
     "seed": "node scripts/seed-dev.js",
