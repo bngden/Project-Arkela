@@ -4,6 +4,7 @@ const { EVENTS, ROLES, assertTransition } = require('@arkela/contracts');
 const { AppError, errors, uuidv7, enqueueEvent } = require('@arkela/common');
 const contractsRepo = require('../contracts/contracts.repository');
 const repo = require('./trials.repository');
+const { familyPayload } = require('../leads/family-payload');
 
 function requireTenant(tenantId) {
   if (!tenantId) throw errors.badRequest('Konteks tenant tidak ditemukan.');
@@ -85,16 +86,7 @@ async function createTrial(deps, { tenantId, requestId, input, createdBy, branch
   if (tutor.id && tutor.id !== input.tutor_id) throw new AppError('SERVICE_UNAVAILABLE', 'Data tentor dari Master Data tidak valid.');
   if (tutor.status !== 'approved') throw errors.badRequest('Tentor harus berstatus approved untuk dijadwalkan.');
 
-  const familyResponse = await deps.internal.post('masterdata', '/internal/families-with-students', {
-    lead_id: lead.id,
-    parent_name: lead.parent_name,
-    phone: lead.phone,
-    email: lead.email,
-    branch_id: branchId,
-    student_name: lead.student_name,
-    level_text: lead.level_text,
-    subjects_text: lead.subjects_text,
-  }, { tenantId, requestId });
+  const familyResponse = await deps.internal.post('masterdata', '/internal/families-with-students', familyPayload(lead), { tenantId, requestId });
   const { familyId, studentIds } = parseFamily(familyResponse);
   const packageSubjects = learningPackage.subject_ids || (learningPackage.subjects || []).map((subject) => subject.subject_id || subject.id);
   const subjectIds = input.subject_ids || packageSubjects;
