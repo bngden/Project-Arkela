@@ -7,8 +7,6 @@ export default async function wireCabangAdmin(doc, { api, toast }) {
   const cards = repeated(list, 'Cabang Jakarta Selatan', 'Cabang Depok');
   const title = doc.querySelector('#rooms-panel-title');
   const tbody = doc.querySelector('#rooms-table-body');
-  // Server belum menyediakan daftar ruangan; hanya penambahan yang bisa dilakukan.
-  const added = [];
   const sample = tbody.querySelector('tr').cloneNode(true);
   const nameInput = doc.querySelector('#room-name');
   const capInput = doc.querySelector('#room-cap');
@@ -17,9 +15,16 @@ export default async function wireCabangAdmin(doc, { api, toast }) {
   if (facilities) facilities.style.display = 'none';
   let selected = null;
 
-  function renderRooms() {
-    const mine = added.filter((r) => r.branch === selected.id);
-    if (!mine.length) return emptyRow(tbody, 4, 'Daftar ruangan belum bisa ditampilkan: server belum menyediakannya. Ruangan yang ditambahkan sekarang akan muncul di sini.');
+  async function renderRooms() {
+    const branch = selected;
+    let mine;
+    try {
+      mine = listOf(await api(`/api/v1/branches/${branch.id}/rooms`));
+    } catch (err) {
+      return emptyRow(tbody, 4, err.message);
+    }
+    if (branch !== selected) return undefined;
+    if (!mine.length) return emptyRow(tbody, 4, 'Belum ada ruangan di cabang ini.');
     return tbody.replaceChildren(...mine.map((r) => {
       const tr = sample.cloneNode(true);
       const cells = tr.querySelectorAll('td');
@@ -58,7 +63,6 @@ export default async function wireCabangAdmin(doc, { api, toast }) {
     try {
       const capacity = Number(capInput.value) || 1;
       await api(`/api/v1/branches/${selected.id}/rooms`, { method: 'POST', body: { name, capacity } });
-      added.push({ branch: selected.id, name, capacity });
       nameInput.value = '';
       toast('Ruangan ditambahkan.');
       renderRooms();

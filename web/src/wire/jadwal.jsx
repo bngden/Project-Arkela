@@ -1,5 +1,6 @@
 import { badge, bind, byText, listOf, setOptions, setText } from './dom.jsx';
 import { directory, emptyRow, jam, MODE, rentang, SESI } from './data.jsx';
+import { daftarPengajuan, kartuPengajuan } from './pengajuan.jsx';
 
 export default async function wireJadwal(doc, { api, form, toast, reload }) {
   const day = 86400000;
@@ -25,14 +26,12 @@ export default async function wireJadwal(doc, { api, form, toast, reload }) {
   setText(byText(doc, 'span', 'Minggu 50'), '7 hari lalu – 45 hari ke depan');
   bind(byText(doc, 'button', 'Kalender'), () => toast('Tampilan kalender belum tersambung; gunakan daftar.'));
 
-  // Server belum menyediakan daftar pengajuan pindah jadwal.
   const queue = doc.querySelector('#reschedule-queue-card');
   queue.querySelectorAll('article, p').forEach((el) => el.remove());
-  setText(doc.querySelector('#queue-count-text'), '—');
-  const note = doc.createElement('p');
-  note.className = 'p-3 text-[12px] text-text-secondary';
-  note.textContent = 'Antrean pengajuan belum bisa ditampilkan: server belum menyediakan daftarnya.';
-  queue.append(note);
+  const requests = await daftarPengajuan(api, 'pending');
+  setText(doc.querySelector('#queue-count-text'), String(requests.length));
+  queue.append(...requests.map((r) => kartuPengajuan(doc, r, { api, form, toast, reload, dir })));
+  if (!requests.length) queue.append(Object.assign(doc.createElement('p'), { textContent: 'Tidak ada pengajuan yang menunggu.', className: 'p-3 text-[12px] text-text-secondary' }));
 
   let selected;
   function show(s) {

@@ -87,20 +87,21 @@ export default async function wireAkademikAdmin(doc, { api, form, toast, reload 
     return row;
   }), 'Belum ada jenjang.');
 
-  // Server hanya menerima penambahan libur; daftarnya belum bisa dibaca.
   const holidays = doc.querySelector('#panel-libur');
   const entries = repeated(holidays, 'Tahun Baru', 'Cuti Bersama');
-  const added = [];
   // Libur seluruh lembaga hanya boleh dibuat Owner; Admin harus memilih cabangnya.
   const branches = listOf(await api('/api/v1/branches'));
   const owner = hasRole('owner');
   const branchName = (id) => branches.find((b) => b.id === id)?.name || 'Semua Cabang';
-  const showHolidays = () => entries?.set(added.map((h) => {
-    const row = entries.template.cloneNode(true);
-    fill(row, h.name, `${tanggal(h.date)} · ${branchName(h.branch_id)}`, 'Baru ditambahkan');
-    return row;
-  }), 'Daftar hari libur belum bisa ditampilkan: server belum menyediakannya.');
-  showHolidays();
+  const showHolidays = async () => {
+    const items = listOf(await api('/api/v1/holidays'));
+    entries?.set(items.map((h) => {
+      const row = entries.template.cloneNode(true);
+      fill(row, h.name, `${tanggal(h.date)} · ${branchName(h.branch_id)}`, ' ');
+      return row;
+    }), 'Belum ada hari libur.');
+  };
+  await showHolidays();
   bind(byText(holidays, 'button', 'Tambah Hari Libur'), () => form({
     title: 'Tambah Hari Libur',
     fields: [
@@ -111,8 +112,7 @@ export default async function wireAkademikAdmin(doc, { api, form, toast, reload 
     onSubmit: async (v) => {
       const body = { date: v.date, name: v.name, ...(v.branch_id && { branch_id: v.branch_id }) };
       await api('/api/v1/holidays', { method: 'POST', body });
-      added.push(body);
-      showHolidays();
+      await showHolidays();
       toast('Hari libur ditambahkan.');
     },
   }));

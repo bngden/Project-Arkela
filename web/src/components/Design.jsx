@@ -13,7 +13,8 @@ export default function Design({ route, onLive }) {
   const [form, setForm] = useState(null);
   const [version, setVersion] = useState(0);
   const [status, setStatus] = useState('');
-  const wired = WIRED[route] && hasRole(...WIRED[route].roles) ? WIRED[route] : null;
+  // Layar tanpa daftar peran bersifat publik.
+  const wired = WIRED[route] && (!WIRED[route].roles || hasRole(...WIRED[route].roles)) ? WIRED[route] : null;
 
   async function onLoad() {
     if (!wired) return;

@@ -5,6 +5,10 @@ const STATUS = { trial: ['Trial', 'info'], active: ['Active', 'success'], past_d
 const PLAN = (code) => code.charAt(0).toUpperCase() + code.slice(1);
 
 export async function wireKonsolDasbor(doc, { api, navigate }) {
+  // Grafik pertumbuhan, komposisi paket, dan kesehatan layanan berisi contoh; server belum menyediakannya.
+  const [, growth, health] = doc.querySelector('main').querySelectorAll(':scope section');
+  if (growth) growth.style.display = 'none';
+  if (health?.firstElementChild?.textContent.includes('Health Matrix')) health.firstElementChild.style.display = 'none';
   const tenants = listOf(await api('/platform/api/v1/tenants?limit=100'));
   const of = (status) => tenants.filter((t) => t.status === status);
   const metrics = doc.querySelector('section[aria-label="Ringkasan metrik platform"]');
@@ -156,4 +160,43 @@ export async function wireKonsolPaket(doc, { api, form, toast }) {
   const sample = byText(doc, 'span', 'Harga dan batas');
   if (sample) sample.textContent = 'Harga dan batas pada kartu masih contoh desain.';
   bind(byText(doc, 'button', 'Buat Paket Baru'), () => save('Buat Paket Baru', ''));
+}
+
+const TAGIHAN_STATUS = { draft: 'Draf', issued: 'Terbit', paid: 'Lunas', overdue: 'Jatuh tempo', void: 'Batal' };
+
+export async function wireKonsolInvoice(doc, { api, toast, reload }) {
+  const items = listOf(await api('/platform/api/v1/subscription-invoices'));
+  // Ringkasan, saringan, dan panel bukti transfer berisi contoh; server belum menyediakan datanya.
+  ['Ringkasan tagihan langganan', 'Filter daftar tagihan'].forEach((name) => {
+    const el = doc.querySelector(`section[aria-label="${name}"]`);
+    if (el) el.style.display = 'none';
+  });
+  const body = doc.querySelector('#invoice-table-body');
+  const table = body.closest('table');
+  const card = table.parentElement.parentElement;
+  [...card.parentElement.children].forEach((el) => { if (el !== card) el.style.display = 'none'; });
+  setText(card.querySelector('h2 + span'), `${items.length} ditampilkan`);
+  setText(byText(card, 'span', 'Klik Tinjau'), 'Tandai lunas setelah transfer diverifikasi.');
+  body.replaceChildren(...items.map((i) => {
+    const row = doc.createElement('tr');
+    [`${i.number} · ${i.tenant_name}`, `${i.period_start} s.d. ${i.period_end} · tempo ${i.due_date}`, `Rp ${i.amount.toLocaleString('id-ID')}`, '—', TAGIHAN_STATUS[i.status] || i.status]
+      .forEach((text) => Object.assign(row.insertCell(), { textContent: text, className: 'py-3 px-4' }));
+    const action = row.insertCell();
+    if (['issued', 'overdue'].includes(i.status)) {
+      const button = Object.assign(doc.createElement('button'), { type: 'button', textContent: 'Tandai Lunas', className: 'px-3 py-1.5 rounded-md bg-indigo-arkela text-on-indigo-arkela text-[12px]' });
+      bind(button, async () => {
+        if (!doc.defaultView.confirm(`Tandai ${i.number} lunas?`)) return;
+        try {
+          await api(`/platform/api/v1/subscription-invoices/${i.id}/mark-paid`, { method: 'POST' });
+          toast('Tagihan ditandai lunas.');
+          reload();
+        } catch (err) {
+          toast(err.message);
+        }
+      });
+      action.append(button);
+    }
+    return row;
+  }));
+  if (!items.length) Object.assign(body.insertRow().insertCell(), { colSpan: 6, textContent: 'Belum ada tagihan langganan.', className: 'py-4 px-4' });
 }

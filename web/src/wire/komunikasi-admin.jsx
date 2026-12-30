@@ -30,15 +30,20 @@ export default async function wireKomunikasiAdmin(doc, { api, form, toast, reloa
   if (followUp) bind(followUp, () => navigate('/admin/jadwal'));
   let selected;
 
-  const renderThread = () => {
-    const own = sent.get(selected.id) || [];
-    const note = doc.createElement('p');
-    note.textContent = 'Riwayat pesan belum bisa ditampilkan: server belum menyediakannya.';
-    bubbles.replaceChildren(note, ...own.map((m) => {
-      const p = doc.createElement('p');
-      p.textContent = `Anda · ${waktu(m.at)} — ${m.body}`;
-      return p;
-    }));
+  const renderThread = async () => {
+    const ticket = selected;
+    let rows;
+    try {
+      rows = listOf(await api(`/api/v1/tickets/${ticket.id}/messages`)).map((m) => {
+        const p = doc.createElement('p');
+        p.textContent = `${m.mine ? 'Anda' : 'Lawan bicara'} · ${waktu(m.created_at)} — ${m.body}`;
+        return p;
+      });
+    } catch (err) {
+      rows = [Object.assign(doc.createElement('p'), { textContent: err.message })];
+    }
+    if (ticket !== selected) return;
+    bubbles.replaceChildren(...(rows.length ? rows : [Object.assign(doc.createElement('p'), { textContent: 'Belum ada pesan.' })]));
   };
   function show(t) {
     selected = t;
@@ -65,7 +70,6 @@ export default async function wireKomunikasiAdmin(doc, { api, form, toast, reloa
     if (!selected || !body) return toast('Tulis balasan terlebih dahulu.');
     try {
       await api(`/api/v1/tickets/${selected.id}/messages`, { method: 'POST', body: { body } });
-      sent.set(selected.id, [...(sent.get(selected.id) || []), { body, at: new Date().toISOString() }]);
       reply.value = '';
       renderThread();
       toast('Balasan terkirim.');
@@ -126,8 +130,43 @@ export default async function wireKomunikasiAdmin(doc, { api, form, toast, reloa
   doc.querySelectorAll('#panel-broadcast span, section[aria-label="Pratinjau Tab Lainnya"] p').forEach((el) => {
     if (!el.children.length && /\d{1,3}\.\d{3} \/|Kuota WA/.test(el.textContent)) el.textContent = 'Kuota WA belum tersedia dari server';
   });
-  ['Buat Siaran Baru', 'Ekspor XLSX', 'Ekspor PDF'].forEach((name) => {
-    const button = byText(doc, 'button', name);
-    if (button) bind(button, () => toast('Belum disambungkan ke server.'));
+  // Hanya templat WhatsApp tanpa isian yang bisa disiarkan dari layar ini.
+  bind(byText(doc, 'button', 'Buat Siaran Baru'), async () => {
+    const families = listOf(await api('/api/v1/families?limit=100'));
+    const recipients = [...new Set(families.filter((f) => f.wa_opt_in && f.primary_phone).map((f) => f.primary_phone))];
+    form({
+      title: 'Buat Siaran Baru',
+      note: `Akan dikirim lewat WhatsApp ke ${recipients.length} keluarga yang menyetujui pesan.`,
+      submit: `Kirim ke ${recipients.length} nomor`,
+      fields: [
+        { name: 'template_code', label: 'Pesan', type: 'select', options: [['N-11', 'Jadwal sesi telah berubah.'], ['N-12', 'Sesi telah dibatalkan.']] },
+      ],
+      onSubmit: async (v) => {
+        if (!recipients.length) return toast('Tidak ada penerima.');
+        await api('/api/v1/broadcasts', { method: 'POST', idempotent: true, body: { template_code: v.template_code, category: 'utility', segment: { recipients } } });
+        toast('Siaran masuk antrean kirim.');
+        return undefined;
+      },
+    });
   });
+
+  [['Ekspor XLSX', 'xlsx'], ['Ekspor PDF', 'pdf']].forEach(([name, format]) => bind(byText(doc, 'button', name), () => form({
+    title: name,
+    submit: 'Buat berkas',
+    fields: [
+      { name: 'report_type', label: 'Laporan', type: 'select', options: [['operational', 'Operasional'], ['revenue', 'Pendapatan'], ['payroll', 'Payroll'], ['quota', 'Kuota']] },
+      { name: 'period', label: 'Periode (TTTT-BB)', required: true, value: new Date().toISOString().slice(0, 7) },
+    ],
+    onSubmit: async (v) => {
+      let job = await api('/api/v1/reports/exports', { method: 'POST', body: { ...v, format } });
+      for (let i = 0; i < 15 && !['done', 'failed'].includes(job.status); i += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        job = await api(`/api/v1/reports/exports/${job.id}`);
+      }
+      if (job.status !== 'done' || !job.url) return toast(job.status === 'failed' ? 'Pembuatan berkas gagal.' : 'Berkas belum selesai; coba lagi sebentar.');
+      doc.defaultView.parent.open(job.url, '_blank', 'noopener');
+      toast('Berkas siap diunduh.');
+      return undefined;
+    },
+  })));
 }

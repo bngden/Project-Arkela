@@ -66,6 +66,8 @@ createRoot(document.getElementById('root')).render(
     <Routes>
       <Route path="/masuk" element={<Login />} />
       <Route path="/masuk/tautan" element={<MagicLink />} />
+      {/* Alamat yang dikirim server lewat WhatsApp. */}
+      <Route path="/auth/magic-link" element={<MagicLink />} />
       <Route path="/konsol/masuk" element={<PlatformLogin />} />
       <Route path="/tentor/masuk" element={<PortalLogin />} />
       <Route path="/layar" element={<Index groups={groups} />} />

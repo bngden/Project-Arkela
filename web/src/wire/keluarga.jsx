@@ -1,4 +1,7 @@
-import { bind, byText, fill, listOf, rupiah, setText, tanggal } from './dom.jsx';
+import { bind, byText, fill, HARI, listOf, rupiah, setText, tanggal } from './dom.jsx';
+import { jam, MODE, SESI } from './data.jsx';
+import { logout } from '../lib/api.jsx';
+import { daftarPengajuan, STATUS, uraian } from './pengajuan.jsx';
 
 const HADIR = { present: 'Hadir', sick: 'Sakit', permitted: 'Izin', absent: 'Alpa' };
 
@@ -72,7 +75,7 @@ const bayar = async (api, toast, invoice) => {
   }
 };
 
-export async function beranda(doc, { api, navigate, toast }) {
+export async function beranda(doc, { api, navigate, toast, form }) {
   let data;
   try {
     data = await household(api);
@@ -86,8 +89,7 @@ export async function beranda(doc, { api, navigate, toast }) {
   const badge = doc.querySelector('header a span:not([aria-hidden])');
   if (badge) badge.hidden = true;
 
-  // Server belum menyediakan jadwal untuk orang tua.
-  doc.querySelector('section[aria-label="Sesi Berikutnya"]').replaceChildren(note(doc, 'Jadwal sesi belum bisa ditampilkan untuk orang tua: server belum menyediakannya.'));
+  await sesiBerikutnya(doc, { api, navigate, toast, form });
 
   // Kontrak diketahui dari tagihan; kuota dibaca per kontrak dan siswa.
   const details = await Promise.all(invoices.map((i) => api(`/api/v1/invoices/${i.id}`).catch(() => null)));
@@ -148,4 +150,201 @@ export async function tagihan(doc, { api, toast }) {
 
   history.replaceChildren(...paid.map((i) => note(doc, `${i.number} · ${rupiah(i.total)} · Lunas`)));
   if (!paid.length) history.replaceChildren(note(doc, 'Belum ada pembayaran lunas.'));
+}
+
+let dipilih; // sesi yang dibuka dari kalender
+const MIN_AJUKAN = 2 * 3600000; // server menolak pengajuan kurang dari 2 jam sebelum sesi
+
+const hari = (value) => new Date(value).toLocaleDateString('sv-SE'); // YYYY-MM-DD waktu setempat
+const panjang = (date) => new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+
+// Sesi milik keluarga, nama anak, dan kode kontraknya.
+async function jadwalKeluarga(api) {
+  const at = (days) => new Date(Date.now() + days * 86400000).toISOString();
+  const [family, sessions] = await Promise.all([
+    api('/api/v1/families/me'),
+    api(`/api/v1/sessions?limit=100&from=${at(-45)}&to=${at(60)}`).then(listOf),
+  ]);
+  const ids = [...new Set(sessions.map((s) => s.contract_id))];
+  const contracts = (await Promise.all(ids.map((id) => api(`/api/v1/contracts/${id}`).catch(() => null)))).filter(Boolean);
+  const names = (s) => (family.students || []).filter((c) => s.student_ids?.includes(c.id)).map((c) => c.full_name).join(', ') || 'Sesi les';
+  const code = (s) => contracts.find((c) => c.id === s.contract_id)?.code || '';
+  return { family, sessions, contracts, names, code };
+}
+
+async function ajukan({ api, form, toast }, session) {
+  if (Date.parse(session.starts_at) - Date.now() < MIN_AJUKAN) return toast('Pengajuan paling lambat 2 jam sebelum sesi dimulai.');
+  form({
+    title: 'Ajukan reschedule atau izin',
+    submit: 'Kirim pengajuan',
+    fields: [
+      { name: 'type', label: 'Jenis', type: 'select', options: [['reschedule', 'Pindah jadwal'], ['leave', 'Izin tidak hadir']] },
+      { name: 'proposed_date', label: 'Usulan tanggal', type: 'date', show: (v) => v.type === 'reschedule' },
+      { name: 'proposed_time', label: 'Usulan jam', type: 'time', show: (v) => v.type === 'reschedule' },
+      { name: 'reason', label: 'Alasan', type: 'textarea', required: true },
+    ],
+    onSubmit: async (v) => {
+      const body = { session_id: session.id, type: v.type, reason: v.reason };
+      if (v.type === 'reschedule' && v.proposed_date && v.proposed_time) body.proposed_starts_at = new Date(`${v.proposed_date}T${v.proposed_time}`).toISOString();
+      await api('/api/v1/reschedule-requests', { method: 'POST', body });
+      toast('Pengajuan terkirim ke admin.');
+    },
+  });
+}
+
+// Deret tujuh hari (minggu berjalan) dan daftar sesi pada hari yang dipilih.
+export function kalender(doc, { sessions, list, heading, label, open }) {
+  const strip = doc.querySelector('section[aria-label="Pilih Tanggal"]');
+  const link = list.querySelector('a, button').cloneNode(true);
+  const days = [...strip.querySelectorAll('button')];
+  const [onClass, offClass] = [days[0].className, days[1].className];
+  const monday = new Date();
+  monday.setHours(12, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const show = (date, button) => {
+    days.forEach((b) => { b.className = b === button ? onClass : offClass; });
+    setText(heading, panjang(date));
+    const today = sessions.filter((x) => hari(x.starts_at) === hari(date)).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+    list.replaceChildren(...today.map((x) => {
+      const card = link.cloneNode(true);
+      fill(card, jam(x.starts_at), jam(x.ends_at), label(x), MODE[x.mode] || x.mode, '·', SESI[x.status]?.[0] || x.status, '›');
+      bind(card, () => open(x));
+      return card;
+    }));
+    if (!today.length) list.append(note(doc, 'Tidak ada sesi pada tanggal ini.'));
+  };
+  days.forEach((button, i) => {
+    const date = new Date(monday.getTime() + i * 86400000);
+    const [name, number, dot] = button.querySelectorAll('span');
+    setText(name, HARI[date.getDay()]);
+    setText(number, String(date.getDate()));
+    if (dot) dot.style.visibility = sessions.some((x) => hari(x.starts_at) === hari(date)) ? 'visible' : 'hidden';
+    bind(button, () => show(date, button));
+  });
+  const todayIndex = (new Date().getDay() + 6) % 7;
+  show(new Date(monday.getTime() + todayIndex * 86400000), days[todayIndex]);
+}
+
+export async function jadwal(doc, context) {
+  const { api, navigate, toast } = context;
+  const { sessions, contracts, names, code } = await jadwalKeluarga(api);
+  setText(doc.querySelector('#child-label'), 'Semua anak');
+
+  kalender(doc, {
+    sessions,
+    list: doc.querySelector('section[aria-label="Daftar Agenda Sesi"]'),
+    heading: doc.querySelector('#day-heading'),
+    label: (x) => `${names(x)} · ${code(x)}`,
+    open: (x) => { dipilih = x.id; navigate('/keluarga/sesi'); },
+  });
+
+  const paket = doc.querySelector('#panel-kontrak');
+  setText(paket.querySelector('h2'), `Kontrak (${contracts.length})`);
+  const holder = paket.querySelector('section');
+  const row = holder.firstElementChild.cloneNode(true);
+  holder.replaceChildren(...contracts.map((c) => {
+    const card = row.cloneNode(true);
+    const own = sessions.find((s) => s.contract_id === c.id);
+    fill(card, own ? names(own) : 'Kontrak les', `${MODE[c.mode] || c.mode} · ${c.session_duration_min} menit`, c.code, String(c.quota_total), 'sesi per paket');
+    return card;
+  }));
+  if (!contracts.length) holder.append(note(doc, 'Belum ada kontrak dengan jadwal.'));
+
+  const riwayat = doc.querySelector('#panel-reschedule');
+  const mine = await daftarPengajuan(api);
+  riwayat.querySelector('section').replaceChildren(...(mine.length ? mine.map((r) => note(doc, `${uraian(r)} — ${STATUS[r.status]}. Alasan: ${r.reason}`)) : [note(doc, 'Belum ada pengajuan.')]));
+  bind(byText(riwayat, 'button', 'Ajukan baru'), () => {
+    const next = sessions.filter((s) => s.status === 'scheduled' && Date.parse(s.starts_at) - Date.now() >= MIN_AJUKAN)
+      .sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
+    if (!next) return toast('Tidak ada sesi terjadwal yang bisa diajukan.');
+    ajukan(context, next);
+  });
+}
+
+export async function sesi(doc, context) {
+  const { api } = context;
+  const { sessions, names, code } = await jadwalKeluarga(api);
+  const session = sessions.find((s) => s.id === dipilih)
+    || sessions.filter((s) => ['scheduled', 'ongoing'].includes(s.status) && Date.parse(s.ends_at) >= Date.now()).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0]
+    || sessions.at(-1);
+  const main = doc.querySelector('main');
+  const footer = doc.querySelector('footer');
+  if (!session) {
+    main.replaceChildren(note(doc, 'Belum ada sesi.'));
+    if (footer) footer.style.display = 'none';
+    return;
+  }
+  const summary = main.querySelector('section[aria-label="Ringkasan Sesi"]');
+  fill(summary, SESI[session.status]?.[0] || session.status, '·', MODE[session.mode] || session.mode, names(session), `${tanggal(session.starts_at)} · ${jam(session.starts_at)}–${jam(session.ends_at)}`);
+  const detail = main.querySelector('section[aria-label="Rincian Sesi"]');
+  const [location, tutor, duration] = detail.children;
+  location.querySelector('span').textContent = 'Kontrak';
+  location.querySelector('span:last-child').textContent = code(session) || '—';
+  tutor.style.display = 'none'; // nama tentor tidak disediakan server untuk akun orang tua
+  duration.querySelector('span:last-child').textContent = `${Math.round((Date.parse(session.ends_at) - Date.parse(session.starts_at)) / 60000)} menit`;
+
+  const done = ['done', 'reported'].includes(session.status);
+  const steps = main.querySelector('section[aria-label="Status Pelaksanaan Sesi"]').querySelectorAll('p');
+  setText(steps[0], `Jadwal: ${SESI[session.status]?.[0] || session.status}`);
+  setText(steps[1], done || session.status === 'ongoing' ? 'Tentor sudah check-in' : 'Check-in GPS tentor (menunggu)');
+  setText(steps[2], session.status === 'reported' ? 'Evaluasi sudah dikirim' : 'Evaluasi setelah sesi');
+  const review = main.querySelector('section[aria-label="Ulasan untuk Tentor"]');
+  if (review) review.style.display = 'none';
+
+  const confirm = byText(doc, 'button', 'Konfirmasi jadwal');
+  if (confirm) confirm.style.display = 'none';
+  const request = byText(doc, 'button', 'Ajukan reschedule');
+  if (session.status === 'scheduled') bind(request, () => ajukan(context, session));
+  else if (request) request.style.display = 'none';
+}
+
+export async function akun(doc, { api, navigate, toast, form }) {
+  const family = await api('/api/v1/families/me');
+  const profile = doc.querySelector('section[aria-label="Profil Orang Tua"]');
+  fill(profile, family.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase(), family.name, family.primary_phone);
+
+  const children = doc.querySelector('section[aria-label="Anak Terdaftar"]');
+  const title = children.querySelector('h2');
+  const rows = (family.students || []).map((c) => Object.assign(doc.createElement('p'), {
+    textContent: `${c.full_name}${c.grade ? ` · ${c.grade}` : ''} — ${c.status === 'active' ? 'Aktif' : 'Nonaktif'}`,
+    className: 'py-2',
+  }));
+  children.replaceChildren(title, ...(rows.length ? rows : [note(doc, 'Belum ada anak terdaftar.')]));
+  // Server belum menyediakan pengaturan notifikasi dan kotak notifikasi untuk orang tua.
+  doc.querySelector('section[aria-label="Notifikasi WhatsApp"]').style.display = 'none';
+  const inbox = byText(doc, 'button', 'Notifikasi');
+  if (inbox) inbox.style.display = 'none';
+  bind(byText(doc, 'button', 'Tiket bantuan'), () => form({
+    title: 'Tiket bantuan',
+    submit: 'Kirim tiket',
+    fields: [
+      { name: 'category', label: 'Kategori', type: 'select', options: [['schedule', 'Jadwal'], ['tutor', 'Tentor'], ['billing', 'Tagihan'], ['academic', 'Akademik'], ['technical', 'Teknis'], ['other', 'Lainnya']] },
+      { name: 'subject', label: 'Subjek', required: true },
+      { name: 'body', label: 'Pesan', type: 'textarea' },
+    ],
+    onSubmit: async (v) => {
+      const ticket = await api('/api/v1/tickets', { method: 'POST', body: { category: v.category, subject: v.subject } });
+      if (v.body) await api(`/api/v1/tickets/${ticket.id}/messages`, { method: 'POST', body: { body: v.body } });
+      toast('Tiket terkirim.');
+    },
+  }));
+  bind(byText(doc, 'a', 'Keluar dari akun'), async () => { await logout(); navigate('/keluarga/masuk'); });
+}
+
+// Kartu sesi berikutnya di Beranda.
+async function sesiBerikutnya(doc, context) {
+  const { api, navigate } = context;
+  const { sessions, names, code } = await jadwalKeluarga(api);
+  const next = sessions.filter((s) => ['scheduled', 'ongoing'].includes(s.status) && Date.parse(s.ends_at) >= Date.now())
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
+  const card = doc.querySelector('section[aria-label="Sesi Berikutnya"]');
+  if (!next) return card.replaceChildren(note(doc, 'Belum ada sesi mendatang.'));
+  const [head, body, state] = card.children;
+  fill(head, MODE[next.mode] || next.mode, 'Sesi Berikutnya', `Mulai ${jam(next.starts_at)} WIB`);
+  setText(body.querySelector('h2'), `${names(next)} · ${tanggal(next.starts_at)}`);
+  setText(body.querySelector('p'), `Kontrak ${code(next) || '—'}`);
+  fill(state, SESI[next.status]?.[0] || next.status);
+  bind(card.querySelector('a'), () => { dipilih = next.id; navigate('/keluarga/sesi'); });
+  bind(card.querySelector('button'), () => ajukan(context, next));
+  return undefined;
 }

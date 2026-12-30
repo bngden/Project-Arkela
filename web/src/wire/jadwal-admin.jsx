@@ -1,6 +1,7 @@
 import { badge, bind, byText, fill, HARI, listOf, setOptions, setText, tanggal } from './dom.jsx';
 import { directory, jam, MODE, rentang, SESI } from './data.jsx';
 import { sessionActions } from './jadwal.jsx';
+import { daftarPengajuan, kartuPengajuan, pemohon, tombolKeputusan, uraian } from './pengajuan.jsx';
 
 const CARD = { info: 'bg-info-bg border-info/40', warning: 'bg-warning-bg border-warning/40', success: 'bg-success-bg border-success/40', danger: 'bg-danger-bg border-danger/40' };
 const day = 86400000;
@@ -50,20 +51,31 @@ export default async function wireJadwalAdmin(doc, context) {
   // Hanya tampilan minggu yang tersambung.
   doc.querySelector('[aria-label="Mode Tampilan Kalender"]').hidden = true;
 
-  // Server belum menyediakan daftar pengajuan pindah jadwal.
-  const note = 'Antrean pengajuan belum bisa ditampilkan: server belum menyediakan daftarnya.';
+  const pending = await daftarPengajuan(api, 'pending');
   const aside = doc.querySelector('aside[aria-label="Detail Sesi dan Antrean Pengajuan"]');
   const panel = aside.firstElementChild;
+  const decide = { api, form, toast, reload, dir };
+  const empty = () => Object.assign(doc.createElement('p'), { textContent: 'Tidak ada pengajuan yang menunggu.', className: 'p-4 text-text-secondary' });
   const queue = byText(aside, 'h2', 'Antrean Pengajuan')?.closest('aside > *');
   if (queue) {
     const heading = byText(queue, 'h2', 'Antrean Pengajuan');
-    queue.replaceChildren(heading, Object.assign(doc.createElement('p'), { textContent: note, className: 'p-4 text-text-secondary' }));
+    setText(heading, `Antrean Pengajuan (${pending.length})`);
+    queue.replaceChildren(heading, ...(pending.length ? pending.map((r) => kartuPengajuan(doc, r, decide)) : [empty()]));
   }
-  const requests = doc.querySelector('#requests-view tbody');
-  requests.replaceChildren();
-  requests.closest('table').after(Object.assign(doc.createElement('p'), { textContent: note, className: 'p-4 text-text-secondary' }));
+  const view = doc.querySelector('#requests-view');
+  setText(view.querySelector('h2'), `Antrean Pengajuan Pindah Jadwal & Izin (${pending.length})`);
+  const requests = view.querySelector('tbody');
+  requests.replaceChildren(...pending.map((r) => {
+    const row = doc.createElement('tr');
+    [pemohon(r, dir), dir.contract(r.contract_id)?.code || '—', uraian(r), r.reason].forEach((text) => {
+      Object.assign(row.insertCell(), { textContent: text, className: 'py-3 px-4' });
+    });
+    row.insertCell().append(tombolKeputusan(doc, r, decide));
+    return row;
+  }));
+  if (!pending.length) requests.closest('table').after(empty());
   const badgeCount = doc.querySelector('#tab-requests span:last-child');
-  if (badgeCount) badgeCount.hidden = true;
+  if (badgeCount) { badgeCount.textContent = String(pending.length); badgeCount.hidden = !pending.length; }
 
   let selected;
   const act = sessionActions({ ...context, dir, selected: () => selected });

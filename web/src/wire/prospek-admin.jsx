@@ -1,4 +1,4 @@
-import { bind, byText, fill, listOf, NEXT, setOptions, setText, waktu } from './dom.jsx';
+import { bind, byText, fill, listOf, NEXT, setOptions, setText, waktu, rupiah, tanggal } from './dom.jsx';
 import { emptyRow } from './data.jsx';
 
 const SOURCE = { website: 'Website', instagram: 'Instagram', facebook_ads: 'Facebook Ads', referral: 'Referral', walk_in: 'Walk In', other: 'Lainnya' };
@@ -94,10 +94,19 @@ export default async function wireProspekAdmin(doc, { api, form, toast, reload }
   const panelButton = byText(doc, 'button', 'Panel Detail');
   if (panelButton) panelButton.hidden = true;
 
-  // Server belum menyediakan daftar trial.
+  const items = listOf(await api('/api/v1/trials'));
   const trials = doc.querySelector('#trial-view tbody');
-  emptyRow(trials, 6, 'Daftar trial belum bisa ditampilkan: server belum menyediakannya.');
-  doc.querySelectorAll('#tab-trial span:last-child').forEach((s) => { if (/\d/.test(s.textContent)) s.hidden = true; });
+  if (!items.length) emptyRow(trials, 6, 'Belum ada sesi trial.');
+  else {
+    trials.replaceChildren(...items.map((t) => {
+      const row = doc.createElement('tr');
+      [t.code, [t.parent_name, t.student_name].filter(Boolean).join(' · ') || '—', t.subjects_text || '—', rupiah(t.tutor_fee_per_session),
+        t.start_date ? tanggal(t.start_date) : '—', t.evaluated ? `Sudah dievaluasi (${t.initial_ability}/5)` : 'Belum dievaluasi']
+        .forEach((text) => Object.assign(row.insertCell(), { textContent: text, className: 'py-3 px-4' }));
+      return row;
+    }));
+  }
+  doc.querySelectorAll('#tab-trial span:last-child').forEach((el) => { if (/\d/.test(el.textContent)) el.textContent = String(items.length); });
   setText(byText(doc, 'strong', 'Trial Class ('), 'Trial Class');
   setText(byText(doc, 'h2', 'Daftar Sesi Trial Class'), 'Daftar Sesi Trial Class');
   render();
