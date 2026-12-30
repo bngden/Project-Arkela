@@ -23,6 +23,26 @@ function messages(type, d) {
       return [];
   }
 }
+// Isi notifikasi in-app berupa kalimat. Parameter WhatsApp tetap memakai `values` sesuai templat.
+const format = (options) => (value) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', ...options }).format(new Date(value));
+const tanggal = format({ day: 'numeric', month: 'short', year: 'numeric' });
+const jam = format({ hour: '2-digit', minute: '2-digit' });
+const rupiah = (value) => `Rp ${Number(value).toLocaleString('id-ID')}`;
+function sentence(code, values) {
+  if (code === 'N-02') return `Tentor tiba pada ${tanggal(values[0])} pukul ${jam(values[0])} WIB.`;
+  if (code === 'N-03') {
+    const [, startsAt, score, note] = values;
+    return [
+      `Laporan sesi ${tanggal(startsAt)} sudah tersedia.`,
+      score === '-' ? '' : `Skor pemahaman ${score}/5.`,
+      note === '-' ? '' : `Catatan tentor: ${note}`,
+    ].filter(Boolean).join(' ');
+  }
+  if (code === 'N-04') return `Siswa tidak hadir pada sesi ${tanggal(values[1])}.`;
+  if (code === 'N-06') return `Tagihan ${values[0]} sebesar ${rupiah(values[1])}, jatuh tempo ${tanggal(values[2])}.`;
+  if (code === 'N-07') return `Tagihan ${values[0]} sudah terlambat ${values[1]} hari.`;
+  return `Pembayaran tagihan ${values[0]} sudah diterima.`;
+}
 exports.familyHandler =
   ({ internal }) =>
   async ({ tenant_id: t, event_id: id, type, data: d }, { client }) => {
@@ -39,7 +59,7 @@ exports.familyHandler =
     const phone = contact.whatsapp_number || contact.phone;
     if (!contact.parent_user_id) throw errors.notFound('Akun orang tua');
     for (const [code, title, values] of items) {
-      const args = [t, contact.parent_user_id, code, title, values.join(' · '), id, type === EVENTS.SESSION_REPORTED ? values[0] : null];
+      const args = [t, contact.parent_user_id, code, title, sentence(code, values), id, type === EVENTS.SESSION_REPORTED ? values[0] : null];
       const result = await client.query(
         `INSERT INTO notifications(tenant_id,user_id,code,title,body,source_event_id,student_id) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING RETURNING id`,
         args,

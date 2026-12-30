@@ -177,3 +177,15 @@ integration('Broadcast, tiket, dan ekspor laporan bekerja dalam tenant', async (
   assert.equal((await sql.query('SELECT count(*)::int AS n FROM tickets')).rows[0].n, 1);
   assert.equal((await sql.query('SELECT tenant_id FROM tickets')).rows[0].tenant_id, tenantId);
 });
+integration('isi notifikasi keluarga berupa kalimat, parameter WhatsApp tetap mentah', async (t) => {
+  const { sql, tenantId } = await setup(t);
+  const user = id();
+  const contact = { parent_user_id: user, whatsapp_number: '628120000000', whatsapp_opt_in: true };
+  const handler = familyHandler({ internal: { get: async () => contact } });
+  const data = { family_id: id(), number: 'INV/1', total: 50000, due_date: '2027-01-10', pay_url: '/pay/rahasia' };
+  await handler({ tenant_id: tenantId, event_id: id(), type: EVENTS.INVOICE_ISSUED, data }, { client: sql });
+  const { rows: [note] } = await sql.query('SELECT body FROM notifications WHERE user_id=$1', [user]);
+  assert.equal(note.body, 'Tagihan INV/1 sebesar Rp 50.000, jatuh tempo 10 Jan 2027.');
+  const { rows: [wa] } = await sql.query('SELECT variables FROM outbound_messages');
+  assert.deepEqual(wa.variables.components[0].parameters.map((p) => p.text), ['INV/1', '50000', '2027-01-10', '/pay/rahasia']);
+});
