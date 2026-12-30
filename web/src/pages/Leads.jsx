@@ -5,7 +5,7 @@ import Layout from '../components/Layout.jsx';
 import Modal from '../components/Modal.jsx';
 import { api } from '../lib/api.jsx';
 import { useList } from '../lib/useList.jsx';
-import { DemoBar, hasRole, toast } from '../lib/ui.jsx';
+import { hasRole, toast } from '../lib/ui.jsx';
 
 const STATUS = {
   new: 'Baru',
@@ -73,7 +73,6 @@ export default function Leads() {
         </>
       }
     >
-      <DemoBar live />
       <section className="card filters" aria-label="Filter Prospek">
         <div className="field">
           <Icon name="search" />

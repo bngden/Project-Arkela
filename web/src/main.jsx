@@ -1,54 +1,64 @@
+import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { BackOffice, Mobile } from './components/Screen.jsx';
-import { MENUS } from './components/Layout.jsx';
+import Design from './components/Design.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Leads from './pages/Leads.jsx';
 import Login from './pages/Login.jsx';
-import { Index, MagicLink, PlatformLogin, PortalLogin, Profile, Wizard } from './pages/Public.jsx';
+import { Index, MagicLink, PlatformLogin, PortalLogin } from './pages/Public.jsx';
 import { canUseBackOffice, getSession } from './lib/api.jsx';
-import { demoForced, hasRole, Toast } from './lib/ui.jsx';
-import { adminDashboard, admin } from './screens/admin.jsx';
-import { dashboardDemo, leadsDemo, owner } from './screens/owner.jsx';
-import { platform } from './screens/platform.jsx';
-import { belajar, keluarga, tentor } from './screens/pwa.jsx';
+import { hasRole, Toast } from './lib/ui.jsx';
+import { DESIGN } from './screens/design.jsx';
+import { LIVE } from './screens/live.jsx';
 import './styles.css';
 
-// Admin memakai menu dan warna sendiri; /admin/* membuka tampilan itu untuk pratinjau.
-const variantNow = () => (hasRole('admin') && !hasRole('owner') ? 'admin' : 'owner');
-const demoDashboard = (variant) => ({ title: variant === 'admin' ? 'Dasbor Operasional' : 'Dashboard Operasional', actions: ['*Input Prospek'], blocks: variant === 'admin' ? adminDashboard : dashboardDemo });
-const demoLeads = { title: 'Prospek (CRM)', sub: 'Kelola prospek manual & website, jadwal trial class, dan evaluasi trial', actions: ['*Input Prospek Manual'], blocks: leadsDemo };
+// Bawaan: tampilan desain. "Lihat data asli" membuka data server untuk akun yang sesuai.
+function Page() {
+  const route = useLocation().pathname.replace(/(.)\/$/, '$1');
+  const [showLive, setShowLive] = useState(false);
+  if (!DESIGN[route]) return <Navigate to="/layar" replace />;
 
-// Dashboard dan Prospek: halaman asli bila sudah login, data contoh bila belum atau mode contoh.
-function Home({ variant, base }) {
-  const forced = base === '/admin';
-  if (!canUseBackOffice(getSession()?.user) && !forced) return demoForced() ? <BackOffice screen={demoDashboard(variant)} variant={variant} base={base} /> : <Navigate to="/masuk" replace />;
-  return demoForced() || !canUseBackOffice(getSession()?.user) ? <BackOffice screen={demoDashboard(variant)} variant={variant} base={base} /> : <Dashboard />;
+  const signedInOffice = canUseBackOffice(getSession()?.user);
+  if (route === '/' && !signedInOffice) return <Navigate to="/masuk" replace />;
+  // Admin/Manajer punya tampilan sendiri.
+  if (hasRole('admin') && !hasRole('owner') && route !== '/' && route !== '/prospek' && DESIGN[`/admin${route}`]) return <Navigate to={`/admin${route}`} replace />;
+  // Dashboard dan Prospek sudah tersambung penuh ke server.
+  if (signedInOffice && route === '/') return <Dashboard />;
+  if (signedInOffice && route === '/prospek') return <Leads />;
+
+  const isAdminRoute = route === '/admin' || route.startsWith('/admin/');
+  const live = LIVE[route] || (isAdminRoute ? LIVE[route.slice('/admin'.length)] : undefined);
+  const canLive = Boolean(live) && hasRole(...live.roles);
+  if (showLive && canLive) {
+    const app = ['tentor', 'keluarga'].find((name) => route === `/${name}` || route.startsWith(`/${name}/`));
+    const platform = route.startsWith('/konsol');
+    const variant = platform ? 'platform' : isAdminRoute || (hasRole('admin') && !hasRole('owner')) ? 'admin' : 'owner';
+    return (
+      <>
+        {app ? <Mobile live={live} app={app} path={route} /> : <BackOffice live={live} variant={variant} base={platform ? '/konsol' : isAdminRoute ? '/admin' : ''} />}
+        <button className="live-switch" onClick={() => setShowLive(false)}>Lihat desain</button>
+      </>
+    );
+  }
+  return <Design route={route} onLive={canLive ? () => setShowLive(true) : undefined} />;
 }
 
-function Prospects({ variant, base }) {
-  return demoForced() || !canUseBackOffice(getSession()?.user) ? <BackOffice screen={demoLeads} variant={variant} base={base} /> : <Leads />;
+function Screens() {
+  return <Page key={useLocation().pathname} />;
 }
 
-// Susunan layar back-office: layar khusus admin ditambah layar bersama milik owner.
-const office = [...owner, ...admin];
-
-function officeRoutes(base, variantOf) {
-  return [
-    <Route key={`${base}-home`} path={base || '/'} element={<Home variant={variantOf()} base={base} />} />,
-    <Route key={`${base}-lead`} path={`${base}/prospek`} element={<Prospects variant={variantOf()} base={base} />} />,
-    ...office.map((s) => <Route key={`${base}/${s.path}`} path={`${base}/${s.path}`} element={<BackOffice screen={s} variant={variantOf()} base={base} />} />),
-  ];
-}
-
-const links = (base, list) => list.map((s) => [`${base}${s.path ? `/${s.path}` : ''}`, s.title || s.head[0]]);
+const titleOf = (slug) => slug.replace(/_(admin_manajer|super_admin|tentor_pwa|keluarga_pwa|belajar_pwa)$/, '').replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+const section = (title, test) => [title, Object.entries(DESIGN).filter(([route]) => test(route)).map(([route, slug]) => [route, titleOf(slug)])];
+const under = (base) => (route) => route === base || route.startsWith(`${base}/`);
+const APPS = ['/admin', '/konsol', '/tentor', '/keluarga', '/belajar', '/profil', '/karir', '/setup'];
 const groups = [
-  ['Owner', [['/', 'Dashboard'], ['/prospek', 'Prospek (CRM)'], ...links('', owner)]],
-  ['Admin / Manajer', [['/admin', 'Dasbor Operasional'], ...links('/admin', MENUS.admin.filter((m) => Array.isArray(m) && m[2]).map(([, title, path]) => ({ title, path })))]],
-  ['Super Admin', links('/konsol', platform)],
-  ['Aplikasi Tentor', links('/tentor', tentor)],
-  ['Aplikasi Keluarga', links('/keluarga', keluarga)],
-  ['Aplikasi Siswa', links('/belajar', belajar)],
+  section('Owner', (r) => !APPS.some((base) => under(base)(r))),
+  section('Admin / Manajer', under('/admin')),
+  section('Super Admin', under('/konsol')),
+  section('Aplikasi Tentor', under('/tentor')),
+  section('Aplikasi Keluarga', under('/keluarga')),
+  section('Aplikasi Siswa', under('/belajar')),
 ];
 
 createRoot(document.getElementById('root')).render(
@@ -57,18 +67,9 @@ createRoot(document.getElementById('root')).render(
       <Route path="/masuk" element={<Login />} />
       <Route path="/masuk/tautan" element={<MagicLink />} />
       <Route path="/konsol/masuk" element={<PlatformLogin />} />
-      <Route path="/profil" element={<Profile />} />
-      <Route path="/karir" element={<Profile careers />} />
-      <Route path="/setup" element={<Wizard />} />
+      <Route path="/tentor/masuk" element={<PortalLogin />} />
       <Route path="/layar" element={<Index groups={groups} />} />
-      {officeRoutes('', variantNow)}
-      {officeRoutes('/admin', () => 'admin')}
-      {platform.map((s) => <Route key={`k-${s.path}`} path={`/konsol/${s.path}`} element={<BackOffice screen={s} variant="platform" base="/konsol" />} />)}
-      {[['tentor', tentor], ['keluarga', keluarga], ['belajar', belajar]].flatMap(([app, list]) => [
-        <Route key={`${app}-in`} path={`/${app}/masuk`} element={<PortalLogin app={app} />} />,
-        ...list.map((s) => <Route key={`${app}-${s.path}`} path={`/${app}/${s.path}`} element={<Mobile screen={s} app={app} />} />),
-      ])}
-      <Route path="*" element={<Navigate to="/layar" replace />} />
+      <Route path="*" element={<Screens />} />
     </Routes>
     <Toast />
   </BrowserRouter>,

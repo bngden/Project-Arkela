@@ -1,0 +1,1784 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backup &amp; Ekspor Data — Super Admin Arkela</title>
+  
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .arkela-nav-active {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+    .arkela-card-shadow {
+      box-shadow: 0 4px 16px rgba(21, 26, 58, 0.04);
+    }
+  </style>
+<style>*, ::before, ::after {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}
+
+::backdrop {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}/*
+! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com
+*//*
+1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
+2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
+*/
+
+*,
+::before,
+::after {
+  box-sizing: border-box; /* 1 */
+  border-width: 0; /* 2 */
+  border-style: solid; /* 2 */
+  border-color: #e5e7eb; /* 2 */
+}
+
+::before,
+::after {
+  --tw-content: '';
+}
+
+/*
+1. Use a consistent sensible line-height in all browsers.
+2. Prevent adjustments of font size after orientation changes in iOS.
+3. Use a more readable tab size.
+4. Use the user's configured `sans` font-family by default.
+5. Use the user's configured `sans` font-feature-settings by default.
+6. Use the user's configured `sans` font-variation-settings by default.
+7. Disable tap highlights on iOS
+*/
+
+html,
+:host {
+  line-height: 1.5; /* 1 */
+  -webkit-text-size-adjust: 100%; /* 2 */
+  -moz-tab-size: 4; /* 3 */
+  tab-size: 4; /* 3 */
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; /* 4 */
+  font-feature-settings: normal; /* 5 */
+  font-variation-settings: normal; /* 6 */
+  -webkit-tap-highlight-color: transparent; /* 7 */
+}
+
+/*
+1. Remove the margin in all browsers.
+2. Inherit line-height from `html` so users can set them as a class directly on the `html` element.
+*/
+
+body {
+  margin: 0; /* 1 */
+  line-height: inherit; /* 2 */
+}
+
+/*
+1. Add the correct height in Firefox.
+2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
+3. Ensure horizontal rules are visible by default.
+*/
+
+hr {
+  height: 0; /* 1 */
+  color: inherit; /* 2 */
+  border-top-width: 1px; /* 3 */
+}
+
+/*
+Add the correct text decoration in Chrome, Edge, and Safari.
+*/
+
+abbr:where([title]) {
+  text-decoration: underline dotted;
+}
+
+/*
+Remove the default font size and weight for headings.
+*/
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/*
+Reset links to optimize for opt-in styling instead of opt-out.
+*/
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/*
+Add the correct font weight in Edge and Safari.
+*/
+
+b,
+strong {
+  font-weight: bolder;
+}
+
+/*
+1. Use the user's configured `mono` font-family by default.
+2. Use the user's configured `mono` font-feature-settings by default.
+3. Use the user's configured `mono` font-variation-settings by default.
+4. Correct the odd `em` font sizing in all browsers.
+*/
+
+code,
+kbd,
+samp,
+pre {
+  font-family: "JetBrains Mono", monospace; /* 1 */
+  font-feature-settings: normal; /* 2 */
+  font-variation-settings: normal; /* 3 */
+  font-size: 1em; /* 4 */
+}
+
+/*
+Add the correct font size in all browsers.
+*/
+
+small {
+  font-size: 80%;
+}
+
+/*
+Prevent `sub` and `sup` elements from affecting the line height in all browsers.
+*/
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+sup {
+  top: -0.5em;
+}
+
+/*
+1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
+2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
+3. Remove gaps between table borders by default.
+*/
+
+table {
+  text-indent: 0; /* 1 */
+  border-color: inherit; /* 2 */
+  border-collapse: collapse; /* 3 */
+}
+
+/*
+1. Change the font styles in all browsers.
+2. Remove the margin in Firefox and Safari.
+3. Remove default padding in all browsers.
+*/
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: inherit; /* 1 */
+  font-feature-settings: inherit; /* 1 */
+  font-variation-settings: inherit; /* 1 */
+  font-size: 100%; /* 1 */
+  font-weight: inherit; /* 1 */
+  line-height: inherit; /* 1 */
+  letter-spacing: inherit; /* 1 */
+  color: inherit; /* 1 */
+  margin: 0; /* 2 */
+  padding: 0; /* 3 */
+}
+
+/*
+Remove the inheritance of text transform in Edge and Firefox.
+*/
+
+button,
+select {
+  text-transform: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Remove default button styles.
+*/
+
+button,
+input:where([type='button']),
+input:where([type='reset']),
+input:where([type='submit']) {
+  -webkit-appearance: button; /* 1 */
+  background-color: transparent; /* 2 */
+  background-image: none; /* 2 */
+}
+
+/*
+Use the modern Firefox focus style for all focusable elements.
+*/
+
+:-moz-focusring {
+  outline: auto;
+}
+
+/*
+Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
+*/
+
+:-moz-ui-invalid {
+  box-shadow: none;
+}
+
+/*
+Add the correct vertical alignment in Chrome and Firefox.
+*/
+
+progress {
+  vertical-align: baseline;
+}
+
+/*
+Correct the cursor style of increment and decrement buttons in Safari.
+*/
+
+::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/*
+1. Correct the odd appearance in Chrome and Safari.
+2. Correct the outline style in Safari.
+*/
+
+[type='search'] {
+  -webkit-appearance: textfield; /* 1 */
+  outline-offset: -2px; /* 2 */
+}
+
+/*
+Remove the inner padding in Chrome and Safari on macOS.
+*/
+
+::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Change font properties to `inherit` in Safari.
+*/
+
+::-webkit-file-upload-button {
+  -webkit-appearance: button; /* 1 */
+  font: inherit; /* 2 */
+}
+
+/*
+Add the correct display in Chrome and Safari.
+*/
+
+summary {
+  display: list-item;
+}
+
+/*
+Removes the default spacing and border for appropriate elements.
+*/
+
+blockquote,
+dl,
+dd,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+hr,
+figure,
+p,
+pre {
+  margin: 0;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+ol,
+ul,
+menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+Reset default styling for dialogs.
+*/
+dialog {
+  padding: 0;
+}
+
+/*
+Prevent resizing textareas horizontally by default.
+*/
+
+textarea {
+  resize: vertical;
+}
+
+/*
+1. Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+2. Set the default placeholder color to the user's configured gray 400 color.
+*/
+
+input::placeholder,
+textarea::placeholder {
+  opacity: 1; /* 1 */
+  color: #9ca3af; /* 2 */
+}
+
+/*
+Set the default cursor for buttons.
+*/
+
+button,
+[role="button"] {
+  cursor: pointer;
+}
+
+/*
+Make sure disabled buttons don't get the pointer cursor.
+*/
+:disabled {
+  cursor: default;
+}
+
+/*
+1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
+2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
+   This can trigger a poorly considered lint error in some tools but is included by design.
+*/
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block; /* 1 */
+  vertical-align: middle; /* 2 */
+}
+
+/*
+Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
+*/
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Make elements with the HTML hidden attribute stay hidden by default */
+[hidden]:where(:not([hidden="until-found"])) {
+  display: none;
+}
+
+input:where([type='text']),input:where(:not([type])),input:where([type='email']),input:where([type='url']),input:where([type='password']),input:where([type='number']),input:where([type='date']),input:where([type='datetime-local']),input:where([type='month']),input:where([type='search']),input:where([type='tel']),input:where([type='time']),input:where([type='week']),select:where([multiple]),textarea,select {
+  appearance: none;
+  background-color: #fff;
+  border-color: #6b7280;
+  border-width: 1px;
+  border-radius: 0px;
+  padding-top: 0.5rem;
+  padding-right: 0.75rem;
+  padding-bottom: 0.5rem;
+  padding-left: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  --tw-shadow: 0 0 #0000;
+}
+
+input:where([type='text']):focus, input:where(:not([type])):focus, input:where([type='email']):focus, input:where([type='url']):focus, input:where([type='password']):focus, input:where([type='number']):focus, input:where([type='date']):focus, input:where([type='datetime-local']):focus, input:where([type='month']):focus, input:where([type='search']):focus, input:where([type='tel']):focus, input:where([type='time']):focus, input:where([type='week']):focus, select:where([multiple]):focus, textarea:focus, select:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  --tw-ring-inset: var(--tw-empty,/*!*/ /*!*/);
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: #2563eb;
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  border-color: #2563eb;
+}
+
+input::placeholder,textarea::placeholder {
+  color: #6b7280;
+  opacity: 1;
+}
+
+::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+::-webkit-date-and-time-value {
+  min-height: 1.5em;
+  text-align: inherit;
+}
+
+::-webkit-datetime-edit {
+  display: inline-flex;
+}
+
+::-webkit-datetime-edit,::-webkit-datetime-edit-year-field,::-webkit-datetime-edit-month-field,::-webkit-datetime-edit-day-field,::-webkit-datetime-edit-hour-field,::-webkit-datetime-edit-minute-field,::-webkit-datetime-edit-second-field,::-webkit-datetime-edit-millisecond-field,::-webkit-datetime-edit-meridiem-field {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+  padding-right: 2.5rem;
+  print-color-adjust: exact;
+}
+
+select:where([multiple]),select:where([size]:not([size="1"])) {
+  background-image: initial;
+  background-position: initial;
+  background-repeat: unset;
+  background-size: initial;
+  padding-right: 0.75rem;
+  print-color-adjust: unset;
+}
+
+input:where([type='checkbox']),input:where([type='radio']) {
+  appearance: none;
+  padding: 0;
+  print-color-adjust: exact;
+  display: inline-block;
+  vertical-align: middle;
+  background-origin: border-box;
+  user-select: none;
+  flex-shrink: 0;
+  height: 1rem;
+  width: 1rem;
+  color: #2563eb;
+  background-color: #fff;
+  border-color: #6b7280;
+  border-width: 1px;
+  --tw-shadow: 0 0 #0000;
+}
+
+input:where([type='checkbox']) {
+  border-radius: 0px;
+}
+
+input:where([type='radio']) {
+  border-radius: 100%;
+}
+
+input:where([type='checkbox']):focus,input:where([type='radio']):focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  --tw-ring-inset: var(--tw-empty,/*!*/ /*!*/);
+  --tw-ring-offset-width: 2px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: #2563eb;
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+input:where([type='checkbox']):checked,input:where([type='radio']):checked {
+  border-color: transparent;
+  background-color: currentColor;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+input:where([type='checkbox']):checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+}
+
+@media (forced-colors: active)  {
+
+  input:where([type='checkbox']):checked {
+    appearance: auto;
+  }
+}
+
+input:where([type='radio']):checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
+}
+
+@media (forced-colors: active)  {
+
+  input:where([type='radio']):checked {
+    appearance: auto;
+  }
+}
+
+input:where([type='checkbox']):checked:hover,input:where([type='checkbox']):checked:focus,input:where([type='radio']):checked:hover,input:where([type='radio']):checked:focus {
+  border-color: transparent;
+  background-color: currentColor;
+}
+
+input:where([type='checkbox']):indeterminate {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3e%3cpath stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/%3e%3c/svg%3e");
+  border-color: transparent;
+  background-color: currentColor;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+@media (forced-colors: active)  {
+
+  input:where([type='checkbox']):indeterminate {
+    appearance: auto;
+  }
+}
+
+input:where([type='checkbox']):indeterminate:hover,input:where([type='checkbox']):indeterminate:focus {
+  border-color: transparent;
+  background-color: currentColor;
+}
+
+input:where([type='file']) {
+  background: unset;
+  border-color: inherit;
+  border-width: 0;
+  border-radius: 0;
+  padding: 0;
+  font-size: unset;
+  line-height: inherit;
+}
+
+input:where([type='file']):focus {
+  outline: 1px solid ButtonText;
+  outline: 1px auto -webkit-focus-ring-color;
+}.fixed {
+  position: fixed;
+}.absolute {
+  position: absolute;
+}.relative {
+  position: relative;
+}.sticky {
+  position: sticky;
+}.inset-0 {
+  inset: 0px;
+}.bottom-5 {
+  bottom: 1.25rem;
+}.right-1\.5 {
+  right: 0.375rem;
+}.right-5 {
+  right: 1.25rem;
+}.top-0 {
+  top: 0px;
+}.top-1\.5 {
+  top: 0.375rem;
+}.z-20 {
+  z-index: 20;
+}.z-50 {
+  z-index: 50;
+}.mt-0\.5 {
+  margin-top: 0.125rem;
+}.block {
+  display: block;
+}.flex {
+  display: flex;
+}.inline-flex {
+  display: inline-flex;
+}.table {
+  display: table;
+}.grid {
+  display: grid;
+}.hidden {
+  display: none;
+}.h-1\.5 {
+  height: 0.375rem;
+}.h-16 {
+  height: 4rem;
+}.h-2 {
+  height: 0.5rem;
+}.h-5 {
+  height: 1.25rem;
+}.h-8 {
+  height: 2rem;
+}.h-9 {
+  height: 2.25rem;
+}.h-full {
+  height: 100%;
+}.min-h-10 {
+  min-height: 2.5rem;
+}.min-h-\[1024px\] {
+  min-height: 1024px;
+}.min-h-screen {
+  min-height: 100vh;
+}.w-2 {
+  width: 0.5rem;
+}.w-8 {
+  width: 2rem;
+}.w-9 {
+  width: 2.25rem;
+}.w-\[260px\] {
+  width: 260px;
+}.w-full {
+  width: 100%;
+}.min-w-0 {
+  min-width: 0px;
+}.min-w-\[116px\] {
+  min-width: 116px;
+}.min-w-\[20px\] {
+  min-width: 20px;
+}.max-w-md {
+  max-width: 28rem;
+}.max-w-sm {
+  max-width: 24rem;
+}.flex-1 {
+  flex: 1 1 0%;
+}.shrink-0 {
+  flex-shrink: 0;
+}.border-collapse {
+  border-collapse: collapse;
+}.cursor-default {
+  cursor: default;
+}.cursor-pointer {
+  cursor: pointer;
+}.grid-cols-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}.flex-col {
+  flex-direction: column;
+}.flex-wrap {
+  flex-wrap: wrap;
+}.items-start {
+  align-items: flex-start;
+}.items-center {
+  align-items: center;
+}.items-baseline {
+  align-items: baseline;
+}.justify-end {
+  justify-content: flex-end;
+}.justify-center {
+  justify-content: center;
+}.justify-between {
+  justify-content: space-between;
+}.gap-0\.5 {
+  gap: 0.125rem;
+}.gap-1 {
+  gap: 0.25rem;
+}.gap-1\.5 {
+  gap: 0.375rem;
+}.gap-2 {
+  gap: 0.5rem;
+}.gap-2\.5 {
+  gap: 0.625rem;
+}.gap-3 {
+  gap: 0.75rem;
+}.gap-4 {
+  gap: 1rem;
+}.gap-5 {
+  gap: 1.25rem;
+}.gap-gutter-md {
+  gap: 12px;
+}.gap-gutter-sm {
+  gap: 8px;
+}.gap-gutter-xs {
+  gap: 4px;
+}.gap-section-gap {
+  gap: 20px;
+}.divide-y > :not([hidden]) ~ :not([hidden]) {
+  --tw-divide-y-reverse: 0;
+  border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
+  border-bottom-width: calc(1px * var(--tw-divide-y-reverse));
+}.divide-border-subtle > :not([hidden]) ~ :not([hidden]) {
+  --tw-divide-opacity: 1;
+  border-color: rgb(226 229 241 / var(--tw-divide-opacity, 1));
+}.self-start {
+  align-self: flex-start;
+}.overflow-hidden {
+  overflow: hidden;
+}.overflow-x-auto {
+  overflow-x: auto;
+}.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}.whitespace-nowrap {
+  white-space: nowrap;
+}.rounded-full {
+  border-radius: 9999px;
+}.rounded-lg {
+  border-radius: 12px;
+}.rounded-md {
+  border-radius: 8px;
+}.rounded-sm {
+  border-radius: 4px;
+}.border {
+  border-width: 1px;
+}.border-b {
+  border-bottom-width: 1px;
+}.border-l-4 {
+  border-left-width: 4px;
+}.border-r {
+  border-right-width: 1px;
+}.border-t {
+  border-top-width: 1px;
+}.border-border-input {
+  --tw-border-opacity: 1;
+  border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
+}.border-border-subtle {
+  --tw-border-opacity: 1;
+  border-color: rgb(226 229 241 / var(--tw-border-opacity, 1));
+}.border-danger\/50 {
+  border-color: rgb(220 38 38 / 0.5);
+}.border-dark-outline {
+  --tw-border-opacity: 1;
+  border-color: rgb(52 63 141 / var(--tw-border-opacity, 1));
+}.border-indigo-arkela {
+  --tw-border-opacity: 1;
+  border-color: rgb(30 42 120 / var(--tw-border-opacity, 1));
+}.border-info\/20 {
+  border-color: rgb(91 111 214 / 0.2);
+}.border-jingga-piksel {
+  --tw-border-opacity: 1;
+  border-color: rgb(242 107 58 / var(--tw-border-opacity, 1));
+}.border-transparent {
+  border-color: transparent;
+}.border-warning\/30 {
+  border-color: rgb(214 160 40 / 0.3);
+}.bg-canvas-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(244 245 250 / var(--tw-bg-opacity, 1));
+}.bg-indigo-arkela {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 42 120 / var(--tw-bg-opacity, 1));
+}.bg-info {
+  --tw-bg-opacity: 1;
+  background-color: rgb(91 111 214 / var(--tw-bg-opacity, 1));
+}.bg-info-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(238 240 252 / var(--tw-bg-opacity, 1));
+}.bg-jingga-piksel {
+  --tw-bg-opacity: 1;
+  background-color: rgb(242 107 58 / var(--tw-bg-opacity, 1));
+}.bg-light-surface {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}.bg-neutral-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+}.bg-success-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(232 246 245 / var(--tw-bg-opacity, 1));
+}.bg-surface-table-header {
+  --tw-bg-opacity: 1;
+  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
+}.bg-tinta {
+  --tw-bg-opacity: 1;
+  background-color: rgb(21 26 58 / var(--tw-bg-opacity, 1));
+}.bg-tinta\/50 {
+  background-color: rgb(21 26 58 / 0.5);
+}.bg-warning-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(252 246 230 / var(--tw-bg-opacity, 1));
+}.p-3 {
+  padding: 0.75rem;
+}.p-4 {
+  padding: 1rem;
+}.p-5 {
+  padding: 1.25rem;
+}.p-page-pad {
+  padding: 24px;
+}.px-1\.5 {
+  padding-left: 0.375rem;
+  padding-right: 0.375rem;
+}.px-2 {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}.px-2\.5 {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}.px-3 {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}.px-4 {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}.px-5 {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}.px-page-pad {
+  padding-left: 24px;
+  padding-right: 24px;
+}.py-0\.5 {
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem;
+}.py-1 {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}.py-1\.5 {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}.py-2 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}.py-2\.5 {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}.py-3 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}.py-3\.5 {
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+}.py-4 {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}.py-5 {
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}.pb-1 {
+  padding-bottom: 0.25rem;
+}.pt-1 {
+  padding-top: 0.25rem;
+}.pt-2 {
+  padding-top: 0.5rem;
+}.text-left {
+  text-align: left;
+}.text-right {
+  text-align: right;
+}.align-top {
+  vertical-align: top;
+}.font-body {
+  font-family: "Inter", sans-serif;
+}.font-headline {
+  font-family: "Poppins", sans-serif;
+}.font-label {
+  font-family: "Inter", sans-serif;
+}.font-mono {
+  font-family: "JetBrains Mono", monospace;
+}.text-\[14px\] {
+  font-size: 14px;
+}.text-\[15px\] {
+  font-size: 15px;
+}.text-\[16px\] {
+  font-size: 16px;
+}.text-\[17px\] {
+  font-size: 17px;
+}.text-\[18px\] {
+  font-size: 18px;
+}.text-\[19px\] {
+  font-size: 19px;
+}.text-body-md {
+  font-size: 14px;
+  line-height: 22px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}.text-body-sm {
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}.text-headline-lg {
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.25px;
+  font-weight: 700;
+}.text-headline-md {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.1px;
+  font-weight: 600;
+}.text-label-lg {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}.text-label-md {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  font-weight: 500;
+}.text-label-sm {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.3px;
+  font-weight: 500;
+}.text-mono-code {
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+}.text-mono-eyebrow {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.8px;
+  font-weight: 500;
+}.text-title-md {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}.uppercase {
+  text-transform: uppercase;
+}.tabular-nums {
+  --tw-numeric-spacing: tabular-nums;
+  font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction);
+}.tracking-tight {
+  letter-spacing: -0.025em;
+}.tracking-wider {
+  letter-spacing: 0.05em;
+}.text-dark-on-surface-variant {
+  --tw-text-opacity: 1;
+  color: rgb(189 198 229 / var(--tw-text-opacity, 1));
+}.text-indigo-arkela {
+  --tw-text-opacity: 1;
+  color: rgb(30 42 120 / var(--tw-text-opacity, 1));
+}.text-jingga-piksel {
+  --tw-text-opacity: 1;
+  color: rgb(242 107 58 / var(--tw-text-opacity, 1));
+}.text-light-on-surface {
+  --tw-text-opacity: 1;
+  color: rgb(21 26 58 / var(--tw-text-opacity, 1));
+}.text-on-danger-bg {
+  --tw-text-opacity: 1;
+  color: rgb(185 28 28 / var(--tw-text-opacity, 1));
+}.text-on-indigo-arkela {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.text-on-info-bg {
+  --tw-text-opacity: 1;
+  color: rgb(52 63 141 / var(--tw-text-opacity, 1));
+}.text-on-jingga-piksel {
+  --tw-text-opacity: 1;
+  color: rgb(21 26 58 / var(--tw-text-opacity, 1));
+}.text-on-neutral-bg {
+  --tw-text-opacity: 1;
+  color: rgb(51 65 85 / var(--tw-text-opacity, 1));
+}.text-on-success-bg {
+  --tw-text-opacity: 1;
+  color: rgb(15 107 99 / var(--tw-text-opacity, 1));
+}.text-on-tinta {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.text-on-warning-bg {
+  --tw-text-opacity: 1;
+  color: rgb(138 98 11 / var(--tw-text-opacity, 1));
+}.text-success {
+  --tw-text-opacity: 1;
+  color: rgb(22 150 140 / var(--tw-text-opacity, 1));
+}.text-text-secondary {
+  --tw-text-opacity: 1;
+  color: rgb(82 91 118 / var(--tw-text-opacity, 1));
+}.text-text-subtle {
+  --tw-text-opacity: 1;
+  color: rgb(133 141 166 / var(--tw-text-opacity, 1));
+}.text-tinta {
+  --tw-text-opacity: 1;
+  color: rgb(21 26 58 / var(--tw-text-opacity, 1));
+}.antialiased {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}.shadow-lg {
+  --tw-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}.transition-colors {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}.duration-state-change {
+  transition-duration: 150ms;
+}.hover\:bg-accent-hover:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(203 79 32 / var(--tw-bg-opacity, 1));
+}.hover\:bg-canvas-bg:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(244 245 250 / var(--tw-bg-opacity, 1));
+}.hover\:bg-canvas-bg\/60:hover {
+  background-color: rgb(244 245 250 / 0.6);
+}.hover\:bg-danger-bg:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 236 236 / var(--tw-bg-opacity, 1));
+}.hover\:bg-dark-surface-variant\/40:hover {
+  background-color: rgb(30 42 120 / 0.4);
+}.hover\:bg-dark-surface-variant\/50:hover {
+  background-color: rgb(30 42 120 / 0.5);
+}.hover\:bg-primary-tint:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(238 240 252 / var(--tw-bg-opacity, 1));
+}.hover\:text-on-tinta:hover {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.focus\:border-indigo-arkela:focus {
+  --tw-border-opacity: 1;
+  border-color: rgb(30 42 120 / var(--tw-border-opacity, 1));
+}.focus\:ring-indigo-arkela:focus {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(30 42 120 / var(--tw-ring-opacity, 1));
+}@media (min-width: 640px) {
+
+  .sm\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}@media (min-width: 1024px) {
+
+  .lg\:col-span-5 {
+    grid-column: span 5 / span 5;
+  }
+
+  .lg\:col-span-7 {
+    grid-column: span 7 / span 7;
+  }
+
+  .lg\:grid-cols-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .lg\:grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}</style>
+</head>
+<body class="bg-canvas-bg text-light-on-surface font-body antialiased min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- FIXED PLATFORM SIDEBAR (260px, #151A3A Tinta) -->
+  <aside class="w-[260px] shrink-0 bg-tinta text-on-tinta min-h-[1024px] flex flex-col justify-between border-r border-dark-outline" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col">
+      <!-- Brand Header: White Arkela Logo + PLATFORM CONSOLE Badge -->
+      <div class="px-5 py-5 border-b border-dark-outline flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-2.5">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M16 5L7 26M16 5L25 26M10.5 18.5H21.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="16" cy="5" r="2.5" fill="#FFFFFF"></circle>
+              <circle cx="7" cy="26" r="2.5" fill="#FFFFFF"></circle>
+              <circle cx="25" cy="26" r="2.5" fill="#FFFFFF"></circle>
+              <rect x="22" y="4" width="4" height="4" fill="#F26B3A"></rect>
+              <rect x="27" y="9" width="3.5" height="3.5" fill="#F26B3A"></rect>
+            </svg>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-tinta tracking-tight">arkela</span>
+          </div>
+        </div>
+        <span data-design-text-token="mono-eyebrow" class="inline-flex items-center self-start px-2 py-0.5 rounded-sm bg-jingga-piksel text-on-jingga-piksel font-mono text-mono-eyebrow uppercase">
+          PLATFORM CONSOLE
+        </span>
+      </div>
+
+      <!-- Navigation Groups -->
+      <nav aria-label="Menu Konsol Platform" class="py-4 flex flex-col gap-5">
+        <!-- UTAMA -->
+        <div class="flex flex-col gap-1">
+          <span data-design-text-token="mono-eyebrow" class="px-5 pb-1 font-mono text-mono-eyebrow text-dark-on-surface-variant uppercase">UTAMA</span>
+          <a href="../platform-dashboard/PlatformDashboard.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Dasbor Platform</span>
+          </a>
+        </div>
+
+        <!-- TENANT & LANGGANAN -->
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="mono-eyebrow" class="px-5 pb-1 font-mono text-mono-eyebrow text-dark-on-surface-variant uppercase">TENANT &amp; LANGGANAN</span>
+          <a href="../platform-tenants/PlatformTenants.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">domain</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Manajemen Tenant</span>
+          </a>
+          <a href="../platform-billing-config/PlatformPackagesBilling.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Paket &amp; Kuota</span>
+          </a>
+          <a href="../platform-invoices/PlatformInvoices.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Tagihan Langganan</span>
+          </a>
+          <a href="../platform-feature-flags/PlatformFeatureFlags.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Feature Flags</span>
+          </a>
+          <a href="../platform-domains/PlatformDomains.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">language</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Domain &amp; SSL</span>
+          </a>
+        </div>
+
+        <!-- KOMUNIKASI & DATA -->
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="mono-eyebrow" class="px-5 pb-1 font-mono text-mono-eyebrow text-dark-on-surface-variant uppercase">KOMUNIKASI &amp; DATA</span>
+          <a href="../platform-whatsapp/PlatformWhatsapp.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Kanal WhatsApp</span>
+          </a>
+          <a href="../platform-master-data/PlatformMasterData.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">database</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Master Data Global</span>
+          </a>
+          <a href="../platform-announcements/PlatformAnnouncements.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">campaign</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Pengumuman &amp; Changelog</span>
+          </a>
+        </div>
+
+        <!-- OPERASIONAL & KEAMANAN -->
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="mono-eyebrow" class="px-5 pb-1 font-mono text-mono-eyebrow text-dark-on-surface-variant uppercase">OPERASIONAL &amp; KEAMANAN</span>
+          <a href="../platform-tickets/PlatformTickets.html" class="border-l-4 border-transparent px-4 py-2 flex items-center justify-between gap-gutter-sm text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">support_agent</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Tiket Dukungan</span>
+            </span>
+            <span data-design-text-token="label-sm" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-jingga-piksel text-on-jingga-piksel font-label text-label-sm tabular-nums">4</span>
+          </a>
+          <a href="../platform-monitoring/PlatformMonitoring.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">Pemantauan &amp; Audit Log</span>
+          </a>
+          <a href="#backup-ekspor" aria-current="page" class="arkela-nav-active border-l-4 border-jingga-piksel px-4 py-2.5 flex items-center gap-gutter-md text-on-tinta">
+            <span class="material-symbols-outlined text-[18px] text-jingga-piksel shrink-0" aria-hidden="true">cloud_download</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg truncate">Backup &amp; Ekspor Data</span>
+          </a>
+          <a href="#tim-arkela" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Tim Internal Arkela</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar: Platform Owner User & Logout -->
+    <div class="p-4 border-t border-dark-outline flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-full bg-indigo-arkela text-on-indigo-arkela flex items-center justify-center font-label text-label-md shrink-0">
+          R
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-tinta">Raka Pratama</span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">Platform Owner</span>
+        </div>
+      </div>
+      <a href="../super-admin-security/SuperAdminSecurityAndErrors.html" title="Keluar" aria-label="Keluar dari Konsol Platform" class="w-9 h-9 rounded-md flex items-center justify-center text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/50 transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- RIGHT CONTENT AREA -->
+  <div class="flex-1 min-w-0 flex flex-col">
+
+    <!-- STICKY TOPBAR (64px White) -->
+    <header class="sticky top-0 z-20 h-16 bg-light-surface border-b border-border-subtle px-page-pad flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary whitespace-nowrap">Platform</span>
+        <span class="material-symbols-outlined text-[16px] text-text-subtle shrink-0" aria-hidden="true">chevron_right</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary whitespace-nowrap">Operasional &amp; Keamanan</span>
+        <span class="material-symbols-outlined text-[16px] text-text-subtle shrink-0" aria-hidden="true">chevron_right</span>
+        <span data-design-text-token="title-md" class="font-headline text-title-md text-tinta truncate">Backup &amp; Ekspor Data</span>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <!-- Compliance Pill -->
+        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-info-bg text-on-info-bg border border-info/20">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">verified_user</span>
+          <span class="font-label text-label-sm whitespace-nowrap">Pusat Data Indonesia • UU PDP</span>
+        </div>
+
+        <button type="button" aria-label="Notifikasi platform" class="relative w-9 h-9 rounded-md border border-border-subtle bg-light-surface hover:bg-canvas-bg flex items-center justify-center text-text-secondary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[19px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-jingga-piksel" aria-hidden="true"></span>
+        </button>
+        <div class="w-9 h-9 rounded-full bg-indigo-arkela text-on-indigo-arkela flex items-center justify-center font-label text-label-md">
+          R
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT (#F4F5FA) -->
+    <main class="flex-1 p-page-pad flex flex-col gap-section-gap">
+
+      <!-- Page Header -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="mono-eyebrow" class="font-mono text-mono-eyebrow text-text-secondary uppercase">// PEMULIHAN BENCANA &amp; PORTABILITAS DATA TENANT</span>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-tinta">Backup &amp; Ekspor Data</h1>
+            <span data-design-text-token="mono-code" class="px-2 py-0.5 rounded-sm bg-canvas-bg border border-border-subtle font-mono text-mono-code text-text-secondary">admin.arkela.id/backups</span>
+          </div>
+        </div>
+        <button id="open-export-modal" type="button" class="inline-flex items-center gap-1.5 min-h-10 px-4 py-2 rounded-md bg-jingga-piksel hover:bg-accent-hover text-on-jingga-piksel font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span>Buat Ekspor ZIP Tenant</span>
+        </button>
+      </div>
+
+      <!-- ROW 1: 4 Resilience KPI Cards -->
+      <section aria-label="Ringkasan Ketahanan Data dan Pemulihan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-light-surface border border-border-subtle rounded-lg p-4 arkela-card-shadow flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-text-secondary">Backup Harian Penuh</span>
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-success">Sukses</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm shrink-0">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+              <span>Terverifikasi</span>
+            </span>
+          </div>
+          <span class="font-body text-body-sm text-text-secondary">Hari ini 02.00 WIB • Retensi 30 hari</span>
+        </div>
+
+        <div class="bg-light-surface border border-border-subtle rounded-lg p-4 arkela-card-shadow flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-text-secondary">Point-in-Time Recovery (PITR)</span>
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-tinta tabular-nums">Aktif • 7 hari</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-label-sm shrink-0">
+              <span>WAL Streaming</span>
+            </span>
+          </div>
+          <span class="font-body text-body-sm text-text-secondary">Presisi hingga 1 detik terakhir</span>
+        </div>
+
+        <div class="bg-light-surface border border-border-subtle rounded-lg p-4 arkela-card-shadow flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-text-secondary">Target Pemulihan (RTO)</span>
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-tinta tabular-nums">≤ 4 jam</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-neutral-bg text-on-neutral-bg font-label text-label-sm shrink-0 tabular-nums">
+              RPO ≤ 1 jam
+            </span>
+          </div>
+          <span class="font-body text-body-sm text-text-secondary">Sesuai SLA pemulihan bencana platform</span>
+        </div>
+
+        <div class="bg-light-surface border border-border-subtle rounded-lg p-4 arkela-card-shadow flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-text-secondary">Uji Pemulihan Bulanan</span>
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-success">Lulus</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm shrink-0 tabular-nums">
+              <span>38 menit</span>
+            </span>
+          </div>
+          <span class="font-body text-body-sm text-text-secondary">Terakhir: 15 Des 2026 ke Staging</span>
+        </div>
+      </section>
+
+      <!-- ROW 2: 7/5 Split -->
+      <section aria-label="Portabilitas Tenant dan Pemulihan Snapshot" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT CARD (7 cols): Riwayat Ekspor Portabilitas Tenant — ZIP -->
+        <div class="lg:col-span-7 bg-light-surface border border-border-subtle rounded-lg arkela-card-shadow flex flex-col overflow-hidden">
+          <div class="px-5 py-4 border-b border-border-subtle flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-tinta">Riwayat Ekspor Portabilitas Tenant — ZIP</h2>
+              <p class="font-body text-body-sm text-text-secondary">Paket CSV/JSON terenkripsi untuk migrasi keluar atau arsip penutupan tenant.</p>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-bg text-on-neutral-bg font-label text-label-sm">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">lock</span>
+              <span>AES-256 • Tautan 7 Hari</span>
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-table-header border-b border-border-subtle">
+                  <th class="py-3 px-3 font-label text-label-sm text-text-secondary uppercase tracking-wider">Tenant</th>
+                  <th class="py-3 px-3 font-label text-label-sm text-text-secondary uppercase tracking-wider">Cakupan &amp; Durasi</th>
+                  <th class="py-3 px-3 font-label text-label-sm text-text-secondary uppercase tracking-wider whitespace-nowrap">Ukuran</th>
+                  <th class="py-3 px-3 font-label text-label-sm text-text-secondary uppercase tracking-wider">Status &amp; Berlaku</th>
+                  <th class="py-3 px-3 font-label text-label-sm text-text-secondary uppercase tracking-wider text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="export-history-body" class="divide-y divide-border-subtle">
+                <!-- Row 1: Bimbel Cendekia Privat -->
+                <tr class="hover:bg-canvas-bg/60 transition-colors duration-state-change">
+                  <td class="py-3.5 px-3 align-top">
+                    <div class="flex flex-col">
+                      <span class="font-label text-label-md text-tinta">Bimbel Cendekia Privat</span>
+                      <span data-design-text-token="mono-code" class="font-mono text-mono-code text-text-secondary whitespace-nowrap">TEN-014</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3 align-top">
+                    <div class="flex flex-col">
+                      <span class="font-body text-body-sm text-tinta">Semua Data (4.820 siswa)</span>
+                      <span class="font-body text-body-sm text-text-secondary tabular-nums">11 mnt</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3 align-top">
+                    <span class="font-label text-label-md text-tinta tabular-nums whitespace-nowrap">1,4 GB</span>
+                  </td>
+                  <td class="py-3.5 px-3 align-top">
+                    <div class="flex flex-col items-start gap-1">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm whitespace-nowrap">Selesai</span>
+                      <span class="font-body text-body-sm text-text-secondary whitespace-nowrap">4 hari lagi</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3 align-top text-right">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <button type="button" data-action="download" data-tenant="Bimbel Cendekia Privat" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-md border border-indigo-arkela text-indigo-arkela hover:bg-primary-tint font-label text-label-sm transition-colors duration-state-change whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+                        <span>Unduh</span>
+                      </button>
+                      <button type="button" data-action="copy-link" data-tenant="Bimbel Cendekia Privat" title="Salin Tautan Unduhan" aria-label="Salin tautan unduhan Bimbel Cendekia Privat" class="w-8 h-8 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg text-tinta inline-flex items-center justify-center transition-colors duration-state-change shrink-0">
+                        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">link</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 2: Privat Pintar Jogja -->
+                <tr class="hover:bg-canvas-bg/60 transition-colors duration-state-change">
+                  <td class="py-3.5 px-3 align-top">
+                    <div class="flex flex-col">
+                      <span class="font-label text-label-md text-tinta">Privat Pintar Jogja</span>
+                      <span data-design-text-token="mono-code" class="font-mono text-mono-code text-text-secondary whitespace-nowrap">TEN-029</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3 align-top">
+                    <div class="flex flex-col">
+                      <span class="font-body text-body-sm text-tinta">Semua Data (1.240 siswa)</span>
+                      <span class="font-body text-body-sm text-text-secondary tabular-nums">Berjalan 4 mnt</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3 align-top">
+                    <span class="font-body text-body-sm text-text-secondary">—</span>
+                  </td>
+                  <td class="py-3.5 px-3 align-top">
+                    <div class="flex flex-col gap-1.5 min-w-[116px]">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-label-sm tabular-nums whitespace-nowrap">Memproses 64%</span>
+                      </div>
+                      <div class="w-full h-1.5 rounded-full bg-neutral-bg overflow-hidden" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" aria-label="Progres ekspor Privat Pintar Jogja">
+                        <div class="h-full bg-info rounded-full" style="width: 64%;"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3 align-top text-right">
+                    <button type="button" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-md border border-border-subtle bg-neutral-bg text-on-neutral-bg font-label text-label-sm cursor-default whitespace-nowrap">
+                      <span>Mengemas</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Karya Eduka -->
+                <tr class="hover:bg-canvas-bg/60 transition-colors duration-state-change">
+                  <td class="py-3.5 px-3 align-top">
+                    <div class="flex flex-col">
+                      <span class="font-label text-label-md text-tinta">Karya Eduka</span>
+                      <span data-design-text-token="mono-code" class="font-mono text-mono-code text-text-secondary whitespace-nowrap">TEN-008</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3 align-top">
+                    <div class="flex flex-col">
+                      <span class="font-body text-body-sm text-tinta">Arsip Terminated (3.110 siswa)</span>
+                      <span class="font-body text-body-sm text-text-secondary tabular-nums">9 mnt</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3 align-top">
+                    <span class="font-label text-label-md text-tinta tabular-nums whitespace-nowrap">890 MB</span>
+                  </td>
+                  <td class="py-3.5 px-3 align-top">
+                    <div class="flex flex-col items-start gap-1">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-bg text-on-warning-bg font-label text-label-sm whitespace-nowrap">Arsip 90h</span>
+                      <span class="font-body text-body-sm text-text-secondary whitespace-nowrap">Hapus 12 Mar</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3 align-top text-right">
+                    <div class="inline-flex items-center justify-end gap-1">
+                      <button type="button" data-action="download" data-tenant="Karya Eduka" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-md border border-indigo-arkela text-indigo-arkela hover:bg-primary-tint font-label text-label-sm transition-colors duration-state-change whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+                        <span>Unduh</span>
+                      </button>
+                      <button type="button" data-action="copy-link" data-tenant="Karya Eduka" title="Salin Tautan Unduhan" aria-label="Salin tautan unduhan Karya Eduka" class="w-8 h-8 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg text-tinta inline-flex items-center justify-center transition-colors duration-state-change shrink-0">
+                        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">link</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 4: Akademi Juara -->
+                <tr class="hover:bg-canvas-bg/60 transition-colors duration-state-change">
+                  <td class="py-3.5 px-3 align-top">
+                    <div class="flex flex-col">
+                      <span class="font-label text-label-md text-tinta">Akademi Juara</span>
+                      <span data-design-text-token="mono-code" class="font-mono text-mono-code text-text-secondary whitespace-nowrap">TEN-019</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3 align-top">
+                    <div class="flex flex-col">
+                      <span class="font-body text-body-sm text-tinta">Akademik &amp; Tagihan (2.050 siswa)</span>
+                      <span class="font-body text-body-sm text-text-secondary tabular-nums">7 mnt</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3 align-top">
+                    <span class="font-label text-label-md text-tinta tabular-nums whitespace-nowrap">620 MB</span>
+                  </td>
+                  <td class="py-3.5 px-3 align-top">
+                    <div class="flex flex-col items-start gap-1">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-neutral-bg text-on-neutral-bg font-label text-label-sm whitespace-nowrap">Kedaluwarsa</span>
+                      <span class="font-body text-body-sm text-text-secondary whitespace-nowrap">&gt; 7 hari</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3 align-top text-right">
+                    <button type="button" data-action="regenerate" data-tenant="Akademi Juara" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg text-tinta font-label text-label-sm transition-colors duration-state-change whitespace-nowrap">
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span>
+                      <span>Buat Ulang</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="px-5 py-3 bg-surface-table-header border-t border-border-subtle flex items-center gap-2 text-text-secondary">
+            <span class="material-symbols-outlined text-[16px] text-indigo-arkela shrink-0" aria-hidden="true">speed</span>
+            <p class="font-body text-body-sm">Skenario target: ekspor 5.000 siswa selesai di bawah 15 menit. Tautan unduhan otomatis kedaluwarsa dalam 7 hari.</p>
+          </div>
+        </div>
+
+        <!-- RIGHT CARD (5 cols): Snapshot Harian & Pemulihan -->
+        <div class="lg:col-span-5 bg-light-surface border border-border-subtle rounded-lg arkela-card-shadow p-5 flex flex-col gap-4">
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-tinta">Snapshot Harian &amp; Pemulihan</h2>
+            <p class="font-body text-body-sm text-text-secondary">Pilih cluster atau tenant untuk verifikasi snapshot atau pemulihan titik waktu.</p>
+          </div>
+
+          <!-- Database / Tenant Selector -->
+          <div class="flex flex-col gap-1.5">
+            <label for="snapshot-target" class="font-label text-label-md text-tinta">Target Database / Tenant</label>
+            <select id="snapshot-target" class="w-full min-h-10 rounded-md border-border-input bg-light-surface font-body text-body-md text-tinta focus:border-indigo-arkela focus:ring-indigo-arkela">
+              <option value="cluster-main">Cluster Utama Produksi (PostgreSQL 16 • Jakarta-1)</option>
+              <option value="cluster-media">Objek Lampiran &amp; Rapor (S3 Bucket Indonesia)</option>
+              <option value="ten-014">Skema Tenant: Bimbel Cendekia Privat (TEN-014)</option>
+              <option value="ten-029">Skema Tenant: Privat Pintar Jogja (TEN-029)</option>
+            </select>
+          </div>
+
+          <!-- Amber Warning Callout -->
+          <div class="rounded-md bg-warning-bg border border-warning/30 p-3 flex items-start gap-2.5 text-on-warning-bg" role="note">
+            <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">warning</span>
+            <p class="font-body text-body-sm">Pemulihan database atau titik waktu (PITR) ke produksi memerlukan konfirmasi 2FA dan dicatat ke Audit Log.</p>
+          </div>
+
+          <!-- 4 Latest Verified Snapshots -->
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-sm text-text-secondary uppercase tracking-wider">4 Snapshot Terverifikasi</span>
+              <span class="font-body text-body-sm text-text-secondary whitespace-nowrap">Jadwal 02.00 WIB</span>
+            </div>
+
+            <div class="divide-y divide-border-subtle border border-border-subtle rounded-md overflow-hidden">
+              <label class="p-3 bg-light-surface hover:bg-canvas-bg/60 flex items-center justify-between gap-3 cursor-pointer">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <input type="radio" name="selected-snapshot" value="28-des" checked class="text-indigo-arkela focus:ring-indigo-arkela">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-label text-label-md text-tinta tabular-nums">28 Des 2026 • 02.00 WIB</span>
+                    <span class="font-body text-body-sm text-text-secondary tabular-nums">142,8 GB • Durasi 18 mnt</span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm shrink-0">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+                  <span>Checksum OK</span>
+                </span>
+              </label>
+
+              <label class="p-3 bg-light-surface hover:bg-canvas-bg/60 flex items-center justify-between gap-3 cursor-pointer">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <input type="radio" name="selected-snapshot" value="27-des" class="text-indigo-arkela focus:ring-indigo-arkela">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-label text-label-md text-tinta tabular-nums">27 Des 2026 • 02.00 WIB</span>
+                    <span class="font-body text-body-sm text-text-secondary tabular-nums">141,9 GB • Durasi 18 mnt</span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm shrink-0">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+                  <span>Checksum OK</span>
+                </span>
+              </label>
+
+              <label class="p-3 bg-light-surface hover:bg-canvas-bg/60 flex items-center justify-between gap-3 cursor-pointer">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <input type="radio" name="selected-snapshot" value="26-des" class="text-indigo-arkela focus:ring-indigo-arkela">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-label text-label-md text-tinta tabular-nums">26 Des 2026 • 02.00 WIB</span>
+                    <span class="font-body text-body-sm text-text-secondary tabular-nums">140,6 GB • Durasi 17 mnt</span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm shrink-0">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+                  <span>Checksum OK</span>
+                </span>
+              </label>
+
+              <label class="p-3 bg-light-surface hover:bg-canvas-bg/60 flex items-center justify-between gap-3 cursor-pointer">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <input type="radio" name="selected-snapshot" value="25-des" class="text-indigo-arkela focus:ring-indigo-arkela">
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-label text-label-md text-tinta tabular-nums">25 Des 2026 • 02.00 WIB</span>
+                    <span class="font-body text-body-sm text-text-secondary tabular-nums">139,4 GB • Durasi 17 mnt</span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm shrink-0">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+                  <span>Checksum OK</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="btn-test-staging" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-10 px-3 py-2 rounded-md border border-indigo-arkela text-indigo-arkela hover:bg-primary-tint font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">science</span>
+              <span>Uji Restore ke Staging</span>
+            </button>
+            <button id="btn-pitr-restore" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-10 px-3 py-2 rounded-md border border-danger/50 text-on-danger-bg hover:bg-danger-bg font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">history</span>
+              <span>Pulihkan Titik Waktu (PITR)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Interactive Modal: Buat Ekspor ZIP Tenant -->
+  <div id="export-modal" hidden class="fixed inset-0 z-50 bg-tinta/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="w-full max-w-md bg-light-surface border border-border-subtle rounded-lg arkela-card-shadow overflow-hidden">
+      <div class="px-5 py-4 border-b border-border-subtle flex items-center justify-between">
+        <h3 id="export-modal-title" data-design-text-token="title-md" class="font-headline text-title-md text-tinta">Buat Ekspor ZIP Tenant</h3>
+        <button id="close-export-modal" type="button" aria-label="Tutup dialog" class="w-8 h-8 rounded-md flex items-center justify-center text-text-secondary hover:bg-canvas-bg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form id="export-form" class="p-5 flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="export-tenant-select" class="font-label text-label-md text-tinta">Pilih Tenant</label>
+          <select id="export-tenant-select" class="w-full min-h-10 rounded-md border-border-input font-body text-body-md text-tinta focus:border-indigo-arkela focus:ring-indigo-arkela">
+            <option value="Bimbel Cendekia Privat (TEN-014)">Bimbel Cendekia Privat (TEN-014)</option>
+            <option value="Privat Pintar Jogja (TEN-029)">Privat Pintar Jogja (TEN-029)</option>
+            <option value="Akademi Juara (TEN-019)">Akademi Juara (TEN-019)</option>
+            <option value="LBB Nusantara (TEN-033)">LBB Nusantara (TEN-033)</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="export-scope-select" class="font-label text-label-md text-tinta">Cakupan Data</label>
+          <select id="export-scope-select" class="w-full min-h-10 rounded-md border-border-input font-body text-body-md text-tinta focus:border-indigo-arkela focus:ring-indigo-arkela">
+            <option value="Semua Data (Siswa, Akademik, Tagihan, Lampiran)">Semua Data (Siswa, Akademik, Tagihan, Lampiran)</option>
+            <option value="Data Akademik &amp; Presensi">Data Akademik &amp; Presensi</option>
+            <option value="Data Keuangan &amp; Tagihan">Data Keuangan &amp; Tagihan</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="cancel-export-modal" type="button" class="min-h-10 px-4 py-2 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg font-label text-label-md text-tinta">Batal</button>
+          <button type="submit" class="min-h-10 px-4 py-2 rounded-md bg-jingga-piksel hover:bg-accent-hover text-on-jingga-piksel font-label text-label-md">Mulai Ekspor ZIP</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast-banner" hidden class="fixed bottom-5 right-5 z-50 bg-tinta text-on-tinta px-4 py-3 rounded-lg shadow-lg flex items-center gap-2.5 max-w-sm">
+    <span class="material-symbols-outlined text-[18px] text-jingga-piksel shrink-0" aria-hidden="true">info</span>
+    <span id="toast-message" class="font-body text-body-sm"></span>
+  </div>
+
+  <script>
+    (function () {
+      var toast = document.getElementById('toast-banner');
+      var toastMsg = document.getElementById('toast-message');
+      var toastTimer;
+
+      function showToast(msg) {
+        toastMsg.textContent = msg;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.hidden = true;
+        }, 3200);
+      }
+
+      var modal = document.getElementById('export-modal');
+      document.getElementById('open-export-modal').addEventListener('click', function () {
+        modal.hidden = false;
+      });
+      document.getElementById('close-export-modal').addEventListener('click', function () {
+        modal.hidden = true;
+      });
+      document.getElementById('cancel-export-modal').addEventListener('click', function () {
+        modal.hidden = true;
+      });
+      document.getElementById('export-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var tenant = document.getElementById('export-tenant-select').value;
+        modal.hidden = true;
+        showToast('Antrean ekspor ZIP untuk ' + tenant + ' dimulai. Estimasi selesai < 15 menit.');
+      });
+
+      document.getElementById('btn-test-staging').addEventListener('click', function () {
+        showToast('Uji restore snapshot terpilih ke lingkungan Staging telah dijadwalkan.');
+      });
+      document.getElementById('btn-pitr-restore').addEventListener('click', function () {
+        showToast('Permintaan PITR memerlukan verifikasi 2FA Super Admin sebelum dieksekusi.');
+      });
+
+      document.querySelectorAll('[data-action]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var action = btn.getAttribute('data-action');
+          var tenant = btn.getAttribute('data-tenant');
+          if (action === 'copy-link') {
+            showToast('Tautan unduhan terenkripsi untuk ' + tenant + ' disalin ke clipboard.');
+          } else if (action === 'download') {
+            showToast('Mengunduh arsip ZIP terenkripsi untuk ' + tenant + '...');
+          } else if (action === 'regenerate') {
+            showToast('Membuat ulang paket ekspor ZIP untuk ' + tenant + '...');
+          }
+        });
+      });
+    })();
+  </script>
+
+
+<script src="bridge.js"></script>
+</body></html>

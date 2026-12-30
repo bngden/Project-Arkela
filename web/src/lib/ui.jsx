@@ -19,23 +19,4 @@ export function Toast() {
   return <div className="toast" role="status" hidden={!text}>{text}</div>;
 }
 
-// Mode contoh: tampilkan data dari desain, bukan dari server.
-export const demoForced = () => localStorage.getItem('arkela.demo') === '1';
-export const setDemo = (on) => {
-  localStorage.setItem('arkela.demo', on ? '1' : '0');
-  window.location.reload();
-};
 export const hasRole = (...roles) => Boolean(getSession()?.user?.roles?.some((r) => roles.includes(r)));
-export const isLive = (...roles) => !demoForced() && hasRole(...roles);
-
-export function DemoBar({ live }) {
-  if (live) {
-    return <button className="demo-bar ghost" onClick={() => setDemo(true)}>Lihat dengan data contoh desain</button>;
-  }
-  return (
-    <div className="demo-bar">
-      Data contoh dari desain, bukan data server.
-      {demoForced() && <button onClick={() => setDemo(false)}>Kembali ke data asli</button>}
-    </div>
-  );
-}

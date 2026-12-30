@@ -1,0 +1,1716 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitor Presensi — Bimbel Cendekia Privat | Arkela</title>
+  
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .arkela-card-shadow {
+      box-shadow: 0 4px 16px rgba(21, 26, 58, 0.04);
+    }
+  </style>
+<style>*, ::before, ::after {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}
+
+::backdrop {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}/*
+! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com
+*//*
+1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
+2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
+*/
+
+*,
+::before,
+::after {
+  box-sizing: border-box; /* 1 */
+  border-width: 0; /* 2 */
+  border-style: solid; /* 2 */
+  border-color: #e5e7eb; /* 2 */
+}
+
+::before,
+::after {
+  --tw-content: '';
+}
+
+/*
+1. Use a consistent sensible line-height in all browsers.
+2. Prevent adjustments of font size after orientation changes in iOS.
+3. Use a more readable tab size.
+4. Use the user's configured `sans` font-family by default.
+5. Use the user's configured `sans` font-feature-settings by default.
+6. Use the user's configured `sans` font-variation-settings by default.
+7. Disable tap highlights on iOS
+*/
+
+html,
+:host {
+  line-height: 1.5; /* 1 */
+  -webkit-text-size-adjust: 100%; /* 2 */
+  -moz-tab-size: 4; /* 3 */
+  tab-size: 4; /* 3 */
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; /* 4 */
+  font-feature-settings: normal; /* 5 */
+  font-variation-settings: normal; /* 6 */
+  -webkit-tap-highlight-color: transparent; /* 7 */
+}
+
+/*
+1. Remove the margin in all browsers.
+2. Inherit line-height from `html` so users can set them as a class directly on the `html` element.
+*/
+
+body {
+  margin: 0; /* 1 */
+  line-height: inherit; /* 2 */
+}
+
+/*
+1. Add the correct height in Firefox.
+2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
+3. Ensure horizontal rules are visible by default.
+*/
+
+hr {
+  height: 0; /* 1 */
+  color: inherit; /* 2 */
+  border-top-width: 1px; /* 3 */
+}
+
+/*
+Add the correct text decoration in Chrome, Edge, and Safari.
+*/
+
+abbr:where([title]) {
+  text-decoration: underline dotted;
+}
+
+/*
+Remove the default font size and weight for headings.
+*/
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/*
+Reset links to optimize for opt-in styling instead of opt-out.
+*/
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/*
+Add the correct font weight in Edge and Safari.
+*/
+
+b,
+strong {
+  font-weight: bolder;
+}
+
+/*
+1. Use the user's configured `mono` font-family by default.
+2. Use the user's configured `mono` font-feature-settings by default.
+3. Use the user's configured `mono` font-variation-settings by default.
+4. Correct the odd `em` font sizing in all browsers.
+*/
+
+code,
+kbd,
+samp,
+pre {
+  font-family: "JetBrains Mono", monospace; /* 1 */
+  font-feature-settings: normal; /* 2 */
+  font-variation-settings: normal; /* 3 */
+  font-size: 1em; /* 4 */
+}
+
+/*
+Add the correct font size in all browsers.
+*/
+
+small {
+  font-size: 80%;
+}
+
+/*
+Prevent `sub` and `sup` elements from affecting the line height in all browsers.
+*/
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+sup {
+  top: -0.5em;
+}
+
+/*
+1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
+2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
+3. Remove gaps between table borders by default.
+*/
+
+table {
+  text-indent: 0; /* 1 */
+  border-color: inherit; /* 2 */
+  border-collapse: collapse; /* 3 */
+}
+
+/*
+1. Change the font styles in all browsers.
+2. Remove the margin in Firefox and Safari.
+3. Remove default padding in all browsers.
+*/
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: inherit; /* 1 */
+  font-feature-settings: inherit; /* 1 */
+  font-variation-settings: inherit; /* 1 */
+  font-size: 100%; /* 1 */
+  font-weight: inherit; /* 1 */
+  line-height: inherit; /* 1 */
+  letter-spacing: inherit; /* 1 */
+  color: inherit; /* 1 */
+  margin: 0; /* 2 */
+  padding: 0; /* 3 */
+}
+
+/*
+Remove the inheritance of text transform in Edge and Firefox.
+*/
+
+button,
+select {
+  text-transform: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Remove default button styles.
+*/
+
+button,
+input:where([type='button']),
+input:where([type='reset']),
+input:where([type='submit']) {
+  -webkit-appearance: button; /* 1 */
+  background-color: transparent; /* 2 */
+  background-image: none; /* 2 */
+}
+
+/*
+Use the modern Firefox focus style for all focusable elements.
+*/
+
+:-moz-focusring {
+  outline: auto;
+}
+
+/*
+Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
+*/
+
+:-moz-ui-invalid {
+  box-shadow: none;
+}
+
+/*
+Add the correct vertical alignment in Chrome and Firefox.
+*/
+
+progress {
+  vertical-align: baseline;
+}
+
+/*
+Correct the cursor style of increment and decrement buttons in Safari.
+*/
+
+::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/*
+1. Correct the odd appearance in Chrome and Safari.
+2. Correct the outline style in Safari.
+*/
+
+[type='search'] {
+  -webkit-appearance: textfield; /* 1 */
+  outline-offset: -2px; /* 2 */
+}
+
+/*
+Remove the inner padding in Chrome and Safari on macOS.
+*/
+
+::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Change font properties to `inherit` in Safari.
+*/
+
+::-webkit-file-upload-button {
+  -webkit-appearance: button; /* 1 */
+  font: inherit; /* 2 */
+}
+
+/*
+Add the correct display in Chrome and Safari.
+*/
+
+summary {
+  display: list-item;
+}
+
+/*
+Removes the default spacing and border for appropriate elements.
+*/
+
+blockquote,
+dl,
+dd,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+hr,
+figure,
+p,
+pre {
+  margin: 0;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+ol,
+ul,
+menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+Reset default styling for dialogs.
+*/
+dialog {
+  padding: 0;
+}
+
+/*
+Prevent resizing textareas horizontally by default.
+*/
+
+textarea {
+  resize: vertical;
+}
+
+/*
+1. Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+2. Set the default placeholder color to the user's configured gray 400 color.
+*/
+
+input::placeholder,
+textarea::placeholder {
+  opacity: 1; /* 1 */
+  color: #9ca3af; /* 2 */
+}
+
+/*
+Set the default cursor for buttons.
+*/
+
+button,
+[role="button"] {
+  cursor: pointer;
+}
+
+/*
+Make sure disabled buttons don't get the pointer cursor.
+*/
+:disabled {
+  cursor: default;
+}
+
+/*
+1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
+2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
+   This can trigger a poorly considered lint error in some tools but is included by design.
+*/
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block; /* 1 */
+  vertical-align: middle; /* 2 */
+}
+
+/*
+Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
+*/
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Make elements with the HTML hidden attribute stay hidden by default */
+[hidden]:where(:not([hidden="until-found"])) {
+  display: none;
+}
+
+input:where([type='text']),input:where(:not([type])),input:where([type='email']),input:where([type='url']),input:where([type='password']),input:where([type='number']),input:where([type='date']),input:where([type='datetime-local']),input:where([type='month']),input:where([type='search']),input:where([type='tel']),input:where([type='time']),input:where([type='week']),select:where([multiple]),textarea,select {
+  appearance: none;
+  background-color: #fff;
+  border-color: #6b7280;
+  border-width: 1px;
+  border-radius: 0px;
+  padding-top: 0.5rem;
+  padding-right: 0.75rem;
+  padding-bottom: 0.5rem;
+  padding-left: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  --tw-shadow: 0 0 #0000;
+}
+
+input:where([type='text']):focus, input:where(:not([type])):focus, input:where([type='email']):focus, input:where([type='url']):focus, input:where([type='password']):focus, input:where([type='number']):focus, input:where([type='date']):focus, input:where([type='datetime-local']):focus, input:where([type='month']):focus, input:where([type='search']):focus, input:where([type='tel']):focus, input:where([type='time']):focus, input:where([type='week']):focus, select:where([multiple]):focus, textarea:focus, select:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  --tw-ring-inset: var(--tw-empty,/*!*/ /*!*/);
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: #2563eb;
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  border-color: #2563eb;
+}
+
+input::placeholder,textarea::placeholder {
+  color: #6b7280;
+  opacity: 1;
+}
+
+::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+::-webkit-date-and-time-value {
+  min-height: 1.5em;
+  text-align: inherit;
+}
+
+::-webkit-datetime-edit {
+  display: inline-flex;
+}
+
+::-webkit-datetime-edit,::-webkit-datetime-edit-year-field,::-webkit-datetime-edit-month-field,::-webkit-datetime-edit-day-field,::-webkit-datetime-edit-hour-field,::-webkit-datetime-edit-minute-field,::-webkit-datetime-edit-second-field,::-webkit-datetime-edit-millisecond-field,::-webkit-datetime-edit-meridiem-field {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+  padding-right: 2.5rem;
+  print-color-adjust: exact;
+}
+
+select:where([multiple]),select:where([size]:not([size="1"])) {
+  background-image: initial;
+  background-position: initial;
+  background-repeat: unset;
+  background-size: initial;
+  padding-right: 0.75rem;
+  print-color-adjust: unset;
+}
+
+input:where([type='checkbox']),input:where([type='radio']) {
+  appearance: none;
+  padding: 0;
+  print-color-adjust: exact;
+  display: inline-block;
+  vertical-align: middle;
+  background-origin: border-box;
+  user-select: none;
+  flex-shrink: 0;
+  height: 1rem;
+  width: 1rem;
+  color: #2563eb;
+  background-color: #fff;
+  border-color: #6b7280;
+  border-width: 1px;
+  --tw-shadow: 0 0 #0000;
+}
+
+input:where([type='checkbox']) {
+  border-radius: 0px;
+}
+
+input:where([type='radio']) {
+  border-radius: 100%;
+}
+
+input:where([type='checkbox']):focus,input:where([type='radio']):focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  --tw-ring-inset: var(--tw-empty,/*!*/ /*!*/);
+  --tw-ring-offset-width: 2px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: #2563eb;
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+input:where([type='checkbox']):checked,input:where([type='radio']):checked {
+  border-color: transparent;
+  background-color: currentColor;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+input:where([type='checkbox']):checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+}
+
+@media (forced-colors: active)  {
+
+  input:where([type='checkbox']):checked {
+    appearance: auto;
+  }
+}
+
+input:where([type='radio']):checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
+}
+
+@media (forced-colors: active)  {
+
+  input:where([type='radio']):checked {
+    appearance: auto;
+  }
+}
+
+input:where([type='checkbox']):checked:hover,input:where([type='checkbox']):checked:focus,input:where([type='radio']):checked:hover,input:where([type='radio']):checked:focus {
+  border-color: transparent;
+  background-color: currentColor;
+}
+
+input:where([type='checkbox']):indeterminate {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3e%3cpath stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/%3e%3c/svg%3e");
+  border-color: transparent;
+  background-color: currentColor;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+@media (forced-colors: active)  {
+
+  input:where([type='checkbox']):indeterminate {
+    appearance: auto;
+  }
+}
+
+input:where([type='checkbox']):indeterminate:hover,input:where([type='checkbox']):indeterminate:focus {
+  border-color: transparent;
+  background-color: currentColor;
+}
+
+input:where([type='file']) {
+  background: unset;
+  border-color: inherit;
+  border-width: 0;
+  border-radius: 0;
+  padding: 0;
+  font-size: unset;
+  line-height: inherit;
+}
+
+input:where([type='file']):focus {
+  outline: 1px solid ButtonText;
+  outline: 1px auto -webkit-focus-ring-color;
+}.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}.fixed {
+  position: fixed;
+}.absolute {
+  position: absolute;
+}.relative {
+  position: relative;
+}.bottom-5 {
+  bottom: 1.25rem;
+}.left-2 {
+  left: 0.5rem;
+}.right-5 {
+  right: 1.25rem;
+}.top-2 {
+  top: 0.5rem;
+}.z-50 {
+  z-index: 50;
+}.mb-1\.5 {
+  margin-bottom: 0.375rem;
+}.mt-0\.5 {
+  margin-top: 0.125rem;
+}.block {
+  display: block;
+}.flex {
+  display: flex;
+}.inline-flex {
+  display: inline-flex;
+}.table {
+  display: table;
+}.grid {
+  display: grid;
+}.hidden {
+  display: none;
+}.h-16 {
+  height: 4rem;
+}.h-2 {
+  height: 0.5rem;
+}.h-8 {
+  height: 2rem;
+}.h-9 {
+  height: 2.25rem;
+}.h-\[132px\] {
+  height: 132px;
+}.h-full {
+  height: 100%;
+}.min-h-\[1024px\] {
+  min-height: 1024px;
+}.min-h-screen {
+  min-height: 100vh;
+}.w-2 {
+  width: 0.5rem;
+}.w-8 {
+  width: 2rem;
+}.w-9 {
+  width: 2.25rem;
+}.w-\[240px\] {
+  width: 240px;
+}.w-full {
+  width: 100%;
+}.min-w-0 {
+  min-width: 0px;
+}.flex-1 {
+  flex: 1 1 0%;
+}.shrink-0 {
+  flex-shrink: 0;
+}.border-collapse {
+  border-collapse: collapse;
+}.cursor-pointer {
+  cursor: pointer;
+}.grid-cols-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}.grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}.flex-col {
+  flex-direction: column;
+}.flex-wrap {
+  flex-wrap: wrap;
+}.items-start {
+  align-items: flex-start;
+}.items-center {
+  align-items: center;
+}.justify-end {
+  justify-content: flex-end;
+}.justify-center {
+  justify-content: center;
+}.justify-between {
+  justify-content: space-between;
+}.gap-0\.5 {
+  gap: 0.125rem;
+}.gap-1 {
+  gap: 0.25rem;
+}.gap-1\.5 {
+  gap: 0.375rem;
+}.gap-2 {
+  gap: 0.5rem;
+}.gap-2\.5 {
+  gap: 0.625rem;
+}.gap-3 {
+  gap: 0.75rem;
+}.gap-3\.5 {
+  gap: 0.875rem;
+}.gap-4 {
+  gap: 1rem;
+}.gap-section-gap {
+  gap: 20px;
+}.divide-y > :not([hidden]) ~ :not([hidden]) {
+  --tw-divide-y-reverse: 0;
+  border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
+  border-bottom-width: calc(1px * var(--tw-divide-y-reverse));
+}.divide-border-subtle > :not([hidden]) ~ :not([hidden]) {
+  --tw-divide-opacity: 1;
+  border-color: rgb(226 229 241 / var(--tw-divide-opacity, 1));
+}.overflow-hidden {
+  overflow: hidden;
+}.overflow-x-auto {
+  overflow-x: auto;
+}.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}.whitespace-nowrap {
+  white-space: nowrap;
+}.text-balance {
+  text-wrap: balance;
+}.rounded {
+  border-radius: 8px;
+}.rounded-full {
+  border-radius: 9999px;
+}.rounded-lg {
+  border-radius: 12px;
+}.rounded-md {
+  border-radius: 8px;
+}.rounded-sm {
+  border-radius: 4px;
+}.rounded-r-md {
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+}.border {
+  border-width: 1px;
+}.border-2 {
+  border-width: 2px;
+}.border-b {
+  border-bottom-width: 1px;
+}.border-l-4 {
+  border-left-width: 4px;
+}.border-r {
+  border-right-width: 1px;
+}.border-t {
+  border-top-width: 1px;
+}.border-border-input {
+  --tw-border-opacity: 1;
+  border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
+}.border-border-subtle {
+  --tw-border-opacity: 1;
+  border-color: rgb(226 229 241 / var(--tw-border-opacity, 1));
+}.border-dark-outline {
+  --tw-border-opacity: 1;
+  border-color: rgb(52 63 141 / var(--tw-border-opacity, 1));
+}.border-indigo-arkela {
+  --tw-border-opacity: 1;
+  border-color: rgb(30 42 120 / var(--tw-border-opacity, 1));
+}.border-jingga-piksel {
+  --tw-border-opacity: 1;
+  border-color: rgb(242 107 58 / var(--tw-border-opacity, 1));
+}.border-transparent {
+  border-color: transparent;
+}.border-l-danger {
+  --tw-border-opacity: 1;
+  border-left-color: rgb(220 38 38 / var(--tw-border-opacity, 1));
+}.border-l-success {
+  --tw-border-opacity: 1;
+  border-left-color: rgb(22 150 140 / var(--tw-border-opacity, 1));
+}.border-l-warning {
+  --tw-border-opacity: 1;
+  border-left-color: rgb(214 160 40 / var(--tw-border-opacity, 1));
+}.bg-canvas-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(244 245 250 / var(--tw-bg-opacity, 1));
+}.bg-danger {
+  --tw-bg-opacity: 1;
+  background-color: rgb(220 38 38 / var(--tw-bg-opacity, 1));
+}.bg-danger-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 236 236 / var(--tw-bg-opacity, 1));
+}.bg-indigo-arkela {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 42 120 / var(--tw-bg-opacity, 1));
+}.bg-indigo-arkela\/50 {
+  background-color: rgb(30 42 120 / 0.5);
+}.bg-info-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(238 240 252 / var(--tw-bg-opacity, 1));
+}.bg-jingga-piksel {
+  --tw-bg-opacity: 1;
+  background-color: rgb(242 107 58 / var(--tw-bg-opacity, 1));
+}.bg-light-surface {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}.bg-on-success-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(15 107 99 / var(--tw-bg-opacity, 1));
+}.bg-primary-tint {
+  --tw-bg-opacity: 1;
+  background-color: rgb(238 240 252 / var(--tw-bg-opacity, 1));
+}.bg-primary-tint\/55 {
+  background-color: rgb(238 240 252 / 0.55);
+}.bg-success-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(232 246 245 / var(--tw-bg-opacity, 1));
+}.bg-surface-table-header {
+  --tw-bg-opacity: 1;
+  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
+}.bg-tinta {
+  --tw-bg-opacity: 1;
+  background-color: rgb(21 26 58 / var(--tw-bg-opacity, 1));
+}.bg-tinta\/90 {
+  background-color: rgb(21 26 58 / 0.9);
+}.bg-warning-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(252 246 230 / var(--tw-bg-opacity, 1));
+}.p-3 {
+  padding: 0.75rem;
+}.p-3\.5 {
+  padding: 0.875rem;
+}.p-5 {
+  padding: 1.25rem;
+}.p-page-pad {
+  padding: 24px;
+}.px-1\.5 {
+  padding-left: 0.375rem;
+  padding-right: 0.375rem;
+}.px-2 {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}.px-2\.5 {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}.px-3 {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}.px-3\.5 {
+  padding-left: 0.875rem;
+  padding-right: 0.875rem;
+}.px-4 {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}.px-5 {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}.px-6 {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}.py-0\.5 {
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem;
+}.py-1\.5 {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}.py-2 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}.py-2\.5 {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}.py-3 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}.py-3\.5 {
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+}.pb-3 {
+  padding-bottom: 0.75rem;
+}.pl-3 {
+  padding-left: 0.75rem;
+}.pr-8 {
+  padding-right: 2rem;
+}.pt-2 {
+  padding-top: 0.5rem;
+}.text-left {
+  text-align: left;
+}.font-body {
+  font-family: "Inter", sans-serif;
+}.font-headline {
+  font-family: "Poppins", sans-serif;
+}.font-label {
+  font-family: "Inter", sans-serif;
+}.font-mono {
+  font-family: "JetBrains Mono", monospace;
+}.font-title {
+  font-family: "Inter", sans-serif;
+}.text-\[10px\] {
+  font-size: 10px;
+}.text-\[11px\] {
+  font-size: 11px;
+}.text-\[12px\] {
+  font-size: 12px;
+}.text-\[16px\] {
+  font-size: 16px;
+}.text-\[17px\] {
+  font-size: 17px;
+}.text-\[18px\] {
+  font-size: 18px;
+}.text-\[20px\] {
+  font-size: 20px;
+}.text-body-sm {
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}.text-headline-lg {
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.25px;
+  font-weight: 700;
+}.text-headline-md {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.1px;
+  font-weight: 600;
+}.text-label-lg {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}.text-label-md {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  font-weight: 500;
+}.text-mono-code {
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+}.text-title-md {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}.font-medium {
+  font-weight: 500;
+}.font-semibold {
+  font-weight: 600;
+}.leading-none {
+  line-height: 1;
+}.leading-relaxed {
+  line-height: 1.625;
+}.tracking-tight {
+  letter-spacing: -0.025em;
+}.text-dark-on-surface-variant {
+  --tw-text-opacity: 1;
+  color: rgb(189 198 229 / var(--tw-text-opacity, 1));
+}.text-indigo-arkela {
+  --tw-text-opacity: 1;
+  color: rgb(30 42 120 / var(--tw-text-opacity, 1));
+}.text-jingga-piksel {
+  --tw-text-opacity: 1;
+  color: rgb(242 107 58 / var(--tw-text-opacity, 1));
+}.text-light-on-surface {
+  --tw-text-opacity: 1;
+  color: rgb(21 26 58 / var(--tw-text-opacity, 1));
+}.text-on-danger-bg {
+  --tw-text-opacity: 1;
+  color: rgb(185 28 28 / var(--tw-text-opacity, 1));
+}.text-on-indigo-arkela {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.text-on-info-bg {
+  --tw-text-opacity: 1;
+  color: rgb(52 63 141 / var(--tw-text-opacity, 1));
+}.text-on-jingga-piksel {
+  --tw-text-opacity: 1;
+  color: rgb(21 26 58 / var(--tw-text-opacity, 1));
+}.text-on-success-bg {
+  --tw-text-opacity: 1;
+  color: rgb(15 107 99 / var(--tw-text-opacity, 1));
+}.text-on-tinta {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.text-on-warning-bg {
+  --tw-text-opacity: 1;
+  color: rgb(138 98 11 / var(--tw-text-opacity, 1));
+}.text-text-secondary {
+  --tw-text-opacity: 1;
+  color: rgb(82 91 118 / var(--tw-text-opacity, 1));
+}.text-white {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.antialiased {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}.shadow-lg {
+  --tw-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}.ring {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}.transition-colors {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}.placeholder\:text-text-muted::placeholder {
+  --tw-text-opacity: 1;
+  color: rgb(100 116 139 / var(--tw-text-opacity, 1));
+}.hover\:bg-canvas-bg:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(244 245 250 / var(--tw-bg-opacity, 1));
+}.hover\:bg-canvas-bg\/70:hover {
+  background-color: rgb(244 245 250 / 0.7);
+}.hover\:bg-indigo-arkela\/40:hover {
+  background-color: rgb(30 42 120 / 0.4);
+}.hover\:bg-on-danger-bg:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(185 28 28 / var(--tw-bg-opacity, 1));
+}.hover\:bg-tinta:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(21 26 58 / var(--tw-bg-opacity, 1));
+}.hover\:bg-warning-bg\/40:hover {
+  background-color: rgb(252 246 230 / 0.4);
+}.hover\:text-on-tinta:hover {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.focus\:border-indigo-arkela:focus {
+  --tw-border-opacity: 1;
+  border-color: rgb(30 42 120 / var(--tw-border-opacity, 1));
+}.focus\:ring-1:focus {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}.focus\:ring-indigo-arkela:focus {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(30 42 120 / var(--tw-ring-opacity, 1));
+}@media (min-width: 640px) {
+
+  .sm\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sm\:flex-row {
+    flex-direction: row;
+  }
+
+  .sm\:items-center {
+    align-items: center;
+  }
+
+  .sm\:justify-between {
+    justify-content: space-between;
+  }
+}@media (min-width: 1024px) {
+
+  .lg\:grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .lg\:grid-cols-\[1\.35fr_1fr\] {
+    grid-template-columns: 1.35fr 1fr;
+  }
+}</style>
+</head>
+<body class="bg-canvas-bg text-light-on-surface font-body antialiased min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- STRICT NAVIGATION LOCK SIDEBAR (240px, #151A3A Deep Navy, EXACTLY 7 Items) -->
+  <aside class="w-[240px] shrink-0 bg-tinta text-on-tinta min-h-[1024px] flex flex-col justify-between border-r border-dark-outline" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col">
+      <!-- Brand Header: White Arkela Wordmark + Small Orange #F26B3A Pixel Square Accent -->
+      <div class="h-16 px-5 border-b border-dark-outline flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M16 5L7 26M16 5L25 26M10.5 18.5H21.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="16" cy="5" r="2.5" fill="#FFFFFF"></circle>
+            <circle cx="7" cy="26" r="2.5" fill="#FFFFFF"></circle>
+            <circle cx="25" cy="26" r="2.5" fill="#FFFFFF"></circle>
+            <rect x="22" y="4" width="4" height="4" fill="#F26B3A"></rect>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-tinta tracking-tight">arkela</span>
+          <span class="w-2 h-2 rounded-sm bg-jingga-piksel shrink-0" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <!-- EXACTLY 7 Navigation Items (Active = Monitor Presensi) -->
+      <nav aria-label="Menu Operasional" class="p-3 flex flex-col gap-1">
+        <a href="../operations-dashboard/OperationsDashboard.html" class="border-l-4 border-transparent rounded-r-md px-3 py-2.5 flex items-center gap-3 text-dark-on-surface-variant hover:text-on-tinta hover:bg-indigo-arkela/40 transition-colors">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">Dashboard</span>
+        </a>
+
+        <a href="../operations-crm/OperationsCrm.html" class="border-l-4 border-transparent rounded-r-md px-3 py-2.5 flex items-center gap-3 text-dark-on-surface-variant hover:text-on-tinta hover:bg-indigo-arkela/40 transition-colors">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">filter_alt</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">Prospek (CRM)</span>
+        </a>
+
+        <a href="../operations-contracts/OperationsContracts.html" class="border-l-4 border-transparent rounded-r-md px-3 py-2.5 flex items-center gap-3 text-dark-on-surface-variant hover:text-on-tinta hover:bg-indigo-arkela/40 transition-colors">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">description</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">Kontrak Kelas</span>
+        </a>
+
+        <a href="../operations-bursa/OperationsBursa.html" class="border-l-4 border-transparent rounded-r-md px-3 py-2.5 flex items-center gap-3 text-dark-on-surface-variant hover:text-on-tinta hover:bg-indigo-arkela/40 transition-colors">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">work_outline</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">Bursa Order</span>
+        </a>
+
+        <a href="../operations-schedule/OperationsSchedule.html" class="border-l-4 border-transparent rounded-r-md px-3 py-2.5 flex items-center gap-3 text-dark-on-surface-variant hover:text-on-tinta hover:bg-indigo-arkela/40 transition-colors">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">calendar_month</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">Jadwal &amp; Sesi</span>
+        </a>
+
+        <a href="#monitor-presensi" aria-current="page" class="bg-indigo-arkela border-l-4 border-jingga-piksel rounded-r-md px-3 py-2.5 flex items-center gap-3 text-on-indigo-arkela">
+          <span class="material-symbols-outlined text-[18px] text-jingga-piksel shrink-0" aria-hidden="true">pin_drop</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg truncate">Monitor Presensi</span>
+        </a>
+
+        <a href="#jurnal-evaluasi" class="border-l-4 border-transparent rounded-r-md px-3 py-2.5 flex items-center gap-3 text-dark-on-surface-variant hover:text-on-tinta hover:bg-indigo-arkela/40 transition-colors">
+          <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">menu_book</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm truncate">Jurnal &amp; Evaluasi</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Footer: Akun Saya (Avatar + Role Badge "Owner") + Logout -->
+    <div class="p-3 border-t border-dark-outline flex flex-col gap-2">
+      <div class="px-2.5 py-2 rounded-md bg-indigo-arkela/50 flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-jingga-piksel text-on-jingga-piksel flex items-center justify-center font-headline text-label-md shrink-0">
+          RN
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="font-label text-label-md text-on-tinta truncate">Akun Saya</span>
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-jingga-piksel text-on-jingga-piksel font-label text-[11px] font-semibold leading-none shrink-0">Owner</span>
+          </div>
+          <p class="font-body text-[11px] text-dark-on-surface-variant truncate mt-0.5">Rina Nirmala</p>
+        </div>
+      </div>
+
+      <button type="button" onclick="showToast(&#39;Sesi keluar disimulasikan.&#39;)" class="w-full px-3 py-2 rounded-md flex items-center gap-2.5 text-dark-on-surface-variant hover:text-on-tinta hover:bg-indigo-arkela/40 transition-colors text-left">
+        <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">logout</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm">Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 min-w-0 flex flex-col">
+
+    <!-- TOPBAR & FILTER STRIP -->
+    <header class="bg-light-surface border-b border-border-subtle px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 shrink-0">
+      <div class="min-w-0">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Monitor Presensi</h1>
+        <p class="font-body text-body-sm text-text-secondary">Verifikasi geofence GPS, swafoto check-in, dan peninjauan anomali kehadiran</p>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <button type="button" onclick="showToast(&#39;Menampilkan presensi tanggal 14 Des 2026&#39;)" class="px-3 py-1.5 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg flex items-center gap-2 font-label text-label-md text-light-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[16px] text-indigo-arkela shrink-0" aria-hidden="true">today</span>
+          <span>Hari Ini · 14 Des 2026</span>
+          <span class="material-symbols-outlined text-[16px] text-text-secondary shrink-0" aria-hidden="true">expand_more</span>
+        </button>
+
+        <div>
+          <label for="branch-filter" class="sr-only">Cabang</label>
+          <select id="branch-filter" onchange="applyFilters()" class="py-1.5 pl-3 pr-8 rounded-md border border-border-input bg-light-surface font-label text-label-md text-light-on-surface focus:border-indigo-arkela focus:ring-1 focus:ring-indigo-arkela">
+            <option value="all">Semua Cabang</option>
+            <option value="sleman">Cabang Sleman</option>
+            <option value="jaksel">Cabang Jakarta Selatan</option>
+          </select>
+        </div>
+
+        <button id="btn-anomaly-only" type="button" onclick="toggleAnomalyFilter()" aria-pressed="false" class="px-3 py-1.5 rounded-full border-2 border-jingga-piksel bg-light-surface hover:bg-warning-bg/40 font-label text-label-md text-light-on-surface flex items-center gap-1.5 transition-colors">
+          <span class="material-symbols-outlined text-[16px] text-on-warning-bg shrink-0" aria-hidden="true">warning</span>
+          <span>Hanya Anomali (2)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="p-page-pad flex flex-col gap-section-gap flex-1 min-w-0">
+
+      <!-- TOP KPI MINI-STRIP (4 COMPACT CARDS) -->
+      <section aria-label="Ringkasan Presensi Hari Ini" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-light-surface rounded-lg border border-border-subtle arkela-card-shadow px-4 py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-label text-label-md text-text-secondary truncate">Total Sesi Hari Ini</p>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface mt-0.5">32</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-primary-tint text-indigo-arkela flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_available</span>
+          </div>
+        </div>
+
+        <div class="bg-light-surface rounded-lg border border-border-subtle border-l-4 border-l-success arkela-card-shadow px-4 py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-label text-label-md text-text-secondary truncate">Check-in Normal</p>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-success-bg mt-0.5">24</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-success-bg text-on-success-bg flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
+          </div>
+        </div>
+
+        <div class="bg-light-surface rounded-lg border border-border-subtle border-l-4 border-l-warning arkela-card-shadow px-4 py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-label text-label-md text-text-secondary truncate">Perlu Review (Anomali)</p>
+            <p id="kpi-anomaly-count" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-warning-bg mt-0.5">2</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-warning-bg text-on-warning-bg flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">gps_off</span>
+          </div>
+        </div>
+
+        <div class="bg-light-surface rounded-lg border border-border-subtle border-l-4 border-l-danger arkela-card-shadow px-4 py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-label text-label-md text-text-secondary truncate">Disputed (Ditolak)</p>
+            <p id="kpi-disputed-count" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-danger-bg mt-0.5">1</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-danger-bg text-on-danger-bg flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">gpp_bad</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SPLIT VERIFICATION VIEW (55% TABLE / 45% GPS & SELFIE VERIFICATION DRAWER) -->
+      <div class="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-section-gap items-start">
+
+        <!-- LEFT (55%): SESSION ATTENDANCE TABLE (6 ROWS) -->
+        <section aria-label="Daftar Presensi Sesi" class="bg-light-surface rounded-lg border border-border-subtle arkela-card-shadow overflow-hidden min-w-0">
+          <div class="px-5 py-3.5 border-b border-border-subtle flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 min-w-0">
+              <h2 class="font-title text-title-md text-light-on-surface truncate">Log Presensi Sesi</h2>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-[11px] font-semibold shrink-0">6 terbaru</span>
+            </div>
+            <span class="font-body text-[12px] text-text-secondary shrink-0">Pilih baris untuk verifikasi detail</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-table-header border-b border-border-subtle">
+                  <th class="py-3 px-2 font-label text-label-md text-text-secondary">Waktu &amp; Sesi</th>
+                  <th class="py-3 px-2 font-label text-label-md text-text-secondary">Tentor</th>
+                  <th class="py-3 px-2 font-label text-label-md text-text-secondary">Mode</th>
+                  <th class="py-3 px-2 font-label text-label-md text-text-secondary">Jarak GPS</th>
+                  <th class="py-3 px-2 font-label text-label-md text-text-secondary">Flag Anomali</th>
+                  <th class="py-3 px-2 font-label text-label-md text-text-secondary">Status</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-table-body" class="divide-y divide-border-subtle">
+
+                <!-- Row 1 (Selected Anomaly: OUT_OF_RADIUS) -->
+                <tr data-cabang="sleman" data-anomaly="true" data-flag="OUT_OF_RADIUS" data-flag-tone="warning" data-distance="285 m" data-coords="-7.7956, 110.3695" data-accuracy="18 m" data-devicetime="2026-12-14T16:04:10+07:00" data-checkout="Belum / Minimal 50% durasi" data-reason="Gerbang rumah siswa ditutup, menunggu di pos satpam depan gang." data-tentor="Raka Wijaya" data-session="JKS-2612-0042" onclick="selectAttendance(this)" class="bg-primary-tint/55 cursor-pointer transition-colors">
+                  <td class="py-3 px-2 border-l-4 border-indigo-arkela">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="mono-code" class="font-mono text-mono-code text-light-on-surface whitespace-nowrap">16:04 · JKS-2612-0042</span>
+                      <span class="font-body text-[12px] text-text-secondary">Fajar Pratama</span>
+                    </div>
+                  </td>
+                  <td class="py-3 px-2 font-body text-body-sm font-medium text-light-on-surface whitespace-nowrap">Raka Wijaya</td>
+                  <td class="py-3 px-2 font-body text-body-sm text-text-secondary whitespace-nowrap">Home Visit</td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span data-design-text-token="mono-code" class="font-mono text-mono-code text-on-warning-bg">285 m</span>
+                  </td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-warning-bg text-on-warning-bg font-mono text-[11px] font-medium">OUT_OF_RADIUS</span>
+                  </td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-[11px] font-semibold">Ongoing</span>
+                  </td>
+                </tr>
+
+                <!-- Row 2 (Normal) -->
+                <tr data-cabang="sleman" data-anomaly="false" data-flag="Normal" data-flag-tone="success" data-distance="42 m" data-coords="-7.7682, 110.3784" data-accuracy="9 m" data-devicetime="2026-12-14T13:02:18+07:00" data-checkout="14:33 WIB (100% durasi)" data-reason="Check-in valid di dalam radius ruang belajar cabang." data-tentor="Raka Wijaya" data-session="JKS-2612-0021" onclick="selectAttendance(this)" class="hover:bg-canvas-bg/70 cursor-pointer transition-colors">
+                  <td class="py-3 px-2 border-l-4 border-transparent">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="mono-code" class="font-mono text-mono-code text-light-on-surface whitespace-nowrap">13:02 · JKS-2612-0021</span>
+                      <span class="font-body text-[12px] text-text-secondary">Rafi Akbar</span>
+                    </div>
+                  </td>
+                  <td class="py-3 px-2 font-body text-body-sm font-medium text-light-on-surface whitespace-nowrap">Raka Wijaya</td>
+                  <td class="py-3 px-2 font-body text-body-sm text-text-secondary whitespace-nowrap">Tatap Muka</td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span data-design-text-token="mono-code" class="font-mono text-mono-code text-on-success-bg">42 m</span>
+                  </td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-success-bg text-on-success-bg font-label text-[11px] font-semibold">Normal</span>
+                  </td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-[11px] font-semibold">Reported</span>
+                  </td>
+                </tr>
+
+                <!-- Row 3 (Anomaly: LATE) -->
+                <tr data-cabang="jaksel" data-anomaly="true" data-flag="LATE" data-flag-tone="warning" data-distance="68 m" data-coords="-6.2615, 106.8106" data-accuracy="14 m" data-devicetime="2026-12-14T15:42:05+07:00" data-checkout="Belum / Minimal 50% durasi" data-reason="Hujan deras di Jl. Kemang Timur, terlambat 12 menit dari jadwal." data-tentor="Dewi Lestari" data-session="JKS-2612-0035" onclick="selectAttendance(this)" class="hover:bg-canvas-bg/70 cursor-pointer transition-colors">
+                  <td class="py-3 px-2 border-l-4 border-transparent">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="mono-code" class="font-mono text-mono-code text-light-on-surface whitespace-nowrap">15:42 · JKS-2612-0035</span>
+                      <span class="font-body text-[12px] text-text-secondary">Bima Aditya</span>
+                    </div>
+                  </td>
+                  <td class="py-3 px-2 font-body text-body-sm font-medium text-light-on-surface whitespace-nowrap">Dewi Lestari</td>
+                  <td class="py-3 px-2 font-body text-body-sm text-text-secondary whitespace-nowrap">Home Visit</td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span data-design-text-token="mono-code" class="font-mono text-mono-code text-light-on-surface">68 m</span>
+                  </td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-warning-bg text-on-warning-bg font-mono text-[11px] font-medium">LATE</span>
+                  </td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-[11px] font-semibold">Ongoing</span>
+                  </td>
+                </tr>
+
+                <!-- Row 4 (Disputed: MOCK_SUSPECTED) -->
+                <tr data-cabang="jaksel" data-anomaly="false" data-flag="MOCK_SUSPECTED" data-flag-tone="danger" data-distance="1.420 m" data-coords="-6.2297, 106.8295" data-accuracy="45 m" data-devicetime="2026-12-14T10:05:31+07:00" data-checkout="Dibatalkan oleh sistem" data-reason="Koordinat tidak stabil; admin menandai indikasi mock location." data-tentor="Bagas Santoso" data-session="JKS-2612-0018" onclick="selectAttendance(this)" class="hover:bg-canvas-bg/70 cursor-pointer transition-colors">
+                  <td class="py-3 px-2 border-l-4 border-transparent">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="mono-code" class="font-mono text-mono-code text-light-on-surface whitespace-nowrap">10:05 · JKS-2612-0018</span>
+                      <span class="font-body text-[12px] text-text-secondary">Dika Mahendra</span>
+                    </div>
+                  </td>
+                  <td class="py-3 px-2 font-body text-body-sm font-medium text-light-on-surface whitespace-nowrap">Bagas Santoso</td>
+                  <td class="py-3 px-2 font-body text-body-sm text-text-secondary whitespace-nowrap">Home Visit</td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span data-design-text-token="mono-code" class="font-mono text-mono-code text-on-danger-bg">1.420 m</span>
+                  </td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-danger-bg text-on-danger-bg font-mono text-[11px] font-medium">MOCK_SUSPECTED</span>
+                  </td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-danger-bg text-on-danger-bg font-label text-[11px] font-semibold">Disputed</span>
+                  </td>
+                </tr>
+
+                <!-- Row 5 (Online: OFFLINE_SYNC) -->
+                <tr data-cabang="jaksel" data-anomaly="false" data-flag="OFFLINE_SYNC" data-flag-tone="info" data-distance="- (Online)" data-coords="Sesi Virtual" data-accuracy="-" data-devicetime="2026-12-14T14:00:44+07:00" data-checkout="15:32 WIB (100% durasi)" data-reason="Sinkronisasi tertunda 3 menit karena koneksi sempat terputus." data-tentor="Nadia Putri" data-session="JKS-2612-0028" onclick="selectAttendance(this)" class="hover:bg-canvas-bg/70 cursor-pointer transition-colors">
+                  <td class="py-3 px-2 border-l-4 border-transparent">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="mono-code" class="font-mono text-mono-code text-light-on-surface whitespace-nowrap">14:00 · JKS-2612-0028</span>
+                      <span class="font-body text-[12px] text-text-secondary">Salsa Nabila</span>
+                    </div>
+                  </td>
+                  <td class="py-3 px-2 font-body text-body-sm font-medium text-light-on-surface whitespace-nowrap">Nadia Putri</td>
+                  <td class="py-3 px-2 font-body text-body-sm text-text-secondary whitespace-nowrap">Online</td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span data-design-text-token="mono-code" class="font-mono text-mono-code text-text-secondary">- (Online)</span>
+                  </td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-info-bg text-on-info-bg font-mono text-[11px] font-medium">OFFLINE_SYNC</span>
+                  </td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-[11px] font-semibold">Reported</span>
+                  </td>
+                </tr>
+
+                <!-- Row 6 (LOW_ACCURACY) -->
+                <tr data-cabang="sleman" data-anomaly="false" data-flag="LOW_ACCURACY" data-flag-tone="warning" data-distance="55 m" data-coords="-7.7749, 110.3861" data-accuracy="62 m" data-devicetime="2026-12-14T11:03:12+07:00" data-checkout="12:31 WIB (100% durasi)" data-reason="Sinyal GPS lemah di dalam bangunan bertingkat, foto swafoto jelas." data-tentor="Dewi Lestari" data-session="JKS-2612-0015" onclick="selectAttendance(this)" class="hover:bg-canvas-bg/70 cursor-pointer transition-colors">
+                  <td class="py-3 px-2 border-l-4 border-transparent">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="mono-code" class="font-mono text-mono-code text-light-on-surface whitespace-nowrap">11:03 · JKS-2612-0015</span>
+                      <span class="font-body text-[12px] text-text-secondary">Alif Pratama</span>
+                    </div>
+                  </td>
+                  <td class="py-3 px-2 font-body text-body-sm font-medium text-light-on-surface whitespace-nowrap">Dewi Lestari</td>
+                  <td class="py-3 px-2 font-body text-body-sm text-text-secondary whitespace-nowrap">Home Visit</td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span data-design-text-token="mono-code" class="font-mono text-mono-code text-light-on-surface">55 m</span>
+                  </td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-warning-bg text-on-warning-bg font-mono text-[11px] font-medium">LOW_ACCURACY</span>
+                  </td>
+                  <td class="py-3 px-2 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-[11px] font-semibold">Reported</span>
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- RIGHT (45%): VERIFICATION DETAIL CARD -->
+        <aside aria-label="Detail Verifikasi Presensi" class="bg-light-surface rounded-lg border border-border-subtle arkela-card-shadow p-5 flex flex-col gap-4 min-w-0">
+
+          <!-- Header -->
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-border-subtle">
+            <div class="min-w-0">
+              <h2 class="font-title text-title-md text-light-on-surface truncate">Detail Verifikasi Presensi</h2>
+              <p id="detail-header-sub" data-design-text-token="mono-code" class="font-mono text-mono-code text-indigo-arkela mt-0.5">JKS-2612-0042 · Raka Wijaya</p>
+            </div>
+            <span id="detail-flag-badge" class="inline-flex items-center px-2.5 py-0.5 rounded bg-warning-bg text-on-warning-bg font-mono text-[11px] font-medium shrink-0">OUT_OF_RADIUS</span>
+          </div>
+
+          <!-- Top Row Inside Card (Side-by-Side: Mini Light Map + Selfie Verification Preview) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+            <!-- Mini Light-Themed Geofence Map Illustration -->
+            <div class="rounded-lg border border-border-subtle bg-surface-table-header p-3 flex flex-col justify-between gap-2">
+              <div class="relative rounded-md bg-canvas-bg border border-border-subtle overflow-hidden h-[132px] flex items-center justify-center">
+                <svg viewBox="0 0 220 130" class="w-full h-full" role="img" aria-label="Peta radius geofence 100m dan posisi GPS tentor">
+                  <!-- Light street grid -->
+                  <rect width="220" height="130" fill="#F4F5FA"></rect>
+                  <path d="M0 32 H220 M0 78 H220 M48 0 V130 M138 0 V130" stroke="#E2E5F1" stroke-width="4"></path>
+                  <path d="M0 105 L220 55" stroke="#E2E5F1" stroke-width="3"></path>
+
+                  <!-- Target Geofence 100m Dashed Ring -->
+                  <circle cx="88" cy="68" r="38" fill="#16968C" fill-opacity="0.10" stroke="#16968C" stroke-width="1.5" stroke-dasharray="4 3"></circle>
+                  <text x="64" y="116" fill="#0F6B63" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="500">Radius 100m</text>
+
+                  <!-- Dashed distance line between House Pin and Tutor Pin -->
+                  <line x1="88" y1="68" x2="174" y2="42" stroke="#D6A028" stroke-width="1.75" stroke-dasharray="3 3"></line>
+                  <rect x="114" y="38" width="38" height="15" rx="3" fill="#FCF6E6" stroke="#D6A028" stroke-width="0.8"></rect>
+                  <text id="map-distance-label" x="133" y="48.5" text-anchor="middle" fill="#8A620B" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="500">285 m</text>
+
+                  <!-- House Pin (Center) -->
+                  <circle cx="88" cy="68" r="9" fill="#1E2A78"></circle>
+                  <path d="M84 69 L88 64.5 L92 69 V72 H84 Z" fill="#FFFFFF"></path>
+
+                  <!-- Tutor GPS Pin (Outside ring) -->
+                  <circle cx="174" cy="42" r="8" fill="#F26B3A" stroke="#FFFFFF" stroke-width="2"></circle>
+                  <circle cx="174" cy="42" r="2.5" fill="#151A3A"></circle>
+                </svg>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <p id="detail-coords" data-design-text-token="mono-code" class="font-mono text-mono-code text-light-on-surface">-7.7956, 110.3695</p>
+                <p id="detail-accuracy" class="font-body text-[11px] text-text-secondary text-balance">Akurasi <span class="font-mono text-light-on-surface">±18 m</span> · 3 sampel GPS valid</p>
+              </div>
+            </div>
+
+            <!-- Selfie Verification Preview Thumbnail -->
+            <div class="rounded-lg border border-border-subtle bg-surface-table-header p-3 flex flex-col justify-between gap-2">
+              <div class="relative rounded-md bg-primary-tint border border-border-subtle overflow-hidden h-[132px] flex flex-col items-center justify-end">
+                <!-- Clean Vector Portrait Placeholder -->
+                <svg viewBox="0 0 160 120" class="w-full h-full" role="img" aria-label="Pratinjau swafoto check-in tentor">
+                  <rect width="160" height="120" fill="#EEF0FC"></rect>
+                  <circle cx="132" cy="24" r="18" fill="#D6DCF8"></circle>
+                  <!-- Shoulders / Jacket -->
+                  <path d="M40 120 C40 90 60 80 80 80 C100 80 120 90 120 120 Z" fill="#1E2A78"></path>
+                  <!-- Collar -->
+                  <path d="M70 80 L80 94 L90 80 Z" fill="#FFFFFF"></path>
+                  <!-- Neck & Head -->
+                  <rect x="73" y="68" width="14" height="14" rx="4" fill="#E8C3A8"></rect>
+                  <circle cx="80" cy="52" r="20" fill="#F0CEB5"></circle>
+                  <!-- Hair -->
+                  <path d="M60 50 C60 34 72 28 82 28 C94 28 100 38 100 50 C96 42 88 38 80 38 C71 38 64 42 60 50 Z" fill="#151A3A"></path>
+                  <!-- Subtle smile & eyes -->
+                  <circle cx="73" cy="52" r="2" fill="#151A3A"></circle>
+                  <circle cx="87" cy="52" r="2" fill="#151A3A"></circle>
+                  <path d="M74 60 Q80 64 86 60" stroke="#9C6B53" stroke-width="1.8" fill="none" stroke-linecap="round"></path>
+                </svg>
+                <span class="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-tinta/90 text-on-tinta font-mono text-[10px] font-medium">
+                  <span class="material-symbols-outlined text-[12px] text-jingga-piksel" aria-hidden="true">lock</span>
+                  <span>Tautan aman 14:32</span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-body text-[12px] font-medium text-light-on-surface">Foto Check-in</span>
+                <span class="font-body text-[11px] text-on-success-bg font-medium">Wajah terverifikasi</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Metadata Grid -->
+          <dl class="p-3.5 rounded-lg bg-canvas-bg border border-border-subtle flex flex-col gap-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <dt class="font-label text-[12px] text-text-secondary">Device Time</dt>
+              <dd id="detail-devicetime" data-design-text-token="mono-code" class="font-mono text-mono-code text-light-on-surface">2026-12-14T16:04:10+07:00</dd>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <dt class="font-label text-[12px] text-text-secondary">Check-out</dt>
+              <dd id="detail-checkout" data-design-text-token="mono-code" class="font-mono text-mono-code text-light-on-surface">Belum / Minimal 50% durasi</dd>
+            </div>
+            <div class="pt-2 border-t border-border-subtle">
+              <dt class="font-label text-[12px] text-text-secondary">Alasan Tentor</dt>
+              <dd id="detail-reason" class="font-body text-body-sm text-light-on-surface mt-0.5">&#34;Gerbang rumah siswa ditutup, menunggu di pos satpam depan gang.&#34;</dd>
+            </div>
+          </dl>
+
+          <!-- Decision Controls (Anchored at bottom of panel) -->
+          <div class="pt-2 border-t border-border-subtle flex flex-col gap-3">
+            <div>
+              <label for="reviewer-note" class="block font-label text-label-md text-light-on-surface mb-1.5">Catatan Verifikasi</label>
+              <textarea id="reviewer-note" rows="2" placeholder="Catatan verifikasi..." class="w-full rounded-md border border-border-input bg-light-surface px-3 py-2 font-body text-body-sm text-light-on-surface placeholder:text-text-muted focus:border-indigo-arkela focus:ring-1 focus:ring-indigo-arkela"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="submitDecision(&#39;approved&#39;)" class="py-2.5 px-3.5 rounded-md bg-on-success-bg hover:bg-tinta text-white font-label text-label-md flex items-center justify-center gap-1.5 transition-colors">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">check_circle</span>
+                <span>Setujui Presensi</span>
+              </button>
+              <button type="button" onclick="submitDecision(&#39;disputed&#39;)" class="py-2.5 px-3.5 rounded-md bg-danger hover:bg-on-danger-bg text-white font-label text-label-md flex items-center justify-center gap-1.5 transition-colors">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">cancel</span>
+                <span>Tolak (Tandai Disputed)</span>
+              </button>
+            </div>
+
+            <p class="font-body text-[11px] text-text-secondary leading-relaxed">
+              Penolakan mengubah status ke disputed, mengembalikan kuota siswa, dan menahan honor sesi.
+            </p>
+          </div>
+
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- TOAST FEEDBACK -->
+  <div id="toast" role="status" aria-live="polite" hidden class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-tinta text-on-tinta font-body text-body-sm shadow-lg border border-dark-outline flex items-center gap-2">
+    <span class="material-symbols-outlined text-[18px] text-jingga-piksel" aria-hidden="true">info</span>
+    <span id="toast-message">Aksi berhasil.</span>
+  </div>
+
+  <script>
+    let anomalyOnly = false;
+    let selectedRow = document.querySelector('#attendance-table-body tr');
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.hidden = false;
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.hidden = true;
+      }, 2800);
+    }
+
+    function toggleAnomalyFilter() {
+      anomalyOnly = !anomalyOnly;
+      const btn = document.getElementById('btn-anomaly-only');
+      btn.setAttribute('aria-pressed', String(anomalyOnly));
+      if (anomalyOnly) {
+        btn.className = 'px-3 py-1.5 rounded-full border-2 border-jingga-piksel bg-warning-bg font-label text-label-md text-on-warning-bg flex items-center gap-1.5 transition-colors';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-full border-2 border-jingga-piksel bg-light-surface hover:bg-warning-bg/40 font-label text-label-md text-light-on-surface flex items-center gap-1.5 transition-colors';
+      }
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const cabang = document.getElementById('branch-filter').value;
+      document.querySelectorAll('#attendance-table-body tr').forEach((row) => {
+        const matchCabang = cabang === 'all' || row.dataset.cabang === cabang;
+        const matchAnomaly = !anomalyOnly || row.dataset.anomaly === 'true';
+        row.hidden = !(matchCabang && matchAnomaly);
+      });
+    }
+
+    function selectAttendance(row) {
+      selectedRow = row;
+      document.querySelectorAll('#attendance-table-body tr').forEach((r) => {
+        r.classList.remove('bg-primary-tint/55');
+        r.classList.add('hover:bg-canvas-bg/70');
+        const td = r.querySelector('td');
+        if (td) {
+          td.classList.remove('border-indigo-arkela');
+          td.classList.add('border-transparent');
+        }
+      });
+
+      row.classList.add('bg-primary-tint/55');
+      row.classList.remove('hover:bg-canvas-bg/70');
+      const activeTd = row.querySelector('td');
+      if (activeTd) {
+        activeTd.classList.remove('border-transparent');
+        activeTd.classList.add('border-indigo-arkela');
+      }
+
+      document.getElementById('detail-header-sub').textContent = row.dataset.session + ' \u00B7 ' + row.dataset.tentor;
+      document.getElementById('detail-coords').textContent = row.dataset.coords;
+      document.getElementById('detail-accuracy').innerHTML = 'Akurasi <span class="font-mono text-light-on-surface">&plusmn;' + row.dataset.accuracy + '</span> &middot; 3 sampel GPS valid';
+      document.getElementById('detail-devicetime').textContent = row.dataset.devicetime;
+      document.getElementById('detail-checkout').textContent = row.dataset.checkout;
+      document.getElementById('detail-reason').textContent = '"' + row.dataset.reason + '"';
+
+      const mapLabel = document.getElementById('map-distance-label');
+      if (mapLabel) {
+        mapLabel.textContent = row.dataset.distance;
+      }
+
+      const badge = document.getElementById('detail-flag-badge');
+      const tone = row.dataset.flagTone;
+      badge.textContent = row.dataset.flag;
+      if (tone === 'success') {
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded bg-success-bg text-on-success-bg font-mono text-[11px] font-medium shrink-0';
+      } else if (tone === 'danger') {
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded bg-danger-bg text-on-danger-bg font-mono text-[11px] font-medium shrink-0';
+      } else if (tone === 'info') {
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded bg-info-bg text-on-info-bg font-mono text-[11px] font-medium shrink-0';
+      } else {
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded bg-warning-bg text-on-warning-bg font-mono text-[11px] font-medium shrink-0';
+      }
+    }
+
+    function submitDecision(type) {
+      const sessionCode = selectedRow ? selectedRow.dataset.session : 'JKS-2612-0042';
+      if (type === 'approved') {
+        showToast('Presensi ' + sessionCode + ' disetujui dan status diperbarui.');
+      } else {
+        showToast('Presensi ' + sessionCode + ' ditandai Disputed; kuota dikembalikan & honor ditahan.');
+      }
+    }
+  </script>
+
+
+<script src="bridge.js"></script>
+</body></html>

@@ -1,21 +1,18 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import Blocks, { Btn, Cell } from './Blocks.jsx';
+import Cell from './Cell.jsx';
 import Icon from './Icon.jsx';
 import Layout from './Layout.jsx';
 import { useList } from '../lib/useList.jsx';
-import { DemoBar, isLive } from '../lib/ui.jsx';
-import { NAV } from '../screens/pwa.jsx';
-
-const ROLES = { owner: ['owner'], admin: ['owner', 'admin'], platform: ['super_admin'], tentor: ['tutor'], keluarga: ['parent'], belajar: ['student'] };
+import { NAV } from '../screens/nav.jsx';
 
 // Tampilan data server: tabel + panel detail baris terpilih.
 function LiveTable({ live }) {
   const list = useList(live.path);
   const [selected, setSelected] = useState(0);
   const [q, setQ] = useState('');
-  const rows = list.items.map(live.row).filter((r) => !q || r.join(' ').toLowerCase().includes(q.toLowerCase()));
-  const picked = rows[selected];
+  const rows = list.items.map((item) => ({ id: item.id, cells: live.row(item) })).filter((r) => !q || r.cells.join(' ').toLowerCase().includes(q.toLowerCase()));
+  const picked = rows[selected]?.cells;
   return (
     <>
       <section className="card filters">
@@ -28,8 +25,8 @@ function LiveTable({ live }) {
               <thead><tr>{live.cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
               <tbody>
                 {rows.map((row, i) => (
-                  <tr key={list.items[i]?.id || i} className={i === selected ? 'active' : ''} onClick={() => setSelected(i)}>
-                    {row.map((v, j) => <td key={j}><Cell v={v} /></td>)}
+                  <tr key={row.id || i} className={i === selected ? 'active' : ''} onClick={() => setSelected(i)}>
+                    {row.cells.map((v, j) => <td key={j}><Cell v={v} /></td>)}
                   </tr>
                 ))}
               </tbody>
@@ -56,46 +53,37 @@ function LiveList({ live }) {
   if (list.loading) return <p className="empty">Memuat…</p>;
   if (list.error) return <p className="empty error" role="alert">{list.error}</p>;
   if (!list.items.length) return <p className="empty">{live.empty}</p>;
-  return <Blocks items={[{ t: 'list', boxed: true, items: list.items.map(live.item) }]} />;
+  return (
+    <div className="rows boxed">
+      {list.items.map((item, i) => {
+        const [title, sub, right] = live.item(item);
+        return (
+          <div className="row-item" key={item.id || i}>
+            <div><b><Cell v={title} /></b><span><Cell v={sub} /></span></div>
+            <span className="right"><Cell v={right} /></span>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
-export function BackOffice({ screen, variant, base }) {
-  const live = Boolean(screen.live) && isLive(...ROLES[variant]);
+export function BackOffice({ live, variant, base }) {
   return (
-    <Layout
-      variant={variant}
-      base={base}
-      crumb={screen.crumb}
-      title={screen.title}
-      subtitle={screen.sub}
-      actions={(screen.actions || []).map((a) => <Btn key={a} label={a} />)}
-    >
-      {screen.live ? <DemoBar live={live} /> : <DemoBar live={false} />}
-      {live ? <LiveTable live={screen.live} /> : <Blocks items={screen.blocks} />}
+    <Layout variant={variant} base={base} title={live.title}>
+      <LiveTable live={live} />
     </Layout>
   );
 }
 
-export function Mobile({ screen, app }) {
-  const live = Boolean(screen.live) && isLive(...ROLES[app]);
-  const [title, sub] = screen.head;
+export function Mobile({ live, app, path }) {
   return (
     <div className={`phone ${app}`}>
-      <header className="phone-head">
-        {screen.back && <Link to={`/${app}`} aria-label="Kembali"><Icon name="arrow_back" size={22} /></Link>}
-        <div>
-          <h1>{title}</h1>
-          {sub && <p>{sub}</p>}
-        </div>
-        {screen.bell && <Link to={`/${app}/${screen.bell}`} aria-label="Notifikasi"><Icon name="notifications" size={22} /></Link>}
-      </header>
-      <main className="phone-body">
-        <DemoBar live={live} />
-        {live ? <LiveList live={screen.live} /> : <Blocks items={screen.blocks} />}
-      </main>
+      <header className="phone-head"><div><h1>{live.title}</h1></div></header>
+      <main className="phone-body"><LiveList live={live} /></main>
       <nav className="phone-nav" aria-label="Menu utama">
-        {NAV[app].map(([icon, label, path]) => (
-          <Link key={label} to={`/${app}${path ? `/${path}` : ''}`} aria-current={screen.path === path ? 'page' : undefined}>
+        {NAV[app].map(([icon, label, to]) => (
+          <Link key={label} to={`/${app}${to ? `/${to}` : ''}`} aria-current={path === `/${app}${to ? `/${to}` : ''}` ? 'page' : undefined}>
             <Icon name={icon} size={22} />{label}
           </Link>
         ))}

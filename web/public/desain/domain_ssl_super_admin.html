@@ -1,0 +1,1831 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Domain &amp; SSL — Super Admin Arkela</title>
+  
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .arkela-nav-active {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+    .arkela-card-shadow {
+      box-shadow: 0 4px 16px rgba(21, 26, 58, 0.04);
+    }
+  </style>
+<style>*, ::before, ::after {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}
+
+::backdrop {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}/*
+! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com
+*//*
+1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
+2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
+*/
+
+*,
+::before,
+::after {
+  box-sizing: border-box; /* 1 */
+  border-width: 0; /* 2 */
+  border-style: solid; /* 2 */
+  border-color: #e5e7eb; /* 2 */
+}
+
+::before,
+::after {
+  --tw-content: '';
+}
+
+/*
+1. Use a consistent sensible line-height in all browsers.
+2. Prevent adjustments of font size after orientation changes in iOS.
+3. Use a more readable tab size.
+4. Use the user's configured `sans` font-family by default.
+5. Use the user's configured `sans` font-feature-settings by default.
+6. Use the user's configured `sans` font-variation-settings by default.
+7. Disable tap highlights on iOS
+*/
+
+html,
+:host {
+  line-height: 1.5; /* 1 */
+  -webkit-text-size-adjust: 100%; /* 2 */
+  -moz-tab-size: 4; /* 3 */
+  tab-size: 4; /* 3 */
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; /* 4 */
+  font-feature-settings: normal; /* 5 */
+  font-variation-settings: normal; /* 6 */
+  -webkit-tap-highlight-color: transparent; /* 7 */
+}
+
+/*
+1. Remove the margin in all browsers.
+2. Inherit line-height from `html` so users can set them as a class directly on the `html` element.
+*/
+
+body {
+  margin: 0; /* 1 */
+  line-height: inherit; /* 2 */
+}
+
+/*
+1. Add the correct height in Firefox.
+2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
+3. Ensure horizontal rules are visible by default.
+*/
+
+hr {
+  height: 0; /* 1 */
+  color: inherit; /* 2 */
+  border-top-width: 1px; /* 3 */
+}
+
+/*
+Add the correct text decoration in Chrome, Edge, and Safari.
+*/
+
+abbr:where([title]) {
+  text-decoration: underline dotted;
+}
+
+/*
+Remove the default font size and weight for headings.
+*/
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/*
+Reset links to optimize for opt-in styling instead of opt-out.
+*/
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/*
+Add the correct font weight in Edge and Safari.
+*/
+
+b,
+strong {
+  font-weight: bolder;
+}
+
+/*
+1. Use the user's configured `mono` font-family by default.
+2. Use the user's configured `mono` font-feature-settings by default.
+3. Use the user's configured `mono` font-variation-settings by default.
+4. Correct the odd `em` font sizing in all browsers.
+*/
+
+code,
+kbd,
+samp,
+pre {
+  font-family: "JetBrains Mono", monospace; /* 1 */
+  font-feature-settings: normal; /* 2 */
+  font-variation-settings: normal; /* 3 */
+  font-size: 1em; /* 4 */
+}
+
+/*
+Add the correct font size in all browsers.
+*/
+
+small {
+  font-size: 80%;
+}
+
+/*
+Prevent `sub` and `sup` elements from affecting the line height in all browsers.
+*/
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+sup {
+  top: -0.5em;
+}
+
+/*
+1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
+2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
+3. Remove gaps between table borders by default.
+*/
+
+table {
+  text-indent: 0; /* 1 */
+  border-color: inherit; /* 2 */
+  border-collapse: collapse; /* 3 */
+}
+
+/*
+1. Change the font styles in all browsers.
+2. Remove the margin in Firefox and Safari.
+3. Remove default padding in all browsers.
+*/
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: inherit; /* 1 */
+  font-feature-settings: inherit; /* 1 */
+  font-variation-settings: inherit; /* 1 */
+  font-size: 100%; /* 1 */
+  font-weight: inherit; /* 1 */
+  line-height: inherit; /* 1 */
+  letter-spacing: inherit; /* 1 */
+  color: inherit; /* 1 */
+  margin: 0; /* 2 */
+  padding: 0; /* 3 */
+}
+
+/*
+Remove the inheritance of text transform in Edge and Firefox.
+*/
+
+button,
+select {
+  text-transform: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Remove default button styles.
+*/
+
+button,
+input:where([type='button']),
+input:where([type='reset']),
+input:where([type='submit']) {
+  -webkit-appearance: button; /* 1 */
+  background-color: transparent; /* 2 */
+  background-image: none; /* 2 */
+}
+
+/*
+Use the modern Firefox focus style for all focusable elements.
+*/
+
+:-moz-focusring {
+  outline: auto;
+}
+
+/*
+Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
+*/
+
+:-moz-ui-invalid {
+  box-shadow: none;
+}
+
+/*
+Add the correct vertical alignment in Chrome and Firefox.
+*/
+
+progress {
+  vertical-align: baseline;
+}
+
+/*
+Correct the cursor style of increment and decrement buttons in Safari.
+*/
+
+::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/*
+1. Correct the odd appearance in Chrome and Safari.
+2. Correct the outline style in Safari.
+*/
+
+[type='search'] {
+  -webkit-appearance: textfield; /* 1 */
+  outline-offset: -2px; /* 2 */
+}
+
+/*
+Remove the inner padding in Chrome and Safari on macOS.
+*/
+
+::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Change font properties to `inherit` in Safari.
+*/
+
+::-webkit-file-upload-button {
+  -webkit-appearance: button; /* 1 */
+  font: inherit; /* 2 */
+}
+
+/*
+Add the correct display in Chrome and Safari.
+*/
+
+summary {
+  display: list-item;
+}
+
+/*
+Removes the default spacing and border for appropriate elements.
+*/
+
+blockquote,
+dl,
+dd,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+hr,
+figure,
+p,
+pre {
+  margin: 0;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+ol,
+ul,
+menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+Reset default styling for dialogs.
+*/
+dialog {
+  padding: 0;
+}
+
+/*
+Prevent resizing textareas horizontally by default.
+*/
+
+textarea {
+  resize: vertical;
+}
+
+/*
+1. Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+2. Set the default placeholder color to the user's configured gray 400 color.
+*/
+
+input::placeholder,
+textarea::placeholder {
+  opacity: 1; /* 1 */
+  color: #9ca3af; /* 2 */
+}
+
+/*
+Set the default cursor for buttons.
+*/
+
+button,
+[role="button"] {
+  cursor: pointer;
+}
+
+/*
+Make sure disabled buttons don't get the pointer cursor.
+*/
+:disabled {
+  cursor: default;
+}
+
+/*
+1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
+2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
+   This can trigger a poorly considered lint error in some tools but is included by design.
+*/
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block; /* 1 */
+  vertical-align: middle; /* 2 */
+}
+
+/*
+Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
+*/
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Make elements with the HTML hidden attribute stay hidden by default */
+[hidden]:where(:not([hidden="until-found"])) {
+  display: none;
+}
+
+input:where([type='text']),input:where(:not([type])),input:where([type='email']),input:where([type='url']),input:where([type='password']),input:where([type='number']),input:where([type='date']),input:where([type='datetime-local']),input:where([type='month']),input:where([type='search']),input:where([type='tel']),input:where([type='time']),input:where([type='week']),select:where([multiple]),textarea,select {
+  appearance: none;
+  background-color: #fff;
+  border-color: #6b7280;
+  border-width: 1px;
+  border-radius: 0px;
+  padding-top: 0.5rem;
+  padding-right: 0.75rem;
+  padding-bottom: 0.5rem;
+  padding-left: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  --tw-shadow: 0 0 #0000;
+}
+
+input:where([type='text']):focus, input:where(:not([type])):focus, input:where([type='email']):focus, input:where([type='url']):focus, input:where([type='password']):focus, input:where([type='number']):focus, input:where([type='date']):focus, input:where([type='datetime-local']):focus, input:where([type='month']):focus, input:where([type='search']):focus, input:where([type='tel']):focus, input:where([type='time']):focus, input:where([type='week']):focus, select:where([multiple]):focus, textarea:focus, select:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  --tw-ring-inset: var(--tw-empty,/*!*/ /*!*/);
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: #2563eb;
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  border-color: #2563eb;
+}
+
+input::placeholder,textarea::placeholder {
+  color: #6b7280;
+  opacity: 1;
+}
+
+::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+::-webkit-date-and-time-value {
+  min-height: 1.5em;
+  text-align: inherit;
+}
+
+::-webkit-datetime-edit {
+  display: inline-flex;
+}
+
+::-webkit-datetime-edit,::-webkit-datetime-edit-year-field,::-webkit-datetime-edit-month-field,::-webkit-datetime-edit-day-field,::-webkit-datetime-edit-hour-field,::-webkit-datetime-edit-minute-field,::-webkit-datetime-edit-second-field,::-webkit-datetime-edit-millisecond-field,::-webkit-datetime-edit-meridiem-field {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+  padding-right: 2.5rem;
+  print-color-adjust: exact;
+}
+
+select:where([multiple]),select:where([size]:not([size="1"])) {
+  background-image: initial;
+  background-position: initial;
+  background-repeat: unset;
+  background-size: initial;
+  padding-right: 0.75rem;
+  print-color-adjust: unset;
+}
+
+input:where([type='checkbox']),input:where([type='radio']) {
+  appearance: none;
+  padding: 0;
+  print-color-adjust: exact;
+  display: inline-block;
+  vertical-align: middle;
+  background-origin: border-box;
+  user-select: none;
+  flex-shrink: 0;
+  height: 1rem;
+  width: 1rem;
+  color: #2563eb;
+  background-color: #fff;
+  border-color: #6b7280;
+  border-width: 1px;
+  --tw-shadow: 0 0 #0000;
+}
+
+input:where([type='checkbox']) {
+  border-radius: 0px;
+}
+
+input:where([type='radio']) {
+  border-radius: 100%;
+}
+
+input:where([type='checkbox']):focus,input:where([type='radio']):focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  --tw-ring-inset: var(--tw-empty,/*!*/ /*!*/);
+  --tw-ring-offset-width: 2px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: #2563eb;
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+input:where([type='checkbox']):checked,input:where([type='radio']):checked {
+  border-color: transparent;
+  background-color: currentColor;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+input:where([type='checkbox']):checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+}
+
+@media (forced-colors: active)  {
+
+  input:where([type='checkbox']):checked {
+    appearance: auto;
+  }
+}
+
+input:where([type='radio']):checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
+}
+
+@media (forced-colors: active)  {
+
+  input:where([type='radio']):checked {
+    appearance: auto;
+  }
+}
+
+input:where([type='checkbox']):checked:hover,input:where([type='checkbox']):checked:focus,input:where([type='radio']):checked:hover,input:where([type='radio']):checked:focus {
+  border-color: transparent;
+  background-color: currentColor;
+}
+
+input:where([type='checkbox']):indeterminate {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3e%3cpath stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/%3e%3c/svg%3e");
+  border-color: transparent;
+  background-color: currentColor;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+@media (forced-colors: active)  {
+
+  input:where([type='checkbox']):indeterminate {
+    appearance: auto;
+  }
+}
+
+input:where([type='checkbox']):indeterminate:hover,input:where([type='checkbox']):indeterminate:focus {
+  border-color: transparent;
+  background-color: currentColor;
+}
+
+input:where([type='file']) {
+  background: unset;
+  border-color: inherit;
+  border-width: 0;
+  border-radius: 0;
+  padding: 0;
+  font-size: unset;
+  line-height: inherit;
+}
+
+input:where([type='file']):focus {
+  outline: 1px solid ButtonText;
+  outline: 1px auto -webkit-focus-ring-color;
+}.pointer-events-none {
+  pointer-events: none;
+}.absolute {
+  position: absolute;
+}.relative {
+  position: relative;
+}.sticky {
+  position: sticky;
+}.left-3 {
+  left: 0.75rem;
+}.right-2 {
+  right: 0.5rem;
+}.top-0 {
+  top: 0px;
+}.top-1\/2 {
+  top: 50%;
+}.top-2 {
+  top: 0.5rem;
+}.z-20 {
+  z-index: 20;
+}.mt-0\.5 {
+  margin-top: 0.125rem;
+}.block {
+  display: block;
+}.flex {
+  display: flex;
+}.inline-flex {
+  display: inline-flex;
+}.table {
+  display: table;
+}.grid {
+  display: grid;
+}.hidden {
+  display: none;
+}.h-10 {
+  height: 2.5rem;
+}.h-16 {
+  height: 4rem;
+}.h-2 {
+  height: 0.5rem;
+}.h-5 {
+  height: 1.25rem;
+}.h-9 {
+  height: 2.25rem;
+}.min-h-10 {
+  min-height: 2.5rem;
+}.min-h-11 {
+  min-height: 2.75rem;
+}.min-h-\[1024px\] {
+  min-height: 1024px;
+}.min-h-screen {
+  min-height: 100vh;
+}.w-10 {
+  width: 2.5rem;
+}.w-2 {
+  width: 0.5rem;
+}.w-9 {
+  width: 2.25rem;
+}.w-\[260px\] {
+  width: 260px;
+}.w-full {
+  width: 100%;
+}.min-w-0 {
+  min-width: 0px;
+}.min-w-\[20px\] {
+  min-width: 20px;
+}.flex-1 {
+  flex: 1 1 0%;
+}.shrink-0 {
+  flex-shrink: 0;
+}.border-collapse {
+  border-collapse: collapse;
+}.-translate-y-1\/2 {
+  --tw-translate-y: -50%;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}.grid-cols-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}.grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}.flex-col {
+  flex-direction: column;
+}.flex-wrap {
+  flex-wrap: wrap;
+}.items-start {
+  align-items: flex-start;
+}.items-end {
+  align-items: flex-end;
+}.items-center {
+  align-items: center;
+}.justify-center {
+  justify-content: center;
+}.justify-between {
+  justify-content: space-between;
+}.gap-0\.5 {
+  gap: 0.125rem;
+}.gap-1 {
+  gap: 0.25rem;
+}.gap-1\.5 {
+  gap: 0.375rem;
+}.gap-2 {
+  gap: 0.5rem;
+}.gap-2\.5 {
+  gap: 0.625rem;
+}.gap-5 {
+  gap: 1.25rem;
+}.gap-gutter-lg {
+  gap: 16px;
+}.gap-gutter-md {
+  gap: 12px;
+}.gap-gutter-sm {
+  gap: 8px;
+}.gap-gutter-xs {
+  gap: 4px;
+}.gap-section-gap {
+  gap: 20px;
+}.divide-y > :not([hidden]) ~ :not([hidden]) {
+  --tw-divide-y-reverse: 0;
+  border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
+  border-bottom-width: calc(1px * var(--tw-divide-y-reverse));
+}.divide-border-subtle > :not([hidden]) ~ :not([hidden]) {
+  --tw-divide-opacity: 1;
+  border-color: rgb(226 229 241 / var(--tw-divide-opacity, 1));
+}.self-start {
+  align-self: flex-start;
+}.overflow-hidden {
+  overflow: hidden;
+}.overflow-x-auto {
+  overflow-x: auto;
+}.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}.whitespace-nowrap {
+  white-space: nowrap;
+}.break-words {
+  overflow-wrap: break-word;
+}.rounded-full {
+  border-radius: 9999px;
+}.rounded-lg {
+  border-radius: 12px;
+}.rounded-md {
+  border-radius: 8px;
+}.rounded-sm {
+  border-radius: 4px;
+}.border {
+  border-width: 1px;
+}.border-b {
+  border-bottom-width: 1px;
+}.border-l-4 {
+  border-left-width: 4px;
+}.border-r {
+  border-right-width: 1px;
+}.border-t {
+  border-top-width: 1px;
+}.border-border-input {
+  --tw-border-opacity: 1;
+  border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
+}.border-border-subtle {
+  --tw-border-opacity: 1;
+  border-color: rgb(226 229 241 / var(--tw-border-opacity, 1));
+}.border-danger\/40 {
+  border-color: rgb(220 38 38 / 0.4);
+}.border-dark-outline {
+  --tw-border-opacity: 1;
+  border-color: rgb(52 63 141 / var(--tw-border-opacity, 1));
+}.border-info\/25 {
+  border-color: rgb(91 111 214 / 0.25);
+}.border-jingga-piksel {
+  --tw-border-opacity: 1;
+  border-color: rgb(242 107 58 / var(--tw-border-opacity, 1));
+}.border-success\/20 {
+  border-color: rgb(22 150 140 / 0.2);
+}.border-success\/25 {
+  border-color: rgb(22 150 140 / 0.25);
+}.border-transparent {
+  border-color: transparent;
+}.bg-canvas-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(244 245 250 / var(--tw-bg-opacity, 1));
+}.bg-danger-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 236 236 / var(--tw-bg-opacity, 1));
+}.bg-indigo-arkela {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 42 120 / var(--tw-bg-opacity, 1));
+}.bg-info-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(238 240 252 / var(--tw-bg-opacity, 1));
+}.bg-jingga-piksel {
+  --tw-bg-opacity: 1;
+  background-color: rgb(242 107 58 / var(--tw-bg-opacity, 1));
+}.bg-light-surface {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}.bg-neutral-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+}.bg-primary-tint {
+  --tw-bg-opacity: 1;
+  background-color: rgb(238 240 252 / var(--tw-bg-opacity, 1));
+}.bg-primary-tint\/50 {
+  background-color: rgb(238 240 252 / 0.5);
+}.bg-success {
+  --tw-bg-opacity: 1;
+  background-color: rgb(22 150 140 / var(--tw-bg-opacity, 1));
+}.bg-success-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(232 246 245 / var(--tw-bg-opacity, 1));
+}.bg-surface-table-header {
+  --tw-bg-opacity: 1;
+  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
+}.bg-tinta {
+  --tw-bg-opacity: 1;
+  background-color: rgb(21 26 58 / var(--tw-bg-opacity, 1));
+}.bg-warning-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(252 246 230 / var(--tw-bg-opacity, 1));
+}.p-3 {
+  padding: 0.75rem;
+}.p-3\.5 {
+  padding: 0.875rem;
+}.p-4 {
+  padding: 1rem;
+}.p-card-pad {
+  padding: 20px;
+}.p-page-pad {
+  padding: 24px;
+}.px-1\.5 {
+  padding-left: 0.375rem;
+  padding-right: 0.375rem;
+}.px-2 {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}.px-2\.5 {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}.px-3 {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}.px-4 {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}.px-5 {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}.px-page-pad {
+  padding-left: 24px;
+  padding-right: 24px;
+}.py-0\.5 {
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem;
+}.py-1 {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}.py-1\.5 {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}.py-2 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}.py-2\.5 {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}.py-3 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}.py-3\.5 {
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+}.py-4 {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}.py-5 {
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}.pb-1 {
+  padding-bottom: 0.25rem;
+}.pb-3 {
+  padding-bottom: 0.75rem;
+}.pl-2 {
+  padding-left: 0.5rem;
+}.pl-4 {
+  padding-left: 1rem;
+}.pl-9 {
+  padding-left: 2.25rem;
+}.pr-2 {
+  padding-right: 0.5rem;
+}.pr-3 {
+  padding-right: 0.75rem;
+}.pr-4 {
+  padding-right: 1rem;
+}.pt-1 {
+  padding-top: 0.25rem;
+}.text-left {
+  text-align: left;
+}.text-right {
+  text-align: right;
+}.align-top {
+  vertical-align: top;
+}.font-body {
+  font-family: "Inter", sans-serif;
+}.font-headline {
+  font-family: "Poppins", sans-serif;
+}.font-label {
+  font-family: "Inter", sans-serif;
+}.font-mono {
+  font-family: "JetBrains Mono", monospace;
+}.text-\[10px\] {
+  font-size: 10px;
+}.text-\[11px\] {
+  font-size: 11px;
+}.text-\[15px\] {
+  font-size: 15px;
+}.text-\[16px\] {
+  font-size: 16px;
+}.text-\[18px\] {
+  font-size: 18px;
+}.text-\[20px\] {
+  font-size: 20px;
+}.text-body-sm {
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}.text-headline-lg {
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.25px;
+  font-weight: 700;
+}.text-headline-md {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.1px;
+  font-weight: 600;
+}.text-label-lg {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}.text-label-md {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  font-weight: 500;
+}.text-label-sm {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.3px;
+  font-weight: 500;
+}.text-mono-code {
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+}.text-mono-eyebrow {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.8px;
+  font-weight: 500;
+}.text-title-md {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}.font-medium {
+  font-weight: 500;
+}.uppercase {
+  text-transform: uppercase;
+}.tabular-nums {
+  --tw-numeric-spacing: tabular-nums;
+  font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction);
+}.tracking-tight {
+  letter-spacing: -0.025em;
+}.text-danger {
+  --tw-text-opacity: 1;
+  color: rgb(220 38 38 / var(--tw-text-opacity, 1));
+}.text-dark-on-surface-variant {
+  --tw-text-opacity: 1;
+  color: rgb(189 198 229 / var(--tw-text-opacity, 1));
+}.text-indigo-arkela {
+  --tw-text-opacity: 1;
+  color: rgb(30 42 120 / var(--tw-text-opacity, 1));
+}.text-info {
+  --tw-text-opacity: 1;
+  color: rgb(91 111 214 / var(--tw-text-opacity, 1));
+}.text-jingga-piksel {
+  --tw-text-opacity: 1;
+  color: rgb(242 107 58 / var(--tw-text-opacity, 1));
+}.text-light-on-surface {
+  --tw-text-opacity: 1;
+  color: rgb(21 26 58 / var(--tw-text-opacity, 1));
+}.text-on-danger-bg {
+  --tw-text-opacity: 1;
+  color: rgb(185 28 28 / var(--tw-text-opacity, 1));
+}.text-on-indigo-arkela {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.text-on-info-bg {
+  --tw-text-opacity: 1;
+  color: rgb(52 63 141 / var(--tw-text-opacity, 1));
+}.text-on-jingga-piksel {
+  --tw-text-opacity: 1;
+  color: rgb(21 26 58 / var(--tw-text-opacity, 1));
+}.text-on-neutral-bg {
+  --tw-text-opacity: 1;
+  color: rgb(51 65 85 / var(--tw-text-opacity, 1));
+}.text-on-primary-tint {
+  --tw-text-opacity: 1;
+  color: rgb(30 42 120 / var(--tw-text-opacity, 1));
+}.text-on-success-bg {
+  --tw-text-opacity: 1;
+  color: rgb(15 107 99 / var(--tw-text-opacity, 1));
+}.text-on-tinta {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.text-on-warning-bg {
+  --tw-text-opacity: 1;
+  color: rgb(138 98 11 / var(--tw-text-opacity, 1));
+}.text-success {
+  --tw-text-opacity: 1;
+  color: rgb(22 150 140 / var(--tw-text-opacity, 1));
+}.text-text-secondary {
+  --tw-text-opacity: 1;
+  color: rgb(82 91 118 / var(--tw-text-opacity, 1));
+}.text-text-subtle {
+  --tw-text-opacity: 1;
+  color: rgb(133 141 166 / var(--tw-text-opacity, 1));
+}.text-tinta {
+  --tw-text-opacity: 1;
+  color: rgb(21 26 58 / var(--tw-text-opacity, 1));
+}.text-warning {
+  --tw-text-opacity: 1;
+  color: rgb(214 160 40 / var(--tw-text-opacity, 1));
+}.antialiased {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}.transition-colors {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}.duration-state-change {
+  transition-duration: 150ms;
+}.placeholder\:text-text-subtle::placeholder {
+  --tw-text-opacity: 1;
+  color: rgb(133 141 166 / var(--tw-text-opacity, 1));
+}.hover\:bg-border-subtle:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(226 229 241 / var(--tw-bg-opacity, 1));
+}.hover\:bg-canvas-bg:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(244 245 250 / var(--tw-bg-opacity, 1));
+}.hover\:bg-danger-bg:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 236 236 / var(--tw-bg-opacity, 1));
+}.hover\:bg-dark-surface-variant\/40:hover {
+  background-color: rgb(30 42 120 / 0.4);
+}.hover\:bg-dark-surface-variant\/50:hover {
+  background-color: rgb(30 42 120 / 0.5);
+}.hover\:bg-primary-hover:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(27 39 117 / var(--tw-bg-opacity, 1));
+}.hover\:bg-primary-tint\/70:hover {
+  background-color: rgb(238 240 252 / 0.7);
+}.hover\:text-on-tinta:hover {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.hover\:underline:hover {
+  text-decoration-line: underline;
+}.focus\:border-indigo-arkela:focus {
+  --tw-border-opacity: 1;
+  border-color: rgb(30 42 120 / var(--tw-border-opacity, 1));
+}.focus\:ring-indigo-arkela:focus {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(30 42 120 / var(--tw-ring-opacity, 1));
+}@media (min-width: 640px) {
+
+  .sm\:w-72 {
+    width: 18rem;
+  }
+
+  .sm\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}@media (min-width: 1024px) {
+
+  .lg\:w-\[36\%\] {
+    width: 36%;
+  }
+
+  .lg\:w-\[64\%\] {
+    width: 64%;
+  }
+
+  .lg\:grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .lg\:flex-row {
+    flex-direction: row;
+  }
+}</style>
+</head>
+<body class="bg-canvas-bg text-light-on-surface font-body antialiased min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- FIXED PLATFORM SIDEBAR (260px, #151A3A Tinta) -->
+  <aside class="w-[260px] shrink-0 bg-tinta text-on-tinta min-h-[1024px] flex flex-col justify-between border-r border-dark-outline" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col">
+      <!-- Brand Header: White Arkela Logo + PLATFORM CONSOLE Badge -->
+      <div class="px-5 py-5 border-b border-dark-outline flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-2.5">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M16 5L7 26M16 5L25 26M10.5 18.5H21.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="16" cy="5" r="2.5" fill="#FFFFFF"></circle>
+              <circle cx="7" cy="26" r="2.5" fill="#FFFFFF"></circle>
+              <circle cx="25" cy="26" r="2.5" fill="#FFFFFF"></circle>
+              <rect x="22" y="4" width="4" height="4" fill="#F26B3A"></rect>
+              <rect x="27" y="9" width="3.5" height="3.5" fill="#F26B3A"></rect>
+            </svg>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-tinta tracking-tight">arkela</span>
+          </div>
+        </div>
+        <span data-design-text-token="mono-eyebrow" class="inline-flex items-center self-start px-2 py-0.5 rounded-sm bg-jingga-piksel text-on-jingga-piksel font-mono text-mono-eyebrow uppercase">
+          PLATFORM CONSOLE
+        </span>
+      </div>
+
+      <!-- Navigation Groups -->
+      <nav aria-label="Menu Konsol Platform" class="py-4 flex flex-col gap-5">
+        <!-- UTAMA -->
+        <div class="flex flex-col gap-1">
+          <span data-design-text-token="mono-eyebrow" class="px-5 pb-1 font-mono text-mono-eyebrow text-dark-on-surface-variant uppercase">UTAMA</span>
+          <a href="../platform-dashboard/PlatformDashboard.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Dasbor Platform</span>
+          </a>
+        </div>
+
+        <!-- TENANT & LANGGANAN -->
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="mono-eyebrow" class="px-5 pb-1 font-mono text-mono-eyebrow text-dark-on-surface-variant uppercase">TENANT &amp; LANGGANAN</span>
+          <a href="../platform-tenants/PlatformTenants.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">domain</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Manajemen Tenant</span>
+          </a>
+          <a href="../platform-billing-config/PlatformPackagesBilling.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Paket &amp; Kuota</span>
+          </a>
+          <a href="../platform-invoices/PlatformInvoices.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Tagihan Langganan</span>
+          </a>
+          <a href="../platform-feature-flags/PlatformFeatureFlags.html" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Feature Flags</span>
+          </a>
+          <a href="#domain-ssl" aria-current="page" class="arkela-nav-active border-l-4 border-jingga-piksel px-4 py-2.5 flex items-center gap-gutter-md text-on-tinta">
+            <span class="material-symbols-outlined text-[18px] text-jingga-piksel" aria-hidden="true">language</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Domain &amp; SSL</span>
+          </a>
+        </div>
+
+        <!-- KOMUNIKASI & DATA -->
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="mono-eyebrow" class="px-5 pb-1 font-mono text-mono-eyebrow text-dark-on-surface-variant uppercase">KOMUNIKASI &amp; DATA</span>
+          <a href="#kanal-wa" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Kanal WhatsApp</span>
+          </a>
+          <a href="#master-global" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">database</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Master Data Global</span>
+          </a>
+          <a href="#pengumuman" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">campaign</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Pengumuman &amp; Changelog</span>
+          </a>
+        </div>
+
+        <!-- OPERASIONAL & KEAMANAN -->
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="mono-eyebrow" class="px-5 pb-1 font-mono text-mono-eyebrow text-dark-on-surface-variant uppercase">OPERASIONAL &amp; KEAMANAN</span>
+          <a href="#tiket-dukungan" class="border-l-4 border-transparent px-4 py-2 flex items-center justify-between gap-gutter-sm text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">support_agent</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Tiket Dukungan</span>
+            </span>
+            <span data-design-text-token="label-sm" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-jingga-piksel text-on-jingga-piksel font-label text-label-sm tabular-nums">4</span>
+          </a>
+          <a href="#audit-log" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Pemantauan &amp; Audit Log</span>
+          </a>
+          <a href="#backup-ekspor" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cloud_download</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Backup &amp; Ekspor Data</span>
+          </a>
+          <a href="#tim-arkela" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Tim Internal Arkela</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar: Super Admin User & Logout -->
+    <div class="p-4 border-t border-dark-outline flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-full bg-indigo-arkela text-on-indigo-arkela flex items-center justify-center font-label text-label-md shrink-0">
+          SA
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-tinta">Dimas</span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">Super Admin</span>
+        </div>
+      </div>
+      <a href="../super-admin-security/SuperAdminSecurityAndErrors.html" title="Keluar" aria-label="Keluar dari Konsol Platform" class="w-9 h-9 rounded-md flex items-center justify-center text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/50 transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- RIGHT CONTENT AREA -->
+  <div class="flex-1 min-w-0 flex flex-col">
+
+    <!-- STICKY TOPBAR (64px White) -->
+    <header class="sticky top-0 z-20 h-16 bg-light-surface border-b border-border-subtle px-page-pad flex items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Platform</span>
+        <span class="material-symbols-outlined text-[16px] text-text-subtle" aria-hidden="true">chevron_right</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Tenant &amp; Langganan</span>
+        <span class="material-symbols-outlined text-[16px] text-text-subtle" aria-hidden="true">chevron_right</span>
+        <span data-design-text-token="title-md" class="font-headline text-title-md text-tinta">Domain &amp; SSL</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <div class="inline-flex items-center gap-2 min-h-10 px-3 py-1.5 rounded-full bg-success-bg text-on-success-bg border border-success/20">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Semua 9 Service Sehat</span>
+        </div>
+        <button type="button" aria-label="Notifikasi platform" class="relative w-10 h-10 rounded-md border border-border-subtle bg-light-surface hover:bg-canvas-bg flex items-center justify-center text-text-secondary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-jingga-piksel" aria-hidden="true"></span>
+        </button>
+        <div class="w-9 h-9 rounded-full bg-indigo-arkela text-on-indigo-arkela flex items-center justify-center font-label text-label-md">
+          SA
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT (#F4F5FA) -->
+    <main class="flex-1 p-page-pad flex flex-col gap-section-gap">
+
+      <!-- Header Row -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-tinta">Manajemen Domain &amp; SSL</h1>
+            <span class="px-2 py-0.5 rounded-full bg-info-bg text-on-info-bg font-mono text-label-sm uppercase">FASE 2</span>
+            <span data-design-text-token="mono-code" class="px-2 py-0.5 rounded-sm bg-canvas-bg border border-border-subtle font-mono text-mono-code text-text-secondary">admin.arkela.id/domains</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">
+            Pemeriksaan DNS otomatis setiap 10 menit selama 72 jam • Perpanjangan SSL H-30
+          </p>
+        </div>
+
+        <button id="btn-sync-all" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-11 px-4 py-2.5 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg text-tinta font-label text-label-lg transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">sync</span>
+          <span data-design-text-token="label-lg">Sinkronisasi Status</span>
+        </button>
+      </div>
+
+      <!-- KPI STRIP (4 cards) -->
+      <section aria-label="Ringkasan domain kustom dan SSL" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+        <article class="bg-light-surface border border-border-subtle rounded-lg p-card-pad arkela-card-shadow flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Total Domain Kustom</span>
+            <span class="material-symbols-outlined text-[18px] text-indigo-arkela" aria-hidden="true">public</span>
+          </div>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-tinta tabular-nums">12</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Terhubung ke paket Bisnis</span>
+        </article>
+
+        <article class="bg-light-surface border border-border-subtle rounded-lg p-card-pad arkela-card-shadow flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Aktif HTTPS</span>
+            <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">verified_user</span>
+          </div>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-success tabular-nums">9</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Auto-renew Let&#39;s Encrypt aktif</span>
+        </article>
+
+        <article class="bg-light-surface border border-border-subtle rounded-lg p-card-pad arkela-card-shadow flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary truncate">Menunggu Verifikasi DNS</span>
+            <span class="material-symbols-outlined text-[18px] text-warning" aria-hidden="true">hourglass_top</span>
+          </div>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-warning-bg tabular-nums">2</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Polling otomatis setiap 10 menit</span>
+        </article>
+
+        <article class="bg-light-surface border border-border-subtle rounded-lg p-card-pad arkela-card-shadow flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Gagal / Kedaluwarsa</span>
+            <span class="material-symbols-outlined text-[18px] text-danger" aria-hidden="true">gpp_bad</span>
+          </div>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-danger tabular-nums">1</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Perlu perbaikan record CNAME</span>
+        </article>
+      </section>
+
+      <!-- FILTER BAR -->
+      <section aria-label="Filter daftar domain" class="bg-light-surface border border-border-subtle rounded-lg p-4 arkela-card-shadow flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="relative w-full sm:w-72">
+          <span class="material-symbols-outlined text-[18px] text-text-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input id="domain-search" type="search" placeholder="Cari domain atau nama tenant..." class="w-full min-h-10 pl-9 pr-3 py-2 rounded-md border border-border-input bg-light-surface text-tinta placeholder:text-text-subtle font-body text-body-sm focus:border-indigo-arkela focus:ring-indigo-arkela">
+        </div>
+
+        <!-- Status Pills -->
+        <div id="domain-status-pills" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter status domain">
+          <button type="button" data-status-filter="all" class="px-3 py-1.5 rounded-full bg-indigo-arkela text-on-indigo-arkela font-label text-label-md transition-colors duration-state-change">Semua</button>
+          <button type="button" data-status-filter="active" class="px-3 py-1.5 rounded-full bg-canvas-bg hover:bg-border-subtle text-text-secondary font-label text-label-md transition-colors duration-state-change">Active</button>
+          <button type="button" data-status-filter="pending_dns" class="px-3 py-1.5 rounded-full bg-canvas-bg hover:bg-border-subtle text-text-secondary font-label text-label-md transition-colors duration-state-change">Pending DNS</button>
+          <button type="button" data-status-filter="issuing_ssl" class="px-3 py-1.5 rounded-full bg-canvas-bg hover:bg-border-subtle text-text-secondary font-label text-label-md transition-colors duration-state-change">Issuing SSL</button>
+          <button type="button" data-status-filter="failed" class="px-3 py-1.5 rounded-full bg-canvas-bg hover:bg-border-subtle text-text-secondary font-label text-label-md transition-colors duration-state-change">Failed</button>
+          <button type="button" data-status-filter="revoked" class="px-3 py-1.5 rounded-full bg-canvas-bg hover:bg-border-subtle text-text-secondary font-label text-label-md transition-colors duration-state-change">Revoked</button>
+        </div>
+      </section>
+
+      <!-- SPLIT VIEW: 64% Table / 36% Inspector Drawer -->
+      <section aria-label="Daftar domain dan inspektor DNS" class="flex flex-col lg:flex-row items-start gap-section-gap">
+
+        <!-- LEFT TABLE (64%) -->
+        <div class="w-full lg:w-[64%] bg-light-surface border border-border-subtle rounded-lg arkela-card-shadow overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-border-subtle flex flex-wrap items-center justify-between gap-2 bg-surface-table-header">
+            <div class="flex items-center gap-2">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-tinta whitespace-nowrap">Daftar Domain Kustom</h2>
+              <span class="px-2 py-0.5 rounded-full bg-neutral-bg text-on-neutral-bg font-mono text-label-sm tabular-nums">5 ditampilkan</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Pilih baris untuk detail DNS</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border-subtle bg-surface-table-header text-text-secondary font-label text-label-sm">
+                  <th class="py-3 pl-4 pr-2 font-medium">Domain &amp; Subdomain Asli</th>
+                  <th class="py-3 px-2 font-medium">Status DNS</th>
+                  <th class="py-3 px-2 font-medium">Sertifikat SSL</th>
+                  <th class="py-3 pl-2 pr-4 font-medium text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="domain-table-body" class="divide-y divide-border-subtle font-body text-body-sm">
+                <!-- Row 1: bimbelpelita.id (Pending DNS - Active Selected) -->
+                <tr data-domain="bimbelpelita.id" data-status="pending_dns" data-search="bimbelpelita.id pelita.arkela.id bimbel pelita ilmu" class="bg-primary-tint/50 hover:bg-primary-tint/70 transition-colors duration-state-change">
+                  <td class="py-3.5 pl-4 pr-2 align-top">
+                    <div class="flex flex-col gap-0.5">
+                      <span class="font-mono text-label-sm text-indigo-arkela">bimbelpelita.id</span>
+                      <span class="font-label text-label-md text-tinta">Bimbel Pelita Ilmu</span>
+                      <div class="flex items-center gap-1.5 mt-0.5">
+                        <span class="font-mono text-[11px] text-text-secondary">pelita.arkela.id</span>
+                        <span class="px-1.5 py-0.5 rounded-sm bg-neutral-bg text-on-neutral-bg font-mono text-[10px] whitespace-nowrap">301 siap</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-2 align-top whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-bg text-on-warning-bg font-label text-label-sm">Menunggu 14 jam</span>
+                  </td>
+                  <td class="py-3.5 px-2 align-top">
+                    <div class="flex flex-col gap-0.5">
+                      <span class="text-tinta font-medium">Menunggu DNS</span>
+                      <span class="text-label-sm text-text-secondary">Auto-issue setelah valid</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 pl-2 pr-4 align-top text-right whitespace-nowrap">
+                    <div class="inline-flex flex-col items-end gap-1">
+                      <button type="button" data-select-domain="bimbelpelita.id" class="px-2.5 py-1 rounded-md bg-indigo-arkela text-on-indigo-arkela font-label text-label-sm transition-colors duration-state-change">Detail</button>
+                      <button type="button" class="px-2.5 py-1 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg text-tinta font-label text-label-sm transition-colors duration-state-change">Verifikasi Ulang</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 2: www.akademijuara.id (Active) -->
+                <tr data-domain="www.akademijuara.id" data-status="active" data-search="www.akademijuara.id akademijuara.arkela.id akademi juara" class="hover:bg-canvas-bg transition-colors duration-state-change">
+                  <td class="py-3.5 pl-4 pr-2 align-top">
+                    <div class="flex flex-col gap-0.5">
+                      <span class="font-mono text-label-sm text-tinta">www.akademijuara.id</span>
+                      <span class="font-label text-label-md text-tinta">Akademi Juara Indonesia</span>
+                      <div class="flex items-center gap-1.5 mt-0.5">
+                        <span class="font-mono text-[11px] text-text-secondary">akademijuara.arkela.id</span>
+                        <span class="px-1.5 py-0.5 rounded-sm bg-success-bg text-on-success-bg font-mono text-[10px] whitespace-nowrap">301 aktif</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-2 align-top whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm">Terverifikasi</span>
+                  </td>
+                  <td class="py-3.5 px-2 align-top">
+                    <div class="flex flex-col gap-0.5">
+                      <span class="text-tinta font-medium tabular-nums">Aktif s.d. 12 Okt 2027</span>
+                      <span class="text-label-sm text-on-success-bg">Auto-renew H-30</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 pl-2 pr-4 align-top text-right whitespace-nowrap">
+                    <div class="inline-flex flex-col items-end gap-1">
+                      <button type="button" data-select-domain="www.akademijuara.id" class="px-2.5 py-1 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg text-tinta font-label text-label-sm transition-colors duration-state-change">Detail</button>
+                      <button type="button" class="px-2.5 py-1 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg text-tinta font-label text-label-sm transition-colors duration-state-change">Verifikasi Ulang</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 3: portal.lbbaksara.com (Issuing SSL) -->
+                <tr data-domain="portal.lbbaksara.com" data-status="issuing_ssl" data-search="portal.lbbaksara.com aksara.arkela.id lbb aksara mandiri" class="hover:bg-canvas-bg transition-colors duration-state-change">
+                  <td class="py-3.5 pl-4 pr-2 align-top">
+                    <div class="flex flex-col gap-0.5">
+                      <span class="font-mono text-label-sm text-tinta">portal.lbbaksara.com</span>
+                      <span class="font-label text-label-md text-tinta">LBB Aksara Mandiri</span>
+                      <div class="flex items-center gap-1.5 mt-0.5">
+                        <span class="font-mono text-[11px] text-text-secondary">aksara.arkela.id</span>
+                        <span class="px-1.5 py-0.5 rounded-sm bg-neutral-bg text-on-neutral-bg font-mono text-[10px] whitespace-nowrap">301 siap</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-2 align-top whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm">Terverifikasi</span>
+                  </td>
+                  <td class="py-3.5 px-2 align-top">
+                    <div class="flex flex-col gap-0.5">
+                      <span class="inline-flex items-center self-start px-2 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-label-sm">Issuing SSL</span>
+                      <span class="text-label-sm text-text-secondary">Challenge ACME berjalan</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 pl-2 pr-4 align-top text-right whitespace-nowrap">
+                    <div class="inline-flex flex-col items-end gap-1">
+                      <button type="button" data-select-domain="portal.lbbaksara.com" class="px-2.5 py-1 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg text-tinta font-label text-label-sm transition-colors duration-state-change">Detail</button>
+                      <button type="button" class="px-2.5 py-1 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg text-tinta font-label text-label-sm transition-colors duration-state-change">Verifikasi Ulang</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 4: belajar.smartprivat.id (Failed) -->
+                <tr data-domain="belajar.smartprivat.id" data-status="failed" data-search="belajar.smartprivat.id smartprivat.arkela.id smart privat" class="hover:bg-canvas-bg transition-colors duration-state-change">
+                  <td class="py-3.5 pl-4 pr-2 align-top">
+                    <div class="flex flex-col gap-0.5">
+                      <span class="font-mono text-label-sm text-tinta">belajar.smartprivat.id</span>
+                      <span class="font-label text-label-md text-tinta">Smart Privat Nusantara</span>
+                      <div class="flex items-center gap-1.5 mt-0.5">
+                        <span class="font-mono text-[11px] text-text-secondary">smartprivat.arkela.id</span>
+                        <span class="px-1.5 py-0.5 rounded-sm bg-neutral-bg text-on-neutral-bg font-mono text-[10px] whitespace-nowrap">Fallback aktif</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-2 align-top whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-danger-bg text-on-danger-bg font-label text-label-sm">Gagal 72 jam</span>
+                  </td>
+                  <td class="py-3.5 px-2 align-top">
+                    <div class="flex flex-col gap-0.5">
+                      <span class="text-on-danger-bg font-medium">Tidak aktif</span>
+                      <span class="text-label-sm text-text-secondary">Record CNAME hilang</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 pl-2 pr-4 align-top text-right whitespace-nowrap">
+                    <div class="inline-flex flex-col items-end gap-1">
+                      <button type="button" data-select-domain="belajar.smartprivat.id" class="px-2.5 py-1 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg text-tinta font-label text-label-sm transition-colors duration-state-change">Detail</button>
+                      <button type="button" class="px-2.5 py-1 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg text-tinta font-label text-label-sm transition-colors duration-state-change">Verifikasi Ulang</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 5: les.cendekiaprivat.id (Active) -->
+                <tr data-domain="les.cendekiaprivat.id" data-status="active" data-search="les.cendekiaprivat.id cendekia.arkela.id bimbel cendekia" class="hover:bg-canvas-bg transition-colors duration-state-change">
+                  <td class="py-3.5 pl-4 pr-2 align-top">
+                    <div class="flex flex-col gap-0.5">
+                      <span class="font-mono text-label-sm text-tinta">les.cendekiaprivat.id</span>
+                      <span class="font-label text-label-md text-tinta">Bimbel Cendekia Privat</span>
+                      <div class="flex items-center gap-1.5 mt-0.5">
+                        <span class="font-mono text-[11px] text-text-secondary">cendekia.arkela.id</span>
+                        <span class="px-1.5 py-0.5 rounded-sm bg-success-bg text-on-success-bg font-mono text-[10px] whitespace-nowrap">301 aktif</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-2 align-top whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm">Terverifikasi</span>
+                  </td>
+                  <td class="py-3.5 px-2 align-top">
+                    <div class="flex flex-col gap-0.5">
+                      <span class="text-tinta font-medium tabular-nums">Aktif s.d. 04 Nov 2027</span>
+                      <span class="text-label-sm text-on-success-bg">Auto-renew H-30</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 pl-2 pr-4 align-top text-right whitespace-nowrap">
+                    <div class="inline-flex flex-col items-end gap-1">
+                      <button type="button" data-select-domain="les.cendekiaprivat.id" class="px-2.5 py-1 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg text-tinta font-label text-label-sm transition-colors duration-state-change">Detail</button>
+                      <button type="button" class="px-2.5 py-1 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg text-tinta font-label text-label-sm transition-colors duration-state-change">Verifikasi Ulang</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- RIGHT INSPECTOR CARD (36%) -->
+        <aside aria-label="Inspektor DNS dan SSL" class="w-full lg:w-[36%] bg-light-surface border border-border-subtle rounded-lg p-card-pad arkela-card-shadow flex flex-col gap-gutter-lg">
+          <!-- Inspector Header -->
+          <div class="flex items-start justify-between gap-gutter-sm pb-3 border-b border-border-subtle">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="mono-eyebrow" class="font-mono text-mono-eyebrow text-text-secondary uppercase">INSPEKTOR DOMAIN</span>
+              <h2 id="inspector-domain" data-design-text-token="title-md" class="font-headline text-title-md text-tinta break-words">bimbelpelita.id</h2>
+              <span id="inspector-tenant" data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Bimbel Pelita Ilmu</span>
+            </div>
+            <span id="inspector-status-badge" class="inline-flex items-center px-2.5 py-1 rounded-full bg-warning-bg text-on-warning-bg font-label text-label-sm whitespace-nowrap shrink-0">
+              Pending DNS
+            </span>
+          </div>
+
+          <!-- DNS Instructions Box -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-tinta">Instruksi Pengaturan DNS</span>
+
+            <!-- Record 1: CNAME -->
+            <div class="rounded-md border border-border-subtle bg-canvas-bg p-3 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-1.5 py-0.5 rounded-sm bg-primary-tint text-on-primary-tint font-mono text-[11px]">CNAME</span>
+                  <span class="font-mono text-label-sm text-tinta">@ / www</span>
+                </div>
+                <button type="button" data-copy="tenants.arkela.id" class="inline-flex items-center gap-1 font-label text-label-sm text-indigo-arkela hover:underline">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+                  <span>Salin</span>
+                </button>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-label-sm text-text-secondary">
+                <span>→</span>
+                <span class="text-tinta">tenants.arkela.id</span>
+              </div>
+            </div>
+
+            <!-- Record 2: TXT -->
+            <div class="rounded-md border border-border-subtle bg-canvas-bg p-3 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-1.5 py-0.5 rounded-sm bg-neutral-bg text-on-neutral-bg font-mono text-[11px]">TXT</span>
+                  <span class="font-mono text-label-sm text-tinta">_arkela-verify</span>
+                </div>
+                <button type="button" data-copy="arkela-site=7e4b9c2a" class="inline-flex items-center gap-1 font-label text-label-sm text-indigo-arkela hover:underline">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+                  <span>Salin</span>
+                </button>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-label-sm text-text-secondary">
+                <span>→</span>
+                <span id="inspector-txt" class="text-tinta">arkela-site=7e4b...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Verification Polling Log -->
+          <div class="rounded-md border border-border-subtle bg-light-surface p-3.5 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-tinta">Log Polling Verifikasi</span>
+              <span class="font-mono text-label-sm text-text-secondary">Interval 10 mnt</span>
+            </div>
+            <p id="inspector-log" data-design-text-token="body-sm" class="font-body text-body-sm text-on-warning-bg">
+              Percobaan #18 • CNAME belum mengarah • sisa batas 69 jam
+            </p>
+          </div>
+
+          <!-- 301 Redirect Note -->
+          <div class="rounded-md border border-info/25 bg-info-bg p-3 flex items-start gap-2.5 text-on-info-bg">
+            <span class="material-symbols-outlined text-[18px] text-info shrink-0 mt-0.5" aria-hidden="true">info</span>
+            <p id="inspector-note" data-design-text-token="body-sm" class="font-body text-body-sm">
+              Subdomain bawaan <span class="font-mono text-label-sm">pelita.arkela.id</span> tetap aktif dan dialihkan (301) setelah domain kustom aktif.
+            </p>
+          </div>
+
+          <!-- Feedback Toast (Hidden by default) -->
+          <div id="inspector-feedback" hidden class="rounded-md border border-success/25 bg-success-bg p-3 flex items-center gap-2 text-on-success-bg font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+            <span id="inspector-feedback-text">Pemeriksaan DNS manual dijalankan.</span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-2 gap-gutter-md pt-1">
+            <button id="btn-reverify-dns" type="button" class="min-h-11 px-3 py-2.5 rounded-md bg-indigo-arkela hover:bg-primary-hover text-on-indigo-arkela font-label text-label-md transition-colors duration-state-change">
+              Verifikasi Ulang DNS
+            </button>
+            <button id="btn-revoke-domain" type="button" class="min-h-11 px-3 py-2.5 rounded-md border border-danger/40 bg-light-surface hover:bg-danger-bg text-on-danger-bg font-label text-label-md transition-colors duration-state-change">
+              Cabut Domain
+            </button>
+          </div>
+        </aside>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const domains = {
+        'bimbelpelita.id': {
+          tenant: 'Bimbel Pelita Ilmu',
+          statusLabel: 'Pending DNS',
+          statusClass: 'bg-warning-bg text-on-warning-bg',
+          txt: 'arkela-site=7e4b...',
+          log: 'Percobaan #18 • CNAME belum mengarah • sisa batas 69 jam',
+          logClass: 'font-body text-body-sm text-on-warning-bg',
+          subdomain: 'pelita.arkela.id'
+        },
+        'www.akademijuara.id': {
+          tenant: 'Akademi Juara Indonesia',
+          statusLabel: 'Active',
+          statusClass: 'bg-success-bg text-on-success-bg',
+          txt: 'arkela-site=9a1f...',
+          log: 'DNS terverifikasi • Sertifikat SSL aktif s.d. 12 Okt 2027',
+          logClass: 'font-body text-body-sm text-on-success-bg',
+          subdomain: 'akademijuara.arkela.id'
+        },
+        'portal.lbbaksara.com': {
+          tenant: 'LBB Aksara Mandiri',
+          statusLabel: 'Issuing SSL',
+          statusClass: 'bg-info-bg text-on-info-bg',
+          txt: 'arkela-site=3d8c...',
+          log: 'DNS valid • Penerbitan sertifikat Let\'s Encrypt sedang berlangsung',
+          logClass: 'font-body text-body-sm text-on-info-bg',
+          subdomain: 'aksara.arkela.id'
+        },
+        'belajar.smartprivat.id': {
+          tenant: 'Smart Privat Nusantara',
+          statusLabel: 'Failed',
+          statusClass: 'bg-danger-bg text-on-danger-bg',
+          txt: 'arkela-site=5b2e...',
+          log: 'Batas 72 jam terlewati • Record CNAME tidak ditemukan',
+          logClass: 'font-body text-body-sm text-on-danger-bg',
+          subdomain: 'smartprivat.arkela.id'
+        },
+        'les.cendekiaprivat.id': {
+          tenant: 'Bimbel Cendekia Privat',
+          statusLabel: 'Active',
+          statusClass: 'bg-success-bg text-on-success-bg',
+          txt: 'arkela-site=4c90...',
+          log: 'DNS terverifikasi • Sertifikat SSL aktif s.d. 04 Nov 2027',
+          logClass: 'font-body text-body-sm text-on-success-bg',
+          subdomain: 'cendekia.arkela.id'
+        }
+      };
+
+      const rows = document.querySelectorAll('#domain-table-body tr');
+      const searchInput = document.getElementById('domain-search');
+      const statusPills = document.querySelectorAll('#domain-status-pills [data-status-filter]');
+      let activeStatus = 'all';
+
+      const inspDomain = document.getElementById('inspector-domain');
+      const inspTenant = document.getElementById('inspector-tenant');
+      const inspStatus = document.getElementById('inspector-status-badge');
+      const inspTxt = document.getElementById('inspector-txt');
+      const inspLog = document.getElementById('inspector-log');
+      const inspNote = document.getElementById('inspector-note');
+      const inspFeedback = document.getElementById('inspector-feedback');
+      const inspFeedbackText = document.getElementById('inspector-feedback-text');
+
+      function applyFilters() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        rows.forEach((row) => {
+          const st = row.getAttribute('data-status');
+          const txt = row.getAttribute('data-search') || '';
+          const matchStatus = activeStatus === 'all' || st === activeStatus;
+          const matchQuery = !query || txt.includes(query);
+          row.hidden = !(matchStatus && matchQuery);
+        });
+      }
+
+      statusPills.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeStatus = btn.getAttribute('data-status-filter');
+          statusPills.forEach((b) => {
+            const selected = b === btn;
+            b.className = selected
+              ? 'px-3 py-1.5 rounded-full bg-indigo-arkela text-on-indigo-arkela font-label text-label-md transition-colors duration-state-change'
+              : 'px-3 py-1.5 rounded-full bg-canvas-bg hover:bg-border-subtle text-text-secondary font-label text-label-md transition-colors duration-state-change';
+          });
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+
+      function selectDomain(domainName) {
+        const info = domains[domainName];
+        if (!info) return;
+        inspDomain.textContent = domainName;
+        inspTenant.textContent = info.tenant;
+        inspStatus.textContent = info.statusLabel;
+        inspStatus.className = 'inline-flex items-center px-2.5 py-1 rounded-full font-label text-label-sm whitespace-nowrap shrink-0 ' + info.statusClass;
+        inspTxt.textContent = info.txt;
+        inspLog.textContent = info.log;
+        inspLog.className = info.logClass;
+        inspNote.innerHTML = 'Subdomain bawaan <span class="font-mono text-label-sm">' + info.subdomain + '</span> tetap aktif dan dialihkan (301) setelah domain kustom aktif.';
+        inspFeedback.hidden = true;
+
+        rows.forEach((row) => {
+          const isCurrent = row.getAttribute('data-domain') === domainName;
+          row.classList.toggle('bg-primary-tint/50', isCurrent);
+          const btn = row.querySelector('[data-select-domain]');
+          if (btn) {
+            btn.className = isCurrent
+              ? 'px-2.5 py-1.5 rounded-md bg-indigo-arkela text-on-indigo-arkela font-label text-label-sm transition-colors duration-state-change'
+              : 'px-2.5 py-1.5 rounded-md border border-border-input bg-light-surface hover:bg-canvas-bg text-tinta font-label text-label-sm transition-colors duration-state-change';
+          }
+        });
+      }
+
+      document.querySelectorAll('[data-select-domain]').forEach((btn) => {
+        btn.addEventListener('click', () => selectDomain(btn.getAttribute('data-select-domain')));
+      });
+
+      document.getElementById('btn-reverify-dns').addEventListener('click', () => {
+        inspFeedbackText.textContent = 'Pemeriksaan DNS manual dijadwalkan untuk ' + inspDomain.textContent + '.';
+        inspFeedback.hidden = false;
+      });
+    })();
+  </script>
+
+
+<script src="bridge.js"></script>
+</body></html>

@@ -1,0 +1,1715 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dasbor Platform — Super Admin Arkela</title>
+  
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .arkela-nav-active {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+    .arkela-card-shadow {
+      box-shadow: 0 4px 16px rgba(21, 26, 58, 0.04);
+    }
+  </style>
+<style>*, ::before, ::after {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}
+
+::backdrop {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}/*
+! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com
+*//*
+1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
+2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
+*/
+
+*,
+::before,
+::after {
+  box-sizing: border-box; /* 1 */
+  border-width: 0; /* 2 */
+  border-style: solid; /* 2 */
+  border-color: #e5e7eb; /* 2 */
+}
+
+::before,
+::after {
+  --tw-content: '';
+}
+
+/*
+1. Use a consistent sensible line-height in all browsers.
+2. Prevent adjustments of font size after orientation changes in iOS.
+3. Use a more readable tab size.
+4. Use the user's configured `sans` font-family by default.
+5. Use the user's configured `sans` font-feature-settings by default.
+6. Use the user's configured `sans` font-variation-settings by default.
+7. Disable tap highlights on iOS
+*/
+
+html,
+:host {
+  line-height: 1.5; /* 1 */
+  -webkit-text-size-adjust: 100%; /* 2 */
+  -moz-tab-size: 4; /* 3 */
+  tab-size: 4; /* 3 */
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; /* 4 */
+  font-feature-settings: normal; /* 5 */
+  font-variation-settings: normal; /* 6 */
+  -webkit-tap-highlight-color: transparent; /* 7 */
+}
+
+/*
+1. Remove the margin in all browsers.
+2. Inherit line-height from `html` so users can set them as a class directly on the `html` element.
+*/
+
+body {
+  margin: 0; /* 1 */
+  line-height: inherit; /* 2 */
+}
+
+/*
+1. Add the correct height in Firefox.
+2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
+3. Ensure horizontal rules are visible by default.
+*/
+
+hr {
+  height: 0; /* 1 */
+  color: inherit; /* 2 */
+  border-top-width: 1px; /* 3 */
+}
+
+/*
+Add the correct text decoration in Chrome, Edge, and Safari.
+*/
+
+abbr:where([title]) {
+  text-decoration: underline dotted;
+}
+
+/*
+Remove the default font size and weight for headings.
+*/
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/*
+Reset links to optimize for opt-in styling instead of opt-out.
+*/
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/*
+Add the correct font weight in Edge and Safari.
+*/
+
+b,
+strong {
+  font-weight: bolder;
+}
+
+/*
+1. Use the user's configured `mono` font-family by default.
+2. Use the user's configured `mono` font-feature-settings by default.
+3. Use the user's configured `mono` font-variation-settings by default.
+4. Correct the odd `em` font sizing in all browsers.
+*/
+
+code,
+kbd,
+samp,
+pre {
+  font-family: "JetBrains Mono", monospace; /* 1 */
+  font-feature-settings: normal; /* 2 */
+  font-variation-settings: normal; /* 3 */
+  font-size: 1em; /* 4 */
+}
+
+/*
+Add the correct font size in all browsers.
+*/
+
+small {
+  font-size: 80%;
+}
+
+/*
+Prevent `sub` and `sup` elements from affecting the line height in all browsers.
+*/
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+sup {
+  top: -0.5em;
+}
+
+/*
+1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
+2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
+3. Remove gaps between table borders by default.
+*/
+
+table {
+  text-indent: 0; /* 1 */
+  border-color: inherit; /* 2 */
+  border-collapse: collapse; /* 3 */
+}
+
+/*
+1. Change the font styles in all browsers.
+2. Remove the margin in Firefox and Safari.
+3. Remove default padding in all browsers.
+*/
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: inherit; /* 1 */
+  font-feature-settings: inherit; /* 1 */
+  font-variation-settings: inherit; /* 1 */
+  font-size: 100%; /* 1 */
+  font-weight: inherit; /* 1 */
+  line-height: inherit; /* 1 */
+  letter-spacing: inherit; /* 1 */
+  color: inherit; /* 1 */
+  margin: 0; /* 2 */
+  padding: 0; /* 3 */
+}
+
+/*
+Remove the inheritance of text transform in Edge and Firefox.
+*/
+
+button,
+select {
+  text-transform: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Remove default button styles.
+*/
+
+button,
+input:where([type='button']),
+input:where([type='reset']),
+input:where([type='submit']) {
+  -webkit-appearance: button; /* 1 */
+  background-color: transparent; /* 2 */
+  background-image: none; /* 2 */
+}
+
+/*
+Use the modern Firefox focus style for all focusable elements.
+*/
+
+:-moz-focusring {
+  outline: auto;
+}
+
+/*
+Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
+*/
+
+:-moz-ui-invalid {
+  box-shadow: none;
+}
+
+/*
+Add the correct vertical alignment in Chrome and Firefox.
+*/
+
+progress {
+  vertical-align: baseline;
+}
+
+/*
+Correct the cursor style of increment and decrement buttons in Safari.
+*/
+
+::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/*
+1. Correct the odd appearance in Chrome and Safari.
+2. Correct the outline style in Safari.
+*/
+
+[type='search'] {
+  -webkit-appearance: textfield; /* 1 */
+  outline-offset: -2px; /* 2 */
+}
+
+/*
+Remove the inner padding in Chrome and Safari on macOS.
+*/
+
+::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Change font properties to `inherit` in Safari.
+*/
+
+::-webkit-file-upload-button {
+  -webkit-appearance: button; /* 1 */
+  font: inherit; /* 2 */
+}
+
+/*
+Add the correct display in Chrome and Safari.
+*/
+
+summary {
+  display: list-item;
+}
+
+/*
+Removes the default spacing and border for appropriate elements.
+*/
+
+blockquote,
+dl,
+dd,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+hr,
+figure,
+p,
+pre {
+  margin: 0;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+ol,
+ul,
+menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+Reset default styling for dialogs.
+*/
+dialog {
+  padding: 0;
+}
+
+/*
+Prevent resizing textareas horizontally by default.
+*/
+
+textarea {
+  resize: vertical;
+}
+
+/*
+1. Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+2. Set the default placeholder color to the user's configured gray 400 color.
+*/
+
+input::placeholder,
+textarea::placeholder {
+  opacity: 1; /* 1 */
+  color: #9ca3af; /* 2 */
+}
+
+/*
+Set the default cursor for buttons.
+*/
+
+button,
+[role="button"] {
+  cursor: pointer;
+}
+
+/*
+Make sure disabled buttons don't get the pointer cursor.
+*/
+:disabled {
+  cursor: default;
+}
+
+/*
+1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
+2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
+   This can trigger a poorly considered lint error in some tools but is included by design.
+*/
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block; /* 1 */
+  vertical-align: middle; /* 2 */
+}
+
+/*
+Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
+*/
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Make elements with the HTML hidden attribute stay hidden by default */
+[hidden]:where(:not([hidden="until-found"])) {
+  display: none;
+}
+
+input:where([type='text']),input:where(:not([type])),input:where([type='email']),input:where([type='url']),input:where([type='password']),input:where([type='number']),input:where([type='date']),input:where([type='datetime-local']),input:where([type='month']),input:where([type='search']),input:where([type='tel']),input:where([type='time']),input:where([type='week']),select:where([multiple]),textarea,select {
+  appearance: none;
+  background-color: #fff;
+  border-color: #6b7280;
+  border-width: 1px;
+  border-radius: 0px;
+  padding-top: 0.5rem;
+  padding-right: 0.75rem;
+  padding-bottom: 0.5rem;
+  padding-left: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  --tw-shadow: 0 0 #0000;
+}
+
+input:where([type='text']):focus, input:where(:not([type])):focus, input:where([type='email']):focus, input:where([type='url']):focus, input:where([type='password']):focus, input:where([type='number']):focus, input:where([type='date']):focus, input:where([type='datetime-local']):focus, input:where([type='month']):focus, input:where([type='search']):focus, input:where([type='tel']):focus, input:where([type='time']):focus, input:where([type='week']):focus, select:where([multiple]):focus, textarea:focus, select:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  --tw-ring-inset: var(--tw-empty,/*!*/ /*!*/);
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: #2563eb;
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  border-color: #2563eb;
+}
+
+input::placeholder,textarea::placeholder {
+  color: #6b7280;
+  opacity: 1;
+}
+
+::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+::-webkit-date-and-time-value {
+  min-height: 1.5em;
+  text-align: inherit;
+}
+
+::-webkit-datetime-edit {
+  display: inline-flex;
+}
+
+::-webkit-datetime-edit,::-webkit-datetime-edit-year-field,::-webkit-datetime-edit-month-field,::-webkit-datetime-edit-day-field,::-webkit-datetime-edit-hour-field,::-webkit-datetime-edit-minute-field,::-webkit-datetime-edit-second-field,::-webkit-datetime-edit-millisecond-field,::-webkit-datetime-edit-meridiem-field {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+  padding-right: 2.5rem;
+  print-color-adjust: exact;
+}
+
+select:where([multiple]),select:where([size]:not([size="1"])) {
+  background-image: initial;
+  background-position: initial;
+  background-repeat: unset;
+  background-size: initial;
+  padding-right: 0.75rem;
+  print-color-adjust: unset;
+}
+
+input:where([type='checkbox']),input:where([type='radio']) {
+  appearance: none;
+  padding: 0;
+  print-color-adjust: exact;
+  display: inline-block;
+  vertical-align: middle;
+  background-origin: border-box;
+  user-select: none;
+  flex-shrink: 0;
+  height: 1rem;
+  width: 1rem;
+  color: #2563eb;
+  background-color: #fff;
+  border-color: #6b7280;
+  border-width: 1px;
+  --tw-shadow: 0 0 #0000;
+}
+
+input:where([type='checkbox']) {
+  border-radius: 0px;
+}
+
+input:where([type='radio']) {
+  border-radius: 100%;
+}
+
+input:where([type='checkbox']):focus,input:where([type='radio']):focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  --tw-ring-inset: var(--tw-empty,/*!*/ /*!*/);
+  --tw-ring-offset-width: 2px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: #2563eb;
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+input:where([type='checkbox']):checked,input:where([type='radio']):checked {
+  border-color: transparent;
+  background-color: currentColor;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+input:where([type='checkbox']):checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+}
+
+@media (forced-colors: active)  {
+
+  input:where([type='checkbox']):checked {
+    appearance: auto;
+  }
+}
+
+input:where([type='radio']):checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
+}
+
+@media (forced-colors: active)  {
+
+  input:where([type='radio']):checked {
+    appearance: auto;
+  }
+}
+
+input:where([type='checkbox']):checked:hover,input:where([type='checkbox']):checked:focus,input:where([type='radio']):checked:hover,input:where([type='radio']):checked:focus {
+  border-color: transparent;
+  background-color: currentColor;
+}
+
+input:where([type='checkbox']):indeterminate {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3e%3cpath stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/%3e%3c/svg%3e");
+  border-color: transparent;
+  background-color: currentColor;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+@media (forced-colors: active)  {
+
+  input:where([type='checkbox']):indeterminate {
+    appearance: auto;
+  }
+}
+
+input:where([type='checkbox']):indeterminate:hover,input:where([type='checkbox']):indeterminate:focus {
+  border-color: transparent;
+  background-color: currentColor;
+}
+
+input:where([type='file']) {
+  background: unset;
+  border-color: inherit;
+  border-width: 0;
+  border-radius: 0;
+  padding: 0;
+  font-size: unset;
+  line-height: inherit;
+}
+
+input:where([type='file']):focus {
+  outline: 1px solid ButtonText;
+  outline: 1px auto -webkit-focus-ring-color;
+}.absolute {
+  position: absolute;
+}.relative {
+  position: relative;
+}.sticky {
+  position: sticky;
+}.inset-0 {
+  inset: 0px;
+}.right-2 {
+  right: 0.5rem;
+}.top-0 {
+  top: 0px;
+}.top-2 {
+  top: 0.5rem;
+}.z-30 {
+  z-index: 30;
+}.block {
+  display: block;
+}.flex {
+  display: flex;
+}.inline-flex {
+  display: inline-flex;
+}.grid {
+  display: grid;
+}.hidden {
+  display: none;
+}.h-10 {
+  height: 2.5rem;
+}.h-16 {
+  height: 4rem;
+}.h-2 {
+  height: 0.5rem;
+}.h-2\.5 {
+  height: 0.625rem;
+}.h-40 {
+  height: 10rem;
+}.h-5 {
+  height: 1.25rem;
+}.h-9 {
+  height: 2.25rem;
+}.h-auto {
+  height: auto;
+}.h-full {
+  height: 100%;
+}.min-h-10 {
+  min-height: 2.5rem;
+}.min-h-\[1024px\] {
+  min-height: 1024px;
+}.min-h-screen {
+  min-height: 100vh;
+}.w-10 {
+  width: 2.5rem;
+}.w-2 {
+  width: 0.5rem;
+}.w-2\.5 {
+  width: 0.625rem;
+}.w-40 {
+  width: 10rem;
+}.w-9 {
+  width: 2.25rem;
+}.w-\[260px\] {
+  width: 260px;
+}.w-full {
+  width: 100%;
+}.min-w-0 {
+  min-width: 0px;
+}.min-w-\[20px\] {
+  min-width: 20px;
+}.flex-1 {
+  flex: 1 1 0%;
+}.shrink-0 {
+  flex-shrink: 0;
+}.-rotate-90 {
+  --tw-rotate: -90deg;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}.grid-cols-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}.grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}.flex-col {
+  flex-direction: column;
+}.flex-wrap {
+  flex-wrap: wrap;
+}.items-center {
+  align-items: center;
+}.items-stretch {
+  align-items: stretch;
+}.justify-center {
+  justify-content: center;
+}.justify-between {
+  justify-content: space-between;
+}.gap-0\.5 {
+  gap: 0.125rem;
+}.gap-1 {
+  gap: 0.25rem;
+}.gap-1\.5 {
+  gap: 0.375rem;
+}.gap-2 {
+  gap: 0.5rem;
+}.gap-2\.5 {
+  gap: 0.625rem;
+}.gap-5 {
+  gap: 1.25rem;
+}.gap-gutter-lg {
+  gap: 16px;
+}.gap-gutter-md {
+  gap: 12px;
+}.gap-gutter-sm {
+  gap: 8px;
+}.gap-gutter-xs {
+  gap: 4px;
+}.gap-section-gap {
+  gap: 20px;
+}.self-start {
+  align-self: flex-start;
+}.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}.whitespace-nowrap {
+  white-space: nowrap;
+}.rounded-full {
+  border-radius: 9999px;
+}.rounded-lg {
+  border-radius: 12px;
+}.rounded-md {
+  border-radius: 8px;
+}.rounded-sm {
+  border-radius: 4px;
+}.border {
+  border-width: 1px;
+}.border-0 {
+  border-width: 0px;
+}.border-b {
+  border-bottom-width: 1px;
+}.border-l-4 {
+  border-left-width: 4px;
+}.border-r {
+  border-right-width: 1px;
+}.border-t {
+  border-top-width: 1px;
+}.border-border-input {
+  --tw-border-opacity: 1;
+  border-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
+}.border-border-subtle {
+  --tw-border-opacity: 1;
+  border-color: rgb(226 229 241 / var(--tw-border-opacity, 1));
+}.border-dark-outline {
+  --tw-border-opacity: 1;
+  border-color: rgb(52 63 141 / var(--tw-border-opacity, 1));
+}.border-jingga-piksel {
+  --tw-border-opacity: 1;
+  border-color: rgb(242 107 58 / var(--tw-border-opacity, 1));
+}.border-success\/20 {
+  border-color: rgb(22 150 140 / 0.2);
+}.border-transparent {
+  border-color: transparent;
+}.bg-canvas-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(244 245 250 / var(--tw-bg-opacity, 1));
+}.bg-danger {
+  --tw-bg-opacity: 1;
+  background-color: rgb(220 38 38 / var(--tw-bg-opacity, 1));
+}.bg-danger-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 236 236 / var(--tw-bg-opacity, 1));
+}.bg-indigo-arkela {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 42 120 / var(--tw-bg-opacity, 1));
+}.bg-info-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(238 240 252 / var(--tw-bg-opacity, 1));
+}.bg-jingga-piksel {
+  --tw-bg-opacity: 1;
+  background-color: rgb(242 107 58 / var(--tw-bg-opacity, 1));
+}.bg-light-surface {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}.bg-neutral-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+}.bg-success {
+  --tw-bg-opacity: 1;
+  background-color: rgb(22 150 140 / var(--tw-bg-opacity, 1));
+}.bg-success-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(232 246 245 / var(--tw-bg-opacity, 1));
+}.bg-surface-table-header {
+  --tw-bg-opacity: 1;
+  background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
+}.bg-tinta {
+  --tw-bg-opacity: 1;
+  background-color: rgb(21 26 58 / var(--tw-bg-opacity, 1));
+}.bg-transparent {
+  background-color: transparent;
+}.bg-warning {
+  --tw-bg-opacity: 1;
+  background-color: rgb(214 160 40 / var(--tw-bg-opacity, 1));
+}.bg-warning-bg {
+  --tw-bg-opacity: 1;
+  background-color: rgb(252 246 230 / var(--tw-bg-opacity, 1));
+}.p-0 {
+  padding: 0px;
+}.p-2\.5 {
+  padding: 0.625rem;
+}.p-3 {
+  padding: 0.75rem;
+}.p-4 {
+  padding: 1rem;
+}.p-card-pad {
+  padding: 20px;
+}.p-page-pad {
+  padding: 24px;
+}.px-1\.5 {
+  padding-left: 0.375rem;
+  padding-right: 0.375rem;
+}.px-2 {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}.px-2\.5 {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}.px-3 {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}.px-4 {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}.px-5 {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}.px-page-pad {
+  padding-left: 24px;
+  padding-right: 24px;
+}.py-0\.5 {
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem;
+}.py-1 {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}.py-1\.5 {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}.py-2 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}.py-2\.5 {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}.py-4 {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}.py-5 {
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}.pb-1 {
+  padding-bottom: 0.25rem;
+}.pr-5 {
+  padding-right: 1.25rem;
+}.pt-2 {
+  padding-top: 0.5rem;
+}.font-body {
+  font-family: "Inter", sans-serif;
+}.font-headline {
+  font-family: "Poppins", sans-serif;
+}.font-label {
+  font-family: "Inter", sans-serif;
+}.font-mono {
+  font-family: "JetBrains Mono", monospace;
+}.text-\[16px\] {
+  font-size: 16px;
+}.text-\[18px\] {
+  font-size: 18px;
+}.text-\[20px\] {
+  font-size: 20px;
+}.text-body-sm {
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}.text-headline-lg {
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.25px;
+  font-weight: 700;
+}.text-headline-md {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.1px;
+  font-weight: 600;
+}.text-label-lg {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}.text-label-md {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  font-weight: 500;
+}.text-label-sm {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.3px;
+  font-weight: 500;
+}.text-mono-code {
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+}.text-mono-eyebrow {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.8px;
+  font-weight: 500;
+}.text-title-md {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}.uppercase {
+  text-transform: uppercase;
+}.tabular-nums {
+  --tw-numeric-spacing: tabular-nums;
+  font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction);
+}.tracking-tight {
+  letter-spacing: -0.025em;
+}.text-dark-on-surface-variant {
+  --tw-text-opacity: 1;
+  color: rgb(189 198 229 / var(--tw-text-opacity, 1));
+}.text-indigo-arkela {
+  --tw-text-opacity: 1;
+  color: rgb(30 42 120 / var(--tw-text-opacity, 1));
+}.text-info {
+  --tw-text-opacity: 1;
+  color: rgb(91 111 214 / var(--tw-text-opacity, 1));
+}.text-jingga-piksel {
+  --tw-text-opacity: 1;
+  color: rgb(242 107 58 / var(--tw-text-opacity, 1));
+}.text-light-on-surface {
+  --tw-text-opacity: 1;
+  color: rgb(21 26 58 / var(--tw-text-opacity, 1));
+}.text-on-danger-bg {
+  --tw-text-opacity: 1;
+  color: rgb(185 28 28 / var(--tw-text-opacity, 1));
+}.text-on-indigo-arkela {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.text-on-info-bg {
+  --tw-text-opacity: 1;
+  color: rgb(52 63 141 / var(--tw-text-opacity, 1));
+}.text-on-jingga-piksel {
+  --tw-text-opacity: 1;
+  color: rgb(21 26 58 / var(--tw-text-opacity, 1));
+}.text-on-neutral-bg {
+  --tw-text-opacity: 1;
+  color: rgb(51 65 85 / var(--tw-text-opacity, 1));
+}.text-on-success-bg {
+  --tw-text-opacity: 1;
+  color: rgb(15 107 99 / var(--tw-text-opacity, 1));
+}.text-on-tinta {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.text-on-warning-bg {
+  --tw-text-opacity: 1;
+  color: rgb(138 98 11 / var(--tw-text-opacity, 1));
+}.text-success {
+  --tw-text-opacity: 1;
+  color: rgb(22 150 140 / var(--tw-text-opacity, 1));
+}.text-text-secondary {
+  --tw-text-opacity: 1;
+  color: rgb(82 91 118 / var(--tw-text-opacity, 1));
+}.text-text-subtle {
+  --tw-text-opacity: 1;
+  color: rgb(133 141 166 / var(--tw-text-opacity, 1));
+}.text-tinta {
+  --tw-text-opacity: 1;
+  color: rgb(21 26 58 / var(--tw-text-opacity, 1));
+}.text-warning {
+  --tw-text-opacity: 1;
+  color: rgb(214 160 40 / var(--tw-text-opacity, 1));
+}.antialiased {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}.transition-colors {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}.duration-state-change {
+  transition-duration: 150ms;
+}.hover\:bg-canvas-bg:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(244 245 250 / var(--tw-bg-opacity, 1));
+}.hover\:bg-dark-surface-variant\/40:hover {
+  background-color: rgb(30 42 120 / 0.4);
+}.hover\:bg-dark-surface-variant\/50:hover {
+  background-color: rgb(30 42 120 / 0.5);
+}.hover\:bg-primary-hover:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(27 39 117 / var(--tw-bg-opacity, 1));
+}.hover\:bg-primary-tint:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(238 240 252 / var(--tw-bg-opacity, 1));
+}.hover\:text-on-tinta:hover {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.focus\:ring-0:focus {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}@media (min-width: 640px) {
+
+  .sm\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sm\:grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}@media (min-width: 1024px) {
+
+  .lg\:col-span-4 {
+    grid-column: span 4 / span 4;
+  }
+
+  .lg\:col-span-6 {
+    grid-column: span 6 / span 6;
+  }
+
+  .lg\:col-span-8 {
+    grid-column: span 8 / span 8;
+  }
+
+  .lg\:grid-cols-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .lg\:grid-cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}</style>
+</head>
+<body class="bg-canvas-bg text-light-on-surface font-body antialiased min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- FIXED PLATFORM SIDEBAR (260px, #151A3A Tinta) -->
+  <aside class="w-[260px] shrink-0 bg-tinta text-on-tinta min-h-[1024px] flex flex-col justify-between border-r border-dark-outline" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col">
+      <!-- Brand Header: White Arkela Logo + PLATFORM CONSOLE Badge -->
+      <div class="px-5 py-5 border-b border-dark-outline flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <!-- White Geometric Node-A Logo + Orange Pixels + White Wordmark -->
+          <div class="flex items-center gap-2.5">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M16 5L7 26M16 5L25 26M10.5 18.5H21.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="16" cy="5" r="2.5" fill="#FFFFFF"></circle>
+              <circle cx="7" cy="26" r="2.5" fill="#FFFFFF"></circle>
+              <circle cx="25" cy="26" r="2.5" fill="#FFFFFF"></circle>
+              <rect x="22" y="4" width="4" height="4" fill="#F26B3A"></rect>
+              <rect x="27" y="9" width="3.5" height="3.5" fill="#F26B3A"></rect>
+            </svg>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-tinta tracking-tight">arkela</span>
+          </div>
+        </div>
+        <span data-design-text-token="mono-eyebrow" class="inline-flex items-center self-start px-2 py-0.5 rounded-sm bg-jingga-piksel text-on-jingga-piksel font-mono text-mono-eyebrow uppercase">
+          PLATFORM CONSOLE
+        </span>
+      </div>
+
+      <!-- Navigation Groups -->
+      <nav aria-label="Menu Konsol Platform" class="py-4 flex flex-col gap-5">
+        <!-- UTAMA -->
+        <div class="flex flex-col gap-1">
+          <span data-design-text-token="mono-eyebrow" class="px-5 pb-1 font-mono text-mono-eyebrow text-dark-on-surface-variant uppercase">UTAMA</span>
+          <a href="#dasbor" aria-current="page" class="arkela-nav-active border-l-4 border-jingga-piksel px-4 py-2.5 flex items-center gap-gutter-md text-on-tinta">
+            <span class="material-symbols-outlined text-[18px] text-jingga-piksel" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dasbor Platform</span>
+          </a>
+        </div>
+
+        <!-- TENANT & LANGGANAN -->
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="mono-eyebrow" class="px-5 pb-1 font-mono text-mono-eyebrow text-dark-on-surface-variant uppercase">TENANT &amp; LANGGANAN</span>
+          <a href="#manajemen-tenant" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">domain</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Manajemen Tenant</span>
+          </a>
+          <a href="#paket-kuota" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Paket &amp; Kuota</span>
+          </a>
+          <a href="#tagihan-langganan" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Tagihan Langganan</span>
+          </a>
+          <a href="#feature-flags" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Feature Flags</span>
+          </a>
+          <a href="#domain-ssl" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">language</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Domain &amp; SSL</span>
+          </a>
+        </div>
+
+        <!-- KOMUNIKASI & DATA -->
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="mono-eyebrow" class="px-5 pb-1 font-mono text-mono-eyebrow text-dark-on-surface-variant uppercase">KOMUNIKASI &amp; DATA</span>
+          <a href="#kanal-wa" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Kanal WhatsApp</span>
+          </a>
+          <a href="#master-global" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">database</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Master Data Global</span>
+          </a>
+          <a href="#pengumuman" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">campaign</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Pengumuman &amp; Changelog</span>
+          </a>
+        </div>
+
+        <!-- OPERASIONAL & KEAMANAN -->
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="mono-eyebrow" class="px-5 pb-1 font-mono text-mono-eyebrow text-dark-on-surface-variant uppercase">OPERASIONAL &amp; KEAMANAN</span>
+          <a href="#tiket-dukungan" class="border-l-4 border-transparent px-4 py-2 flex items-center justify-between gap-gutter-sm text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">support_agent</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Tiket Dukungan</span>
+            </span>
+            <span data-design-text-token="label-sm" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-jingga-piksel text-on-jingga-piksel font-label text-label-sm tabular-nums">4</span>
+          </a>
+          <a href="#audit-log" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Pemantauan &amp; Audit Log</span>
+          </a>
+          <a href="#backup-ekspor" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cloud_download</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Backup &amp; Ekspor Data</span>
+          </a>
+          <a href="#tim-arkela" class="border-l-4 border-transparent px-4 py-2 flex items-center gap-gutter-md text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Tim Internal Arkela</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar: Super Admin User & Logout -->
+    <div class="p-4 border-t border-dark-outline flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-full bg-indigo-arkela text-on-indigo-arkela flex items-center justify-center font-label text-label-md shrink-0">
+          SA
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-tinta">Dimas</span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">Super Admin</span>
+        </div>
+      </div>
+      <a href="../super-admin-security/SuperAdminSecurityAndErrors.html" title="Keluar" aria-label="Keluar dari Konsol Platform" class="w-9 h-9 rounded-md flex items-center justify-center text-dark-on-surface-variant hover:text-on-tinta hover:bg-dark-surface-variant/50 transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- RIGHT CONTENT AREA -->
+  <div class="flex-1 min-w-0 flex flex-col">
+
+    <!-- STICKY TOPBAR (64px White) -->
+    <header class="sticky top-0 z-30 h-16 bg-light-surface border-b border-border-subtle px-page-pad flex items-center justify-between gap-gutter-lg">
+      <!-- Breadcrumb -->
+      <div class="flex items-center gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Platform</span>
+        <span class="material-symbols-outlined text-[16px] text-text-subtle" aria-hidden="true">chevron_right</span>
+        <h1 data-design-text-token="title-md" class="font-headline text-title-md text-tinta">Dasbor Platform</h1>
+      </div>
+
+      <!-- Right Controls: Period Filter, Health Pill, Notif Bell, Avatar -->
+      <div class="flex items-center gap-gutter-md">
+        <!-- Period Filter -->
+        <div class="inline-flex items-center gap-1.5 min-h-10 px-3 py-1.5 rounded-md bg-canvas-bg border border-border-input text-tinta">
+          <span class="material-symbols-outlined text-[16px] text-text-secondary" aria-hidden="true">calendar_today</span>
+          <select aria-label="Filter periode dasbor" class="bg-transparent border-0 p-0 pr-5 font-label text-label-md text-tinta focus:ring-0">
+            <option selected>Bulan Ini</option>
+            <option>30 Hari Terakhir</option>
+            <option>Kuartal Ini</option>
+          </select>
+        </div>
+
+        <!-- Health Status Pill -->
+        <div class="inline-flex items-center gap-2 min-h-10 px-3 py-1.5 rounded-full bg-success-bg text-on-success-bg border border-success/20">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Semua 9 Service Sehat</span>
+        </div>
+
+        <!-- Notification Bell -->
+        <button type="button" aria-label="Notifikasi platform" class="relative w-10 h-10 rounded-md border border-border-subtle bg-light-surface hover:bg-canvas-bg flex items-center justify-center text-text-secondary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-jingga-piksel" aria-hidden="true"></span>
+        </button>
+
+        <!-- Avatar -->
+        <div class="w-9 h-9 rounded-full bg-indigo-arkela text-on-indigo-arkela flex items-center justify-center font-label text-label-md">
+          SA
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT (#F4F5FA) -->
+    <main class="flex-1 p-page-pad flex flex-col gap-section-gap">
+
+      <!-- ROW 1: 5 KPI CARDS -->
+      <section aria-label="Ringkasan metrik platform" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-lg items-stretch">
+        <!-- KPI 1: Total Tenant Aktif -->
+        <div class="bg-light-surface border border-border-subtle rounded-lg p-card-pad arkela-card-shadow flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary truncate">Total Tenant Aktif</span>
+            <span class="material-symbols-outlined text-[18px] text-indigo-arkela shrink-0" aria-hidden="true">domain</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-tinta tabular-nums whitespace-nowrap">51 Bimbel</span>
+            <span data-design-text-token="label-sm" class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-on-success-bg font-label text-label-sm tabular-nums shrink-0">+12%</span>
+          </div>
+        </div>
+
+        <!-- KPI 2: Trial Aktif -->
+        <div class="bg-light-surface border border-border-subtle rounded-lg p-card-pad arkela-card-shadow flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary truncate">Trial Aktif</span>
+            <span class="material-symbols-outlined text-[18px] text-info shrink-0" aria-hidden="true">hourglass_top</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-tinta tabular-nums">8</span>
+            <span data-design-text-token="label-sm" class="inline-flex items-center px-2 py-0.5 rounded-full bg-info-bg text-on-info-bg font-label text-label-sm shrink-0">14 hari</span>
+          </div>
+        </div>
+
+        <!-- KPI 3: MRR -->
+        <div class="bg-light-surface border border-border-subtle rounded-lg p-card-pad arkela-card-shadow flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary truncate">MRR</span>
+            <span class="material-symbols-outlined text-[18px] text-success shrink-0" aria-hidden="true">payments</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-tinta tabular-nums whitespace-nowrap">Rp16.700.000</span>
+          </div>
+        </div>
+
+        <!-- KPI 4: Tenant Menunggak -->
+        <div class="bg-light-surface border border-border-subtle rounded-lg p-card-pad arkela-card-shadow flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary truncate">Tenant Menunggak</span>
+            <span class="material-symbols-outlined text-[18px] text-warning shrink-0" aria-hidden="true">warning</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-warning-bg tabular-nums">2</span>
+            <span data-design-text-token="label-sm" class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-bg text-on-warning-bg font-label text-label-sm shrink-0">past_due</span>
+          </div>
+        </div>
+
+        <!-- KPI 5: Total Sesi Hari Ini -->
+        <div class="bg-light-surface border border-border-subtle rounded-lg p-card-pad arkela-card-shadow flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary truncate">Total Sesi Hari Ini</span>
+            <span class="material-symbols-outlined text-[18px] text-jingga-piksel shrink-0" aria-hidden="true">event_available</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-tinta tabular-nums">1.840</span>
+            <span data-design-text-token="label-sm" class="inline-flex items-center px-2 py-0.5 rounded-full bg-neutral-bg text-on-neutral-bg font-label text-label-sm shrink-0">Live</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROW 2: 8/4 SPLIT — PERTUMBUHAN MRR & TENANT + KOMPOSISI PAKET -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-section-gap items-stretch">
+        <!-- Left 8 cols: Area/Bar Chart -->
+        <div class="lg:col-span-8 bg-light-surface border border-border-subtle rounded-lg p-card-pad arkela-card-shadow flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-tinta">Pertumbuhan MRR &amp; Tenant (12 Bulan)</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Jan–Des 2026 • Pendapatan berulang bulanan &amp; akumulasi tenant aktif</span>
+            </div>
+            <div class="flex items-center gap-gutter-lg">
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-text-secondary">
+                <span class="w-2.5 h-2.5 rounded-sm bg-indigo-arkela" aria-hidden="true"></span>
+                <span>MRR (Rp Juta)</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-text-secondary">
+                <span class="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span>Tenant Aktif</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Clean Inline SVG Bar + Line Chart -->
+          <div class="w-full">
+            <svg viewBox="0 0 720 220" class="w-full h-auto" role="img" aria-label="Grafik pertumbuhan MRR dan Tenant 12 bulan terakhir">
+              <!-- Horizontal Gridlines -->
+              <line x1="48" y1="24" x2="700" y2="24" stroke="#E2E5F1" stroke-dasharray="4 4"></line>
+              <line x1="48" y1="68" x2="700" y2="68" stroke="#E2E5F1" stroke-dasharray="4 4"></line>
+              <line x1="48" y1="112" x2="700" y2="112" stroke="#E2E5F1" stroke-dasharray="4 4"></line>
+              <line x1="48" y1="156" x2="700" y2="156" stroke="#E2E5F1" stroke-dasharray="4 4"></line>
+              <line x1="48" y1="192" x2="700" y2="192" stroke="#CBD5E1"></line>
+
+              <!-- Y-Axis Labels (MRR) -->
+              <text x="40" y="28" text-anchor="end" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="11">18 jt</text>
+              <text x="40" y="72" text-anchor="end" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="11">14 jt</text>
+              <text x="40" y="116" text-anchor="end" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="11">10 jt</text>
+              <text x="40" y="160" text-anchor="end" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="11">5 jt</text>
+              <text x="40" y="196" text-anchor="end" fill="#64748B" font-family="JetBrains Mono, monospace" font-size="11">0</text>
+
+              <!-- 12 Monthly Indigo Bars (MRR) -->
+              <rect x="64" y="128" width="26" height="64" rx="4" fill="#1E2A78" opacity="0.82"></rect>
+              <rect x="118" y="122" width="26" height="70" rx="4" fill="#1E2A78" opacity="0.84"></rect>
+              <rect x="172" y="114" width="26" height="78" rx="4" fill="#1E2A78" opacity="0.86"></rect>
+              <rect x="226" y="106" width="26" height="86" rx="4" fill="#1E2A78" opacity="0.88"></rect>
+              <rect x="280" y="96" width="26" height="96" rx="4" fill="#1E2A78" opacity="0.90"></rect>
+              <rect x="334" y="88" width="26" height="104" rx="4" fill="#1E2A78" opacity="0.92"></rect>
+              <rect x="388" y="80" width="26" height="112" rx="4" fill="#1E2A78" opacity="0.94"></rect>
+              <rect x="442" y="72" width="26" height="120" rx="4" fill="#1E2A78" opacity="0.95"></rect>
+              <rect x="496" y="64" width="26" height="128" rx="4" fill="#1E2A78" opacity="0.96"></rect>
+              <rect x="550" y="54" width="26" height="138" rx="4" fill="#1E2A78" opacity="0.98"></rect>
+              <rect x="604" y="45" width="26" height="147" rx="4" fill="#1E2A78"></rect>
+              <rect x="658" y="34" width="26" height="158" rx="4" fill="#1E2A78"></rect>
+
+              <!-- Toska Area + Line Overlay (Tenant Growth 24 -> 51) -->
+              <path d="M77 148 L131 142 L185 134 L239 124 L293 116 L347 104 L401 95 L455 86 L509 76 L563 64 L617 54 L671 42 L671 192 L77 192 Z" fill="#16968C" opacity="0.12"></path>
+              <path d="M77 148 L131 142 L185 134 L239 124 L293 116 L347 104 L401 95 L455 86 L509 76 L563 64 L617 54 L671 42" fill="none" stroke="#16968C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="77" cy="148" r="3.5" fill="#16968C"></circle>
+              <circle cx="185" cy="134" r="3.5" fill="#16968C"></circle>
+              <circle cx="293" cy="116" r="3.5" fill="#16968C"></circle>
+              <circle cx="401" cy="95" r="3.5" fill="#16968C"></circle>
+              <circle cx="509" cy="76" r="3.5" fill="#16968C"></circle>
+              <circle cx="617" cy="54" r="3.5" fill="#16968C"></circle>
+              <circle cx="671" cy="42" r="4.5" fill="#16968C" stroke="#FFFFFF" stroke-width="2"></circle>
+
+              <!-- X-Axis Months -->
+              <text x="77" y="210" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="11">Jan</text>
+              <text x="131" y="210" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="11">Feb</text>
+              <text x="185" y="210" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="11">Mar</text>
+              <text x="239" y="210" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="11">Apr</text>
+              <text x="293" y="210" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="11">Mei</text>
+              <text x="347" y="210" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="11">Jun</text>
+              <text x="401" y="210" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="11">Jul</text>
+              <text x="455" y="210" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="11">Agu</text>
+              <text x="509" y="210" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="11">Sep</text>
+              <text x="563" y="210" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="11">Okt</text>
+              <text x="617" y="210" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="11">Nov</text>
+              <text x="671" y="210" text-anchor="middle" fill="#151A3A" font-family="Inter, sans-serif" font-weight="600" font-size="11">Des</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right 4 cols: Donut Chart Komposisi Paket -->
+        <div class="lg:col-span-4 bg-light-surface border border-border-subtle rounded-lg p-card-pad arkela-card-shadow flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-tinta">Komposisi Paket</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Distribusi 51 tenant aktif per paket</span>
+          </div>
+
+          <!-- Donut SVG -->
+          <div class="flex items-center justify-center py-1">
+            <div class="relative w-40 h-40 flex items-center justify-center">
+              <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" role="img" aria-label="Donut komposisi paket Starter 40%, Reguler 45%, Bisnis 15%">
+                <!-- Circumference = 2 * pi * 44 ≈ 276.46 -->
+                <circle cx="60" cy="60" r="44" fill="none" stroke="#E2E5F1" stroke-width="16"></circle>
+                <!-- Reguler 45% -> 124.41 -->
+                <circle cx="60" cy="60" r="44" fill="none" stroke="#1E2A78" stroke-width="16" stroke-dasharray="124.41 276.46" stroke-dashoffset="0"></circle>
+                <!-- Starter 40% -> 110.58 -->
+                <circle cx="60" cy="60" r="44" fill="none" stroke="#16968C" stroke-width="16" stroke-dasharray="110.58 276.46" stroke-dashoffset="-124.41"></circle>
+                <!-- Bisnis 15% -> 41.47 -->
+                <circle cx="60" cy="60" r="44" fill="none" stroke="#F26B3A" stroke-width="16" stroke-dasharray="41.47 276.46" stroke-dashoffset="-234.99"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-tinta tabular-nums">51</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Tenant</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="flex flex-col gap-gutter-sm pt-2 border-t border-border-subtle">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-sm bg-indigo-arkela" aria-hidden="true"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-tinta">Reguler (Rp299rb/bln)</span>
+              </div>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-tinta tabular-nums">45% (23)</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-sm bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-tinta">Starter (Rp149rb/bln)</span>
+              </div>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-tinta tabular-nums">40% (20)</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-sm bg-jingga-piksel" aria-hidden="true"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-tinta">Bisnis (Rp599rb/bln)</span>
+              </div>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-tinta tabular-nums">15% (8)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROW 3: 6/6 SPLIT — MICROSERVICE HEALTH MATRIX + AKSI MENDESAK -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-section-gap items-stretch">
+
+        <!-- Left 6 cols: Microservice Health Matrix -->
+        <div class="lg:col-span-6 bg-light-surface border border-border-subtle rounded-lg p-card-pad arkela-card-shadow flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-tinta">Microservice Health Matrix</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">9 layanan inti &amp; infrastruktur data real-time</span>
+            </div>
+            <span data-design-text-token="mono-code" class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-bg text-on-success-bg font-mono text-mono-code tabular-nums">
+              p95 &lt; 400ms
+            </span>
+          </div>
+
+          <!-- 9 Services Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+            <div class="p-2.5 rounded-md bg-canvas-bg border border-border-subtle flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-tinta">Identity</span>
+              </div>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-text-secondary tabular-nums shrink-0">:3001</span>
+            </div>
+            <div class="p-2.5 rounded-md bg-canvas-bg border border-border-subtle flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-tinta">Tenant</span>
+              </div>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-text-secondary tabular-nums shrink-0">:3002</span>
+            </div>
+            <div class="p-2.5 rounded-md bg-canvas-bg border border-border-subtle flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-tinta">Master</span>
+              </div>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-text-secondary tabular-nums shrink-0">:3003</span>
+            </div>
+            <div class="p-2.5 rounded-md bg-canvas-bg border border-border-subtle flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-tinta">Akademik</span>
+              </div>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-text-secondary tabular-nums shrink-0">:3004</span>
+            </div>
+            <div class="p-2.5 rounded-md bg-canvas-bg border border-border-subtle flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-tinta">Sesi GPS</span>
+              </div>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-text-secondary tabular-nums shrink-0">:3005</span>
+            </div>
+            <div class="p-2.5 rounded-md bg-canvas-bg border border-border-subtle flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-tinta">Billing</span>
+              </div>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-text-secondary tabular-nums shrink-0">:3006</span>
+            </div>
+            <div class="p-2.5 rounded-md bg-canvas-bg border border-border-subtle flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-tinta">Payroll</span>
+              </div>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-text-secondary tabular-nums shrink-0">:3007</span>
+            </div>
+            <div class="p-2.5 rounded-md bg-canvas-bg border border-border-subtle flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-tinta">Laporan</span>
+              </div>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-text-secondary tabular-nums shrink-0">:3008</span>
+            </div>
+            <div class="p-2.5 rounded-md bg-canvas-bg border border-border-subtle flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-tinta">WA/Audit</span>
+              </div>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-text-secondary tabular-nums shrink-0">:3009</span>
+            </div>
+          </div>
+
+          <!-- Infrastructure Row: Redis, PostgreSQL, RabbitMQ, MinIO -->
+          <div class="grid grid-cols-2 gap-gutter-sm pt-2 border-t border-border-subtle">
+            <div class="px-3 py-2 rounded-md bg-surface-table-header border border-border-subtle flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-tinta">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span>Redis Cache</span>
+              </span>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-on-success-bg tabular-nums">14ms</span>
+            </div>
+            <div class="px-3 py-2 rounded-md bg-surface-table-header border border-border-subtle flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-tinta">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span>PostgreSQL</span>
+              </span>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-on-success-bg tabular-nums">38ms</span>
+            </div>
+            <div class="px-3 py-2 rounded-md bg-surface-table-header border border-border-subtle flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-tinta">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span>RabbitMQ</span>
+              </span>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-on-success-bg tabular-nums">22ms</span>
+            </div>
+            <div class="px-3 py-2 rounded-md bg-surface-table-header border border-border-subtle flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-tinta">
+                <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span>MinIO Storage</span>
+              </span>
+              <span data-design-text-token="mono-code" class="font-mono text-mono-code text-on-success-bg tabular-nums">46ms</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 6 cols: Aksi Mendesak -->
+        <div class="lg:col-span-6 bg-light-surface border border-border-subtle rounded-lg p-card-pad arkela-card-shadow flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-tinta">Aksi Mendesak</h2>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">4 item membutuhkan perhatian tim platform hari ini</span>
+            </div>
+            <span data-design-text-token="label-sm" class="inline-flex items-center px-2.5 py-1 rounded-full bg-danger-bg text-on-danger-bg font-label text-label-sm tabular-nums whitespace-nowrap shrink-0">4 Prioritas</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <!-- Item 1: Tenant past_due 1 -->
+            <div class="p-3 rounded-md bg-canvas-bg border border-border-subtle flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="w-2 h-2 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+                <div class="flex flex-col min-w-0">
+                  <div class="flex flex-wrap items-center gap-gutter-xs">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-tinta">Bimbel Aksara Muda</span>
+                    <span data-design-text-token="mono-code" class="px-1.5 py-0.5 rounded-sm bg-warning-bg text-on-warning-bg font-mono text-mono-code">past_due</span>
+                  </div>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Tagihan Rp299.000 tertunggak 5 hari • Mendekati suspensi otomatis</span>
+                </div>
+              </div>
+              <button type="button" class="min-h-10 px-3 py-1.5 rounded-md bg-light-surface border border-border-input hover:bg-primary-tint text-indigo-arkela font-label text-label-sm transition-colors duration-state-change shrink-0">
+                Tinjau
+              </button>
+            </div>
+
+            <!-- Item 2: Tenant past_due 2 -->
+            <div class="p-3 rounded-md bg-canvas-bg border border-border-subtle flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="w-2 h-2 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+                <div class="flex flex-col min-w-0">
+                  <div class="flex flex-wrap items-center gap-gutter-xs">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-tinta">LBB Pelita Ilmu</span>
+                    <span data-design-text-token="mono-code" class="px-1.5 py-0.5 rounded-sm bg-warning-bg text-on-warning-bg font-mono text-mono-code">past_due</span>
+                  </div>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Tagihan Rp149.000 tertunggak 6 hari • Grace period berakhir besok</span>
+                </div>
+              </div>
+              <button type="button" class="min-h-10 px-3 py-1.5 rounded-md bg-light-surface border border-border-input hover:bg-primary-tint text-indigo-arkela font-label text-label-sm transition-colors duration-state-change shrink-0">
+                Tinjau
+              </button>
+            </div>
+
+            <!-- Item 3: WA Template Rejected -->
+            <div class="p-3 rounded-md bg-canvas-bg border border-border-subtle flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="w-2 h-2 rounded-full bg-danger shrink-0" aria-hidden="true"></span>
+                <div class="flex flex-col min-w-0">
+                  <div class="flex flex-wrap items-center gap-gutter-xs">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-tinta">Template WA Ditolak Meta</span>
+                    <span data-design-text-token="mono-code" class="px-1.5 py-0.5 rounded-sm bg-danger-bg text-on-danger-bg font-mono text-mono-code">WA_REJECTED</span>
+                  </div>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">pengingat_tagihan_v2 perlu penyesuaian kategori Utility</span>
+                </div>
+              </div>
+              <button type="button" class="min-h-10 px-3 py-1.5 rounded-md bg-light-surface border border-border-input hover:bg-primary-tint text-indigo-arkela font-label text-label-sm transition-colors duration-state-change shrink-0">
+                Perbaiki
+              </button>
+            </div>
+
+            <!-- Item 4: Ticket SLA < 1h -->
+            <div class="p-3 rounded-md bg-canvas-bg border border-border-subtle flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="w-2 h-2 rounded-full bg-danger shrink-0" aria-hidden="true"></span>
+                <div class="flex flex-col min-w-0">
+                  <div class="flex flex-wrap items-center gap-gutter-xs">
+                    <span data-design-text-token="mono-code" class="font-mono text-mono-code text-tinta">#TK-0842</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-tinta">Kendala SSL Domain Kustom</span>
+                    <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-sm bg-danger-bg text-on-danger-bg font-label text-label-sm tabular-nums">SLA &lt; 1j</span>
+                  </div>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Bimbel Cendekia Privat • Sisa waktu respons 42 menit</span>
+                </div>
+              </div>
+              <button type="button" class="min-h-10 px-3 py-1.5 rounded-md bg-indigo-arkela text-on-indigo-arkela hover:bg-primary-hover font-label text-label-sm transition-colors duration-state-change shrink-0">
+                Tangani
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+
+
+<script src="bridge.js"></script>
+</body></html>

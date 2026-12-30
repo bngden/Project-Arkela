@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import Layout from '../components/Layout.jsx';
 import { useList } from '../lib/useList.jsx';
-import { DemoBar, hasRole, toast } from '../lib/ui.jsx';
+import { hasRole, toast } from '../lib/ui.jsx';
 
 const MODE = { home_visit: 'Home Visit', branch: 'Tatap Muka', online: 'Online' };
 const SESSION_STATUS = {
@@ -110,7 +110,6 @@ export default function Dashboard() {
         </>
       }
     >
-      <DemoBar live />
       <section className="stats" aria-label="Ringkasan KPI">
         <Stat title="Prospek Baru" icon="person_add" tone="info" value={count(leads, byStatus(leads, 'new'))} note="Lihat CRM" to="/prospek" />
         <Stat title="Kontrak Terbuka" icon="pending_actions" tone="warning" value={count(contracts, pending)} note="Belum punya tentor / tentatif" />

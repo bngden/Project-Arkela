@@ -8,20 +8,22 @@ npm run dev      # http://localhost:5173, permintaan API diteruskan ke gateway :
 npm run build
 ```
 
-Buka `/layar` untuk daftar semua layar (Owner, Admin/Manajer, Super Admin, publik, Tentor, Keluarga, Siswa).
+Buka `/layar` untuk daftar semua layar.
 
-## Data asli dan data contoh
+## Tampilan desain dan data asli
 
-Setiap layar menunjukkan sumber datanya. Label "Data contoh dari desain" berarti isinya disalin dari desain Stitch,
-bukan dari server.
+- **Desain (bawaan):** halaman di `public/desain/` adalah ekspor Stitch apa adanya (CSS dan interaksinya ikut),
+  ditampilkan dalam `<iframe>`. **Isinya data contoh, bukan data server.** `public/desain/bridge.js` menghubungkan
+  klik menu ke rute aplikasi; tombol yang belum punya aksi menampilkan "belum tersambung".
+- **Data asli:** tombol "Lihat data asli" muncul untuk akun yang sesuai pada layar yang punya sumber data
+  (`src/screens/live.jsx`); tampilannya tabel/daftar polos.
+- **Selalu tersambung ke server:** login staf, OTP tentor, tautan ajaib, login Super Admin, Dashboard, dan Prospek.
 
-- **Data asli (baca):** Dashboard, Prospek, Kontrak, Bursa, Jadwal, Presensi, Tentor, Keluarga, Paket, Cabang,
-  Invoice, Payroll, Tiket, daftar Tenant, serta daftar di aplikasi Tentor dan Keluarga.
-- **Data asli (tulis):** login staf, login OTP tentor, tautan ajaib, login Super Admin, input prospek dan ubah statusnya.
-- **Tampilan saja:** layar lain, dan tombol aksi yang menampilkan "belum tersambung ke server".
+## Membuat ulang halaman desain
 
-## Struktur
+```bash
+node scripts/build-design.mjs <folder hasil ekstrak zip Stitch>
+```
 
-- `src/screens/*.jsx` — isi tiap layar secara deklaratif; `components/Blocks.jsx` yang merendernya.
-- `src/components/Screen.jsx` — kerangka back-office dan aplikasi ponsel, serta tampilan data server.
-- `src/pages/` — halaman khusus (login, dashboard, prospek, halaman publik).
+Skrip mengompilasi Tailwind per layar, jadi tidak memakai CDN Tailwind. Font tetap dari Google Fonts.
+Rute tiap layar diatur di `src/screens/design.jsx`.
