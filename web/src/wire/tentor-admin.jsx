@@ -1,5 +1,7 @@
 import { badge, bind, byText, fill, listOf, setOptions, setText } from './dom.jsx';
 import { emptyRow } from './data.jsx';
+import { ubahKetersediaan } from './ketersediaan.jsx';
+import { hasRole } from '../lib/ui.jsx';
 
 const STATUS = { pending: ['Pending Verifikasi', 'warning'], approved: ['Approved', 'success'], suspended: ['Suspended', 'danger'], blocked: ['Blocked', 'danger'], archived: ['Archived', 'info'] };
 const GENDER = { male: 'Laki-laki', female: 'Perempuan' };
@@ -106,6 +108,12 @@ export default async function wireTentorAdmin(doc, { api, form, toast, reload })
     availability.textContent = slots.length
       ? slots.map((a) => `${days[a.weekday]} ${String(a.start_time).slice(0, 5)}–${String(a.end_time).slice(0, 5)}`).join(' · ')
       : 'Belum mengisi ketersediaan.';
+    // Server hanya menerima perubahan dari Admin atau tentor itu sendiri.
+    if (hasRole('admin')) {
+      const change = Object.assign(doc.createElement('button'), { type: 'button', textContent: 'Ubah ketersediaan', className: 'mt-2 block text-indigo-arkela underline' });
+      availability.append(change);
+      bind(change, () => ubahKetersediaan({ api, form, toast, reload }, tutor));
+    }
   }
 
   const toRow = (t) => {

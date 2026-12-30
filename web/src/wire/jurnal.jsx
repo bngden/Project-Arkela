@@ -5,7 +5,7 @@ const HADIR = { present: 'Hadir', sick: 'Sakit', permitted: 'Izin', absent: 'Alp
 
 export default async function wireJurnal(doc, { api }) {
   const [dir, reports, subjects, branches] = await Promise.all([
-    directory(api), api('/api/v1/attendances/reports?limit=100&score_below=5').then(listOf), api('/api/v1/subjects').then(listOf),
+    directory(api), api('/api/v1/attendances/reports?limit=100&score_below=6').then(listOf), api('/api/v1/subjects').then(listOf),
     api('/api/v1/branches?limit=100').then(listOf),
   ]);
   const subject = (id) => subjects.find((s) => s.id === id)?.name || 'Tanpa mapel';

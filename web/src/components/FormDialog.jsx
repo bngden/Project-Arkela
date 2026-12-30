@@ -4,7 +4,7 @@ import Modal from './Modal.jsx';
 /*
  * Formulir aksi untuk layar desain.
  * spec = { title, note, submit: 'Label', fields: [{ name, label, type, options, required, value, show }], onSubmit(values) }
- * type: text | number | date | time | textarea | select | checks | checkbox. options boleh fungsi async (values) => [[value,label]].
+ * type: text | number | date | time | textarea | select | checks | checkbox | file. options boleh fungsi async (values) => [[value,label]].
  */
 function Field({ field, values, set }) {
   const [options, setOptions] = useState([]);
@@ -36,6 +36,9 @@ function Field({ field, values, set }) {
         {!options.length && <span className="muted">Belum ada pilihan.</span>}
       </fieldset>
     );
+  }
+  if (field.type === 'file') {
+    return <label htmlFor={`f-${field.name}`}>{field.label}<input type="file" id={`f-${field.name}`} accept={field.accept} required={field.required} onChange={(e) => set(field.name, e.target.files[0])} /></label>;
   }
   if (field.type === 'checkbox') {
     return <label className="check"><input type="checkbox" checked={Boolean(values[field.name])} onChange={(e) => set(field.name, e.target.checked)} />{field.label}</label>;

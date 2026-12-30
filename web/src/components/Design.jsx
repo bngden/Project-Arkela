@@ -33,6 +33,16 @@ function showAccount(doc, user) {
   }
 }
 
+// Ganti nama lembaga contoh di kepala layar.
+async function showTenant(doc) {
+  const site = await api('/public/v1/site').catch(() => null);
+  const name = site?.tenant?.name || site?.name;
+  if (!name) return;
+  for (const el of doc.querySelectorAll('header *, aside *')) {
+    if (!el.children.length && el.textContent.includes('Bimbel Cendekia Nusantara')) el.textContent = el.textContent.replace('Bimbel Cendekia Nusantara', name);
+  }
+}
+
 // Menampilkan halaman desain Stitch apa adanya; layar di WIRED diisi data server.
 export default function Design({ route, onLive }) {
   const navigate = useNavigate();
@@ -47,6 +57,7 @@ export default function Design({ route, onLive }) {
     const doc = frame.current.contentDocument;
     if (hasRole('owner') && !route.startsWith('/admin')) addOwnerMenu(doc);
     showAccount(doc, getSession()?.user);
+    if (getSession()) showTenant(doc);
     if (!wired) return;
     try {
       // Pemilih cabang di kepala layar Admin berisi cabang contoh; saringan cabang ada di tiap layar.
@@ -87,9 +98,9 @@ export default function Design({ route, onLive }) {
     <>
       <iframe ref={frame} key={`${route}:${version}`} className="design" style={{ opacity: hidden ? 0 : 1 }} title="Layar Arkela" src={`/desain/${DESIGN[route]}.html`} onLoad={onLoad} />
       {hidden && <p className="design-status" role="status">{status || 'Memuat data…'}</p>}
-      {!wired && <p className="sample-tag">Data contoh</p>}
+      {!wired && <p className="sample-tag">Data contoh · fitur ini belum ada di server</p>}
       {!wired && onLive && <button className="live-switch" onClick={onLive}>Lihat data asli</button>}
-      {form && <FormDialog spec={form} onClose={() => setForm(null)} />}
+      {form && <FormDialog key={form.title} spec={form} onClose={() => setForm(null)} />}
     </>
   );
 }

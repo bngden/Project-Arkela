@@ -38,12 +38,14 @@ async function send(path, { method = 'GET', body, token, platform, idempotent } 
   // Konsol Platform tidak terikat tenant.
   const isPlatform = platform || path.startsWith('/platform') || getSession()?.user?.roles?.includes('super_admin');
   if (import.meta.env.DEV && !isPlatform) headers['X-Tenant-Slug'] = TENANT_SLUG;
-  if (body) headers['Content-Type'] = 'application/json';
+  // FormData memasang Content-Type sendiri beserta pembatasnya.
+  const upload = body instanceof FormData;
+  if (body && !upload) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
   if (idempotent) headers['Idempotency-Key'] = crypto.randomUUID();
   let res;
   try {
-    res = await fetch(path, { method, headers, body: body && JSON.stringify(body) });
+    res = await fetch(path, { method, headers, body: upload ? body : body && JSON.stringify(body) });
   } catch {
     throw new ApiError(0, 'NETWORK', 'Tidak dapat terhubung ke server.');
   }

@@ -49,7 +49,38 @@ export default async function wireKeluargaAdmin(doc, { api, form, toast, reload 
       done('Siswa ditambahkan.');
     },
   }));
-  bind(byText(doc, 'button', 'Tambah Keluarga'), () => form({
+  const add = byText(doc, 'button', 'Tambah Keluarga');
+  if (add) {
+    const importer = add.cloneNode(true);
+    setText(importer.querySelector('span:not(.material-symbols-outlined)') || importer, 'Impor Excel');
+    const icon = importer.querySelector('.material-symbols-outlined');
+    if (icon) icon.textContent = 'upload_file';
+    add.before(importer);
+    bind(importer, () => form({
+      title: 'Impor keluarga dari Excel',
+      note: 'Berkas .xlsx, maks. 5 MB. Kolom wajib: nama_keluarga, telepon. Opsional: email, nama_siswa, jenjang, kelas, sekolah, tanggal_lahir, jenis_kelamin, sisa_kuota.',
+      submit: 'Periksa berkas',
+      fields: [{ name: 'file', label: 'Berkas XLSX', type: 'file', accept: '.xlsx', required: true }],
+      onSubmit: async (v) => {
+        const body = new FormData();
+        body.append('type', 'families');
+        body.append('file', v.file);
+        const preview = await api('/api/v1/imports', { method: 'POST', body });
+        // Dialog pratinjau dibuka setelah dialog unggah tertutup.
+        setTimeout(() => form({
+          title: 'Pratinjau impor',
+          note: `${preview.valid_rows} dari ${preview.total_rows} baris valid, ${preview.failed_rows} bermasalah. ${preview.families_to_create} keluarga akan dibuat.${(preview.errors || []).slice(0, 5).map((e) => ` Baris ${e.row}: ${e.message}`).join('')}`,
+          submit: 'Impor sekarang',
+          fields: [],
+          onSubmit: async () => {
+            await api(`/api/v1/imports/${preview.id}/confirm`, { method: 'POST', body: {} });
+            done('Impor berjalan; daftar terisi sebentar lagi.');
+          },
+        }));
+      },
+    }));
+  }
+  bind(add, () => form({
     title: 'Tambah Keluarga',
     fields: [
       { name: 'name', label: 'Nama keluarga', required: true },

@@ -1,5 +1,6 @@
 import { bind, byText, fill, listOf, repeated, rupiah, setText, tanggal, waktu } from './dom.jsx';
 import { jam, MODE, SESI } from './data.jsx';
+import { ubahKetersediaan } from './ketersediaan.jsx';
 
 const CATEGORY = [['schedule', 'Jadwal'], ['tutor', 'Tentor'], ['billing', 'Honor'], ['academic', 'Akademik'], ['technical', 'Teknis'], ['other', 'Lainnya']];
 let current; // sesi yang dibuka dari daftar
@@ -76,7 +77,7 @@ export async function beranda(doc, { api, navigate }) {
   if (news) news.style.display = 'none';
 }
 
-export async function jadwal(doc, { api, navigate, toast }) {
+export async function jadwal(doc, { api, navigate, toast, form, reload }) {
   const [sessions, profile] = await Promise.all([sessionsOf(api), safe(api('/api/v1/tutor/profile'))]);
   const all = sessions.data || [];
   const strip = doc.querySelector('[aria-label="Pilih tanggal mingguan"]');
@@ -125,9 +126,12 @@ export async function jadwal(doc, { api, navigate, toast }) {
   doc.querySelector('#panel-kelas')?.replaceChildren(note(doc, 'Daftar kontrak aktif belum tersedia untuk tentor.'));
   const names = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const slots = profile.data?.availabilities || [];
+  const change = Object.assign(doc.createElement('button'), { type: 'button', textContent: 'Ubah ketersediaan', className: 'w-full px-4 py-3 rounded-md bg-indigo-arkela text-on-indigo-arkela' });
   doc.querySelector('#panel-ketersediaan')?.replaceChildren(
-    note(doc, slots.length ? slots.map((a) => `${names[a.weekday]} ${a.start_time.slice(0, 5)}–${a.end_time.slice(0, 5)}`).join(' · ') : 'Belum ada slot ketersediaan. Hubungi Admin untuk mengisinya.'),
+    note(doc, slots.length ? slots.map((a) => `${names[a.weekday]} ${a.start_time.slice(0, 5)}–${a.end_time.slice(0, 5)}`).join(' · ') : 'Belum ada slot ketersediaan. Isi lewat tombol di bawah.'),
+    ...(profile.data ? [change] : []),
   );
+  if (profile.data) bind(change, () => ubahKetersediaan({ api, form, toast, reload }, profile.data));
   doc.querySelector('#panel-reschedule')?.replaceChildren(note(doc, 'Pengajuan reschedule dilakukan dari detail sesi.'));
 }
 
@@ -168,7 +172,7 @@ export async function bursa(doc, { api, form, toast, reload }) {
   doc.querySelector('#panel-lamaran')?.replaceChildren(note(doc, 'Riwayat lamaran belum tersedia terpisah.'));
 }
 
-export async function pendapatan(doc, { api }) {
+export async function pendapatan(doc, { api, toast }) {
   const profile = await api('/api/v1/tutor/profile');
   const [earnings, slips] = await Promise.all([api(`/api/v1/tutor/earnings?tutor_id=${profile.id}`), api(`/api/v1/tutor/payslips?tutor_id=${profile.id}`).then(listOf)]);
   const summary = doc.querySelector('section[aria-label="Ringkasan Estimasi Honor"]');
@@ -181,7 +185,23 @@ export async function pendapatan(doc, { api }) {
   if (monthPicker) monthPicker.style.display = 'none';
   const history = doc.querySelector('[id^="panel-riwayat"]');
   if (history) {
-    history.replaceChildren(...slips.map((s) => note(doc, `${tanggal(s.period_start)} – ${tanggal(s.period_end)} · ${s.total_sessions} sesi · ${rupiah(s.total_amount)} · ${s.status}`)));
+    history.replaceChildren(...slips.map((s) => {
+      const item = note(doc, `${tanggal(s.period_start)} – ${tanggal(s.period_end)} · ${s.total_sessions} sesi · ${rupiah(s.total_amount)} · ${s.status}`);
+      const download = Object.assign(doc.createElement('button'), { type: 'button', textContent: 'Unduh Slip PDF', className: 'block mt-1 text-indigo-arkela underline' });
+      item.append(download);
+      bind(download, async () => {
+        // Jendela dibuka saat klik agar tidak diblokir peramban.
+        const tab = window.open('', '_blank');
+        try {
+          const { url } = await api(`/api/v1/tutor/payslips/${s.id}?tutor_id=${profile.id}`);
+          if (tab) tab.location = url;
+        } catch (err) {
+          tab?.close();
+          toast(err.message);
+        }
+      });
+      return item;
+    }));
     if (!slips.length) history.replaceChildren(note(doc, 'Belum ada slip gaji.'));
   }
 }

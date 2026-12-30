@@ -1,5 +1,6 @@
 import { bind, byText, fill, listOf, NEXT, setOptions, setText, waktu, rupiah, tanggal } from './dom.jsx';
 import { emptyRow } from './data.jsx';
+import { hasRole } from '../lib/ui.jsx';
 
 const SOURCE = { website: 'Website', instagram: 'Instagram', facebook_ads: 'Facebook Ads', referral: 'Referral', walk_in: 'Walk In', other: 'Lainnya' };
 const STATUS = { new: 'Baru', contacted: 'Dihubungi', trial: 'Trial', negotiation: 'Negosiasi', converted: 'Konversi', lost: 'Gugur' };
@@ -103,6 +104,25 @@ export default async function wireProspekAdmin(doc, { api, form, toast, reload }
       [t.code, [t.parent_name, t.student_name].filter(Boolean).join(' · ') || '—', t.subjects_text || '—', rupiah(t.tutor_fee_per_session),
         t.start_date ? tanggal(t.start_date) : '—', t.evaluated ? `Sudah dievaluasi (${t.initial_ability}/5)` : 'Belum dievaluasi']
         .forEach((text) => Object.assign(row.insertCell(), { textContent: text, className: 'py-3 px-4' }));
+      // Server hanya menerima evaluasi dari Admin atau tentor yang ditugaskan.
+      if (!t.evaluated && hasRole('admin')) {
+        const button = Object.assign(doc.createElement('button'), { type: 'button', textContent: 'Isi Evaluasi', className: 'block mt-1 text-indigo-arkela underline' });
+        row.lastElementChild.append(button);
+        bind(button, () => form({
+          title: `Evaluasi trial ${t.code}`,
+          fields: [
+            { name: 'initial_ability', label: 'Kemampuan awal (1–5)', type: 'number', required: true },
+            { name: 'main_needs', label: 'Kebutuhan utama', type: 'textarea' },
+            { name: 'follow_up_status', label: 'Tindak lanjut', type: 'select', options: [['negotiation', 'Negosiasi'], ['converted', 'Konversi'], ['lost', 'Batal']] },
+            { name: 'lost_reason', label: 'Alasan batal', required: true, show: (v) => v.follow_up_status === 'lost' },
+          ],
+          onSubmit: async (v) => {
+            await api(`/api/v1/trials/${t.id}/evaluation`, { method: 'POST', body: { initial_ability: Number(v.initial_ability), follow_up_status: v.follow_up_status, ...(v.main_needs && { main_needs: v.main_needs }), ...(v.lost_reason && { lost_reason: v.lost_reason }) } });
+            toast('Evaluasi disimpan.');
+            reload();
+          },
+        }));
+      }
       return row;
     }));
   }
