@@ -65,6 +65,28 @@ async function showTenant(doc) {
   }
 }
 
+// Chip "Semua 9 Service Sehat" pada desain statis; diganti status sambungan API yang sebenarnya.
+async function markApiStatus(doc, wired) {
+  const chip = [...doc.querySelectorAll('span')].find((el) => !el.children.length && /Service Sehat/.test(el.textContent));
+  if (!chip) return;
+  const dot = chip.previousElementSibling;
+  const box = chip.parentElement;
+  if (!wired) {
+    box.style.display = 'none';
+    return;
+  }
+  try {
+    await api('/platform/api/v1/tenants?limit=1');
+    chip.textContent = 'API platform tersambung';
+  } catch {
+    chip.textContent = 'API platform tidak terjangkau';
+    box?.classList.remove('bg-success-bg', 'text-on-success-bg');
+    box?.classList.add('bg-warning-bg', 'text-on-warning-bg');
+    dot?.classList.remove('bg-success');
+    dot?.classList.add('bg-warning');
+  }
+}
+
 // Menampilkan halaman desain Stitch apa adanya; layar di WIRED diisi data server.
 export default function Design({ route, onLive }) {
   const navigate = useNavigate();
@@ -89,6 +111,7 @@ export default function Design({ route, onLive }) {
       paintBell(current, 0);
       unreadNotifications().then((n) => paintBell(current, n)).catch(() => {});
     }
+    if (route.startsWith('/konsol')) markApiStatus(doc, Boolean(wired));
     if (!wired) return;
     try {
       // Pemilih cabang di kepala layar Admin berisi cabang contoh; saringan cabang ada di tiap layar.
@@ -145,7 +168,7 @@ export default function Design({ route, onLive }) {
     <>
       <iframe ref={frame} key={`${route}:${version}`} className="design" style={{ opacity: hidden ? 0 : 1 }} title="Layar Arkela" src={`/desain/${DESIGN[route]}.html`} onLoad={onLoad} />
       {hidden && <p className="design-status" role="status">{status || 'Memuat data…'}</p>}
-      {!wired && <p className="sample-tag">Data contoh · fitur ini belum ada di server</p>}
+      {!wired && <p className="sample-tag" role="status">Halaman contoh: tampilan ini belum tersambung ke server, semua angka dan nama di dalamnya bukan data asli.</p>}
       {!wired && onLive && <button className="live-switch" onClick={onLive}>Lihat data asli</button>}
       {notifications && <Notifications onCount={(n) => paintBell(bell.current, n)} onClose={() => setNotifications(false)} />}
       {form && <FormDialog key={form.title} spec={form} onClose={() => setForm(null)} />}

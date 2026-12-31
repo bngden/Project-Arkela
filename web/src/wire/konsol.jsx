@@ -117,8 +117,14 @@ export async function wireKonsolTenant(doc, { api, form, toast, reload }) {
   const template = tbody.querySelector('tr').cloneNode(true);
   template.removeAttribute('onclick');
   setText(byText(doc, 'span', 'LEMBAGA TERDAFTAR'), `// ${tenants.length} LEMBAGA TERDAFTAR`);
-  const note = byText(doc, 'strong', 'Impersonation Audit Mode')?.parentElement;
+  // Bilah "Impersonation Audit Mode" bawaan desain: tombolnya tidak punya fungsi di server.
+  const note = byText(doc, 'strong', 'Impersonation Audit Mode')?.closest('div.rounded-md');
   if (note) note.style.display = 'none';
+  const add = byText(doc, 'span', '+ Daftarkan Tenant Baru');
+  add?.previousElementSibling?.remove();
+  setText(add, 'Daftarkan Tenant Baru');
+  doc.querySelector('#tenant-search-input')?.setAttribute('placeholder', 'Cari lembaga, slug, atau email');
+  for (const th of doc.querySelectorAll('th')) th.style.whiteSpace = 'nowrap';
   const search = doc.querySelector('#tenant-search-input');
   search.setAttribute('data-wired', '');
   const plan = doc.querySelector('select[aria-label="Filter paket langganan"]') || doc.querySelector('section[aria-label="Filter daftar tenant"] select');
