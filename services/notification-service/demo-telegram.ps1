@@ -2,7 +2,19 @@ param([switch]$Offline,[switch]$GantiToken,[switch]$Midtrans,[switch]$SlipGaji,[
 $ErrorActionPreference='Stop'
 if ($Offline -and $Midtrans) { throw 'Pilih salah satu mode pengujian.' }
 $names='POSTGRES_HOST','POSTGRES_PORT','TELEGRAM_BOT_TOKEN','DATABASE_URL','MIDTRANS_SERVER_KEY'
+# Ctrl+V di input tersembunyi bisa terbaca satu karakter; ambil dari clipboard bila itu terjadi.
+function Resolve-ServerKey([string]$Typed) {
+  # Buang karakter kendali dan tak terlihat yang ikut tersalin. Keabsahan key dinilai Midtrans.
+  $key=$Typed -replace '[\p{C}\s]',''
+  if ($key.Length -lt 20) { $key="$(Get-Clipboard -Raw)" -replace '[\p{C}\s]','' }
+  if ($key -match 'hubungkan_') { throw 'Yang tertempel adalah kode Telegram. Salin Server Key lalu jalankan ulang.' }
+  if ($key -match 'Mid-client-') { throw 'Yang tertempel adalah Client Key. Salin Server Key lalu jalankan ulang.' }
+  if ($key.Length -lt 20) { throw "Server Key terlalu pendek ($($key.Length) karakter). Salin secara utuh lalu jalankan ulang." }
+  if ($key -match '[^\x21-\x7E]') { throw 'Server Key memuat karakter yang tidak dikenal. Salin ulang langsung dari Midtrans.' }
+  $key
+}
 $serverKey=$null
+$midtransKey=$null
 $before=@{}
 foreach ($name in $names) { $before[$name]=[Environment]::GetEnvironmentVariable($name) }
 try {
@@ -10,6 +22,12 @@ try {
   $env:POSTGRES_PORT="$PortDatabase"
   $env:DATABASE_URL=''
   $env:MIDTRANS_SERVER_KEY=$null
+  if ($Midtrans) {
+    # Diminta sebelum pemasangan agar clipboard tidak tertimpa kode Telegram.
+    $serverKey=Read-Host 'Salin Server Key Midtrans Sandbox, tempel di sini (tersembunyi), lalu tekan Enter' -AsSecureString
+    $midtransKey=Resolve-ServerKey ([System.Net.NetworkCredential]::new('', $serverKey).Password)
+    Write-Host 'Server Key terbaca.'
+  }
   $mode='offline'
   if (-not $Offline) {
     $mode='pair'
@@ -32,9 +50,7 @@ try {
   }
   $env:TELEGRAM_BOT_TOKEN=$null
   if ($Midtrans) {
-    $serverKey=Read-Host 'Tempel Server Key Midtrans Sandbox (tersembunyi), lalu tekan Enter' -AsSecureString
-    $env:MIDTRANS_SERVER_KEY=[System.Net.NetworkCredential]::new('', $serverKey).Password.Trim()
-    if (-not $env:MIDTRANS_SERVER_KEY) { throw 'Server Key wajib diisi.' }
+    $env:MIDTRANS_SERVER_KEY=$midtransKey
     node "$PSScriptRoot/../billing-service/scripts/demo-invoice.js" $tenant $family --sandbox
     $env:MIDTRANS_SERVER_KEY=$null
   } else {

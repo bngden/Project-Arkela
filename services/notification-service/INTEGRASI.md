@@ -33,7 +33,7 @@ Untuk menguji pembayaran melalui Snap, jalankan dari root repo dengan kedua serv
 .\services\notification-service\demo-telegram.ps1 -Midtrans
 ```
 
-Kirim kode baru ke bot di chat pribadi dan tekan Enter di terminal. Masukkan Server Key Sandbox saat diminta. Hanya proses Billing demo yang menerima kunci ini. Skrip tidak menyimpan Server Key ke disk. Di Telegram, pilih **Bayar Sekarang • Sandbox** pada PDF invoice lalu pilih BCA Virtual Account. Gunakan [simulator BCA Midtrans](https://simulator.sandbox.midtrans.com/bca/va/index) untuk pembayaran uji Rp50.000. Jangan gunakan aplikasi bank asli.
+Masukkan Server Key Sandbox saat diminta, lalu kirim kode baru ke bot di chat pribadi. Hanya proses Billing demo yang menerima kunci ini. Skrip tidak menyimpan Server Key ke disk. Di Telegram, pilih **Bayar Sekarang • Sandbox** pada PDF invoice lalu pilih BCA Virtual Account. Gunakan [simulator BCA Midtrans](https://simulator.sandbox.midtrans.com/bca/va/index) untuk pembayaran uji Rp50.000. Jangan gunakan aplikasi bank asli.
 
 Biarkan terminal terbuka. Demo memeriksa status setiap 10 detik hingga 30 menit. Setelah pembayaran terverifikasi, Billing mencatat pembayaran dan kuitansi. Notification mengirim PDF kuitansi beserta status LUNAS dan ID kuitansi. Menutup terminal menghentikan pemeriksaan demo. Menjalankan ulang membuat invoice baru. Mode ini memakai tenant uji terpisah dan tidak memerlukan webhook publik.
 

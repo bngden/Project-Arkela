@@ -58,7 +58,7 @@ async function main() {
         signal: AbortSignal.timeout(10000),
       });
       const result = await res.json();
-      if (!res.ok) throw new Error('Gateway ' + res.status + ' ' + result.error?.code);
+      if (!res.ok) throw new Error('Gateway ' + res.status + ' ' + result.error?.code + ' ' + (result.error?.message || ''));
       return result;
     };
     const { id } = await post('', {
