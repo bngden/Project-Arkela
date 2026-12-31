@@ -7,12 +7,25 @@ import Dashboard from './pages/Dashboard.jsx';
 import Leads from './pages/Leads.jsx';
 import Login from './pages/Login.jsx';
 import Profil from './pages/Profil.jsx';
-import { Index, MagicLink, PlatformLogin, PortalLogin } from './pages/Public.jsx';
+import { homeOf, Index, MagicLink, PlatformLogin, PortalLogin } from './pages/Public.jsx';
 import { canUseBackOffice, getSession } from './lib/api.jsx';
 import { hasRole, Toast } from './lib/ui.jsx';
 import { DESIGN } from './screens/design.jsx';
 import { LIVE } from './screens/live.jsx';
 import './styles.css';
+
+// Halaman yang boleh dibuka tanpa akun; '/' mengarahkan pengunjung ke /profil.
+const PUBLIC = ['/', '/profil', '/karir', '/keluarga/masuk', '/belajar/masuk', '/konsol/error'];
+const AREAS = [['/konsol', ['super_admin'], '/konsol/masuk'], ['/tentor', ['tutor'], '/tentor/masuk'], ['/keluarga', ['parent'], '/masuk'], ['/belajar', ['student'], '/masuk'], ['/setup', ['owner'], '/masuk']];
+
+// Tujuan pengalihan bila akun belum masuk atau perannya tidak sesuai. Data tetap dijaga server.
+function guard(route) {
+  if (PUBLIC.includes(route)) return null;
+  const [, roles, loginPage] = AREAS.find(([base]) => route === base || route.startsWith(`${base}/`)) || ['', ['owner', 'admin'], '/masuk'];
+  if (hasRole(...roles)) return null;
+  const user = getSession()?.user;
+  return user ? homeOf(user) : loginPage;
+}
 
 // Bawaan: tampilan desain. "Lihat data asli" membuka data server untuk akun yang sesuai.
 function Page() {
@@ -20,6 +33,8 @@ function Page() {
   const [showLive, setShowLive] = useState(false);
   // Menu dasbor memakai alamat pendek; sebagian layar hanya ada di bawah /admin.
   if (!DESIGN[route]) return <Navigate to={DESIGN[`/admin${route}`] ? `/admin${route}` : '/layar'} replace />;
+  const redirect = guard(route);
+  if (redirect) return <Navigate to={redirect} replace />;
 
   const signedInOffice = canUseBackOffice(getSession()?.user);
   // Pengunjung umum melihat profil lembaga lebih dulu; tombol Masuk ada di sana.
