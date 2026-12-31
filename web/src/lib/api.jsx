@@ -33,6 +33,16 @@ export function clearSession() {
 
 export const canUseBackOffice = (user) => Boolean(user?.roles?.some((r) => r === 'owner' || r === 'admin'));
 
+// crypto.randomUUID hanya ada di HTTPS dan localhost; getRandomValues tersedia juga di alamat http biasa.
+function uuid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const hex = Array.from(b, (n) => n.toString(16).padStart(2, '0')).join('');
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+}
+
 async function send(path, { method = 'GET', body, token, platform, idempotent } = {}) {
   const headers = {};
   // Konsol Platform tidak terikat tenant.
@@ -42,7 +52,7 @@ async function send(path, { method = 'GET', body, token, platform, idempotent } 
   const upload = body instanceof FormData;
   if (body && !upload) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (idempotent) headers['Idempotency-Key'] = crypto.randomUUID();
+  if (idempotent) headers['Idempotency-Key'] = uuid();
   let res;
   try {
     res = await fetch(path, { method, headers, body: upload ? body : body && JSON.stringify(body) });
