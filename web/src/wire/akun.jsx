@@ -1,16 +1,74 @@
 import { bind, byText, fill, listOf, setText, waktu } from './dom.jsx';
 import { logout, TENANT_SLUG } from '../lib/api.jsx';
+import { application, published } from './public-site.mjs';
 
 const ROLE = { owner: 'Owner', admin: 'Admin / Manajer' };
 const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('');
 
-export default async function wireAkun(doc, { api, navigate }) {
+export default async function wireAkun(doc, { api, navigate, form, reload, toast }) {
   const me = await api('/api/v1/me');
   const [branches, site] = await Promise.all([
     api('/api/v1/branches?limit=100').then(listOf),
     api('/public/v1/site').catch(() => null),
   ]);
   const profile = doc.querySelector('section[aria-label="Ringkasan Profil Pengguna"]');
+  if (me.roles.includes('owner') && site && !site.maintenance) {
+    const editor = doc.createElement('section');
+    editor.className = 'p-4 flex flex-col gap-3';
+    profile.after(editor);
+    const button = (label, action) => {
+      const el = Object.assign(doc.createElement('button'), {
+        type: 'button', textContent: label, className: 'p-3 border rounded-md text-indigo-arkela',
+      });
+      bind(el, action);
+      editor.append(el);
+    };
+    async function save(body) {
+      await api('/api/v1/site/settings', { method: 'PUT', body });
+      toast('Situs diperbarui.');
+      reload();
+    }
+    button('Kontak publik dan penerimaan lamaran', () => form({
+      title: 'Kontak publik',
+      fields: [
+        { name: 'email', label: 'Email lamaran', value: site.contact_email || '' },
+        { name: 'phone', label: 'WhatsApp (62...)', value: site.contact_phone || '' },
+      ],
+      onSubmit: (v) => save({ contact_email: v.email.trim() || null, contact_phone: v.phone.trim() || null }),
+    }));
+    for (const type of ['lowongan', 'cabang', 'testimoni']) {
+      const sections = site.sections || [];
+      const edit = (section, item) => form({
+        title: (item ? 'Kelola ' : 'Terbitkan ') + type,
+        note: 'Semua informasi ini akan terlihat oleh publik. Pastikan Anda memiliki izin publikasi.',
+        fields: [
+          { name: 'title', label: 'Judul atau nama', required: true, value: item?.title || '' },
+          { name: 'body', label: 'Keterangan', type: 'textarea', required: true, value: item?.body || '' },
+          ...(item ? [{ name: 'action', label: 'Tindakan', type: 'select', options: [['save', 'Perbarui'], ['remove', 'Hapus dari situs']] }] : []),
+        ],
+        onSubmit: async (v) => {
+          const next = { ...item, title: v.title.trim(), body: v.body.trim(), published: true };
+          if (!next.title || !next.body) throw new Error('Lengkapi judul dan keterangan.');
+          if (type === 'lowongan' && v.action !== 'remove' && !application(site, next.title)) {
+            throw new Error('Isi kontak publik untuk menerima lamaran dahulu.');
+          }
+          const current = await api('/public/v1/site');
+          if (JSON.stringify(current.sections) !== JSON.stringify(sections)) throw new Error('Konten berubah. Muat ulang halaman.');
+          const items = section?.items || [];
+          const updated = item ? items.flatMap((i) => i !== item ? [i] : v.action === 'remove' ? [] : [next]) : [...items, next];
+          await save({ sections: section ? sections.map((s) => s === section ? { ...s, items: updated } : s)
+            : [...sections, { type, items: updated }] });
+        },
+      });
+      const groups = sections.filter((s) => s.type === type);
+      button('Tambah ' + type, () => edit(groups[0]));
+      for (const group of groups) {
+        for (const item of published({ sections: [group] }, type)) {
+          button('Kelola ' + type + ' · ' + item.title, () => edit(group, item));
+        }
+      }
+    }
+  }
   const name = profile.querySelector('h2');
   setText(name.closest('section').querySelector('.rounded-full'), initials(me.full_name));
   setText(name, me.full_name);

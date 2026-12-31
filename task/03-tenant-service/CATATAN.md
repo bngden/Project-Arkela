@@ -35,3 +35,21 @@ Usulan perubahan fondasi dan asumsi yang perlu dikonfirmasi. Tidak ada berkas fo
 ## Endpoint daftar tambahan (30 Des 2026)
 
 - `GET /api/v1/branches/:id/rooms` dan `GET /platform/api/v1/subscription-invoices` (belum ada di PRD).
+
+## TNT-22
+
+Nilai dari migrasi 002 masih contoh. Urutan kuota adalah cabang, tentor aktif, siswa aktif.
+
+| Paket | Harga bulanan | Kuota | Modul |
+|---|---|---|---|
+| Starter | NULL | 1 / 20 / 100 | Tidak ada |
+| Reguler | Rp299.000 | 3 / 100 / 500 | Pembayaran |
+| Bisnis | NULL | NULL / NULL / NULL | Pembayaran, domain kustom, RBAC kustom, audit |
+
+Tim bisnis perlu menetapkan harga, arti NULL dan hak akses sebelum perubahan melalui migrasi baru.
+
+## Kontrak platform
+
+Rute Super Admin saat ini mencakup tenant, perubahan status, paket dan invoice. Diperlukan persetujuan kontrak dan ID tugas untuk pengelolaan feature flag, domain/SSL, WhatsApp, master global, pengumuman, tiket, monitor, backup dan tim. Tentukan pemilik data per service, hak akses, audit serta operasi yang diizinkan sebelum menambah rute.
+
+Lamaran publik saat ini diteruskan ke kontak lembaga. Penyimpanan dan pelacakan lamaran membutuhkan kontrak terpisah dari bursa untuk tentor yang sudah memiliki akun.

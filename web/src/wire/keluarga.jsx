@@ -2,6 +2,7 @@ import { bind, byText, fill, HARI, listOf, rupiah, setText, tanggal } from './do
 import { jam, MODE, SESI } from './data.jsx';
 import { logout } from '../lib/api.jsx';
 import { daftarPengajuan, STATUS, uraian } from './pengajuan.jsx';
+import { bukaDokumen } from './dokumen-tagihan.jsx';
 
 const HADIR = { present: 'Hadir', sick: 'Sakit', permitted: 'Izin', absent: 'Alpa' };
 
@@ -138,21 +139,35 @@ export async function tagihan(doc, { api, toast }) {
     history.replaceChildren();
     return;
   }
-  const { unpaid, paid } = data;
+  const { family, unpaid, paid } = data;
+  setText(doc.querySelector('header h1'), 'Tagihan · ' + family.name);
   const tabs = doc.querySelectorAll('[role="tab"]');
+  tabs.forEach((tab) => tab.setAttribute('data-wired', ''));
   setText(tabs[0], `Menunggu (${unpaid.length})`);
   setText(tabs[1], `Riwayat lunas (${paid.length})`);
 
   const sample = waiting.querySelector('section[aria-label="Tagihan Menunggu Pembayaran"]').cloneNode(true);
-  waiting.replaceChildren(...unpaid.map((i) => {
+  function invoiceCard(i, lunas) {
     const card = sample.cloneNode(true);
-    fill(card, i.number, `Jatuh tempo ${tanggal(i.due_date)}`, rupiah(i.total - i.paid_total), TAGIHAN[i.status], 'QRIS atau Virtual Account', 'Bayar sekarang');
-    bind(card.querySelector('button'), () => bayar(api, toast, i));
+    if (lunas) card.setAttribute('aria-label', 'Tagihan lunas');
+    fill(card, i.number, lunas ? 'Lunas' : `Jatuh tempo ${tanggal(i.due_date)}`,
+      rupiah(lunas ? i.total : i.total - i.paid_total), lunas ? 'Pembayaran diterima' : TAGIHAN[i.status],
+      lunas ? 'Sisa tagihan Rp 0' : 'Pembayaran transfer dikonfirmasi oleh admin.',
+      lunas ? 'Buka Kuitansi PDF' : 'Bayar sekarang');
+    const action = card.querySelector('button');
+    const invoice = doc.createElement('button');
+    invoice.type = 'button';
+    invoice.textContent = 'Lihat Tagihan PDF';
+    invoice.className = 'text-indigo-arkela font-label font-semibold';
+    bind(invoice, () => bukaDokumen(api, toast, i.id));
+    action.before(invoice);
+    bind(action, () => lunas ? bukaDokumen(api, toast, i.id, true) : bayar(api, toast, i));
     return card;
-  }));
+  }
+  waiting.replaceChildren(...unpaid.map((i) => invoiceCard(i, false)));
   if (!unpaid.length) waiting.replaceChildren(note(doc, 'Tidak ada tagihan yang menunggu pembayaran.'));
 
-  history.replaceChildren(...paid.map((i) => note(doc, `${i.number} · ${rupiah(i.total)} · Lunas`)));
+  history.replaceChildren(...paid.map((i) => invoiceCard(i, true)));
   if (!paid.length) history.replaceChildren(note(doc, 'Belum ada pembayaran lunas.'));
 }
 

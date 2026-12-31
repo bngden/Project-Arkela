@@ -36,6 +36,7 @@
 
   document.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (event.target.closest('[data-wired]')) return;
     send({ label: '', aria: '', icon: '', handled: false });
   });
 })();

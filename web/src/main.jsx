@@ -17,7 +17,8 @@ import './styles.css';
 function Page() {
   const route = useLocation().pathname.replace(/(.)\/$/, '$1');
   const [showLive, setShowLive] = useState(false);
-  if (!DESIGN[route]) return <Navigate to="/layar" replace />;
+  // Menu dasbor memakai alamat pendek; sebagian layar hanya ada di bawah /admin.
+  if (!DESIGN[route]) return <Navigate to={DESIGN[`/admin${route}`] ? `/admin${route}` : '/layar'} replace />;
 
   const signedInOffice = canUseBackOffice(getSession()?.user);
   // Pengunjung umum melihat profil lembaga lebih dulu; tombol Masuk ada di sana.

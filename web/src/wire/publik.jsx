@@ -1,3 +1,4 @@
+import { published, application, captcha } from './public-site.mjs';
 import { bind, byText, fill, listOf, rupiah, setText } from './dom.jsx';
 import { publicPost } from '../lib/api.jsx';
 
@@ -11,10 +12,25 @@ export async function profil(doc, { api, toast }) {
   const hero = doc.querySelector('#beranda');
   setText(hero.querySelector('h1'), site.tagline || site.name);
   const intro = hero.querySelector('h1').parentElement.querySelector('p');
-  if (site.about) setText(intro, site.about);
 
-  // Angka, ulasan, dan cabang di halaman ini masih isi contoh desain: belum ada endpoint publiknya.
+  if (site.maintenance) throw new Error(site.message);
+  setText(intro, site.about || '');
+  doc.querySelectorAll('[data-name]').forEach((el) => setText(el, site.name));
+  setText(doc.querySelector('[data-city]'), site.city || '');
+  const contact = [site.contact_phone, site.contact_email].filter(Boolean).join(' / ');
+  setText(doc.querySelector('[data-contact]'), contact);
+  for (const [type, heading] of [['testimoni', 'Testimoni'], ['cabang', 'Cabang']]) {
+    const section = doc.getElementById(type);
+    const items = published(site, type);
+    if (!items.length) continue;
+    section.hidden = false;
+    section.style.cssText = 'max-width:72rem;margin:auto;padding:2rem';
+    section.append(Object.assign(doc.createElement('h2'), { textContent: heading, className: 'font-headline text-title-md' }));
+    for (const item of items) section.append(note(doc, item.title + ' — ' + item.body));
+  }
+
   const program = doc.querySelector('#program');
+  let chosen = '';
   const card = program.querySelector('article').cloneNode(true);
   const grid = program.querySelector('article').parentElement;
   program.querySelectorAll('[role="group"]').forEach(hide);
@@ -24,15 +40,22 @@ export async function profil(doc, { api, toast }) {
     const item = card.cloneNode(true);
     const total = p.price_per_session * p.quota_sessions + (p.registration_fee || 0);
     fill(item, p.class_type === 'private' ? 'Privat' : 'Kelompok', MODE[p.mode] || p.mode, p.name,
-      `${p.subjects?.length ? p.subjects.map((s) => s.name).join(', ') : 'Paket belajar'}`, 'Jumlah Pertemuan', `${p.quota_sessions} Sesi`,
+      p.subjects?.length ? p.subjects.join(', ') : 'Paket belajar', 'Jumlah Pertemuan', `${p.quota_sessions} Sesi`,
       'Durasi per Sesi', `${p.session_duration_min} Menit`, 'Biaya Paket', rupiah(total), 'Pilih Program');
-    bind(item.querySelector('button, a'), () => doc.querySelector('form').scrollIntoView({ behavior: 'smooth' }));
+    bind(item.querySelector('button, a'), () => {
+      chosen = p.name;
+      selection.textContent = 'Program pilihan: ' + chosen;
+      form.scrollIntoView({ behavior: 'smooth' });
+    });
     return item;
   }));
   if (!packages.length) grid.append(note(doc, 'Belum ada paket yang dipublikasikan.'));
 
   const form = doc.querySelector('form');
-  hide(form.querySelector('#reg-send-otp-btn')); // server tidak memakai OTP untuk pendaftaran
+  const selection = note(doc, '');
+  form.prepend(selection);
+  const challenge = captcha(doc, form, import.meta.env.VITE_TURNSTILE_SITE_KEY, contact ? ' Hubungi ' + contact + '.' : '');
+  let sending = false;
   const [parent, student] = form.querySelectorAll('input[type="text"]');
   const address = [...form.querySelectorAll('input[type="text"]')].at(-1);
   const phone = form.querySelector('#reg-wa');
@@ -40,42 +63,55 @@ export async function profil(doc, { api, toast }) {
   lock(form);
   form.onsubmit = async (event) => {
     event.preventDefault();
+    if (sending || !challenge?.ready()) return;
     const digits = phone.value.replace(/\D/g, '').replace(/^(62|0)/, '');
     if (!parent.value.trim() || digits.length < 8) return toast('Isi nama orang tua dan nomor WhatsApp.');
     const subjects = [...form.querySelectorAll('input[type="checkbox"]:checked')].map((c) => c.parentElement.textContent.trim()).join(', ');
     try {
+      sending = true;
       await publicPost('/public/v1/leads', {
         parent_name: parent.value.trim(),
         phone: `62${digits}`,
         student_name: student.value.trim() || null,
         level_text: level.value,
         subjects_text: subjects || null,
-        notes: `Mode: ${mode.value}. Tentor: ${gender.value}.${address.value.trim() ? ` Alamat: ${address.value.trim()}` : ''}`,
-        // Token diisi penyedia CAPTCHA bila sudah dipasang; tanpa itu server menolak.
-        captcha_token: window.arkelaCaptcha?.() || 'belum-dikonfigurasi',
+        notes: `${chosen ? 'Program: ' + chosen + '. ' : ''}Mode: ${mode.value}. Tentor: ${gender.value}.${address.value.trim() ? ` Alamat: ${address.value.trim()}` : ''}`,
+        captcha_token: challenge.take(),
       });
       toast('Pendaftaran terkirim. Admin akan menghubungi lewat WhatsApp.');
       form.reset();
+      chosen = '';
+      selection.textContent = '';
     } catch (err) {
       toast(err.message);
+    } finally {
+      sending = false;
+      challenge.reset();
     }
     return undefined;
   };
 }
 
-export async function karir(doc, { api, toast }) {
-  const site = await api('/public/v1/site').catch(() => null);
-  const contact = site?.contact_phone ? ` Hubungi ${site.name} di ${site.contact_phone}.` : '';
+export async function karir(doc, { api }) {
+  const site = await api('/public/v1/site');
+  if (site.maintenance) throw new Error(site.message);
   const list = doc.querySelector('#vacancy-list');
-  list.replaceChildren(note(doc, `Daftar lowongan publik belum tersedia.${contact}`));
-  hide(doc.querySelector('[aria-label="Filter mode mengajar"]'));
-  hide(byText(doc, 'span', 'Kelas Terbuka'));
-  const form = doc.querySelector('#tutor-apply-form');
-  lock(form);
-  form.onsubmit = (event) => {
-    event.preventDefault();
-    toast(`Pendaftaran tentor online belum tersedia.${contact}`);
-  };
+  setText(doc.querySelector('h1'), 'Lowongan tentor di ' + site.name);
+  const jobs = published(site, 'lowongan');
+  if (!jobs.length) list.append(note(doc, 'Saat ini belum ada lowongan terbuka.'));
+  for (const job of jobs) {
+    const article = doc.createElement('article');
+    article.append(Object.assign(doc.createElement('h2'), { textContent: job.title }), note(doc, job.body));
+    const channel = application(site, job.title);
+    if (channel) {
+      const [label, href] = channel;
+      article.append(note(doc, 'Lengkapi dan kirim lamaran di aplikasi ' + label + '.'),
+        Object.assign(doc.createElement('a'), { href, target: '_blank', rel: 'noopener noreferrer', textContent: 'Lamar via ' + label }));
+    } else {
+      article.append(note(doc, 'Kontak penerimaan lamaran belum tersedia.'));
+    }
+    list.append(article);
+  }
 }
 
 // Wizard setup: desain hanya memuat langkah cabang dan ruangan.

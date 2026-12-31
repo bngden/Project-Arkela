@@ -45,6 +45,72 @@ export async function wireKonsolDasbor(doc, { api, navigate }) {
   }
 }
 
+// TNT-01: satu panel untuk pratinjau dan pendaftaran tenant.
+function wireRegistration(doc, { api, toast, reload }) {
+  const drawer = doc.getElementById('onboarding-drawer-backdrop');
+  const open = doc.getElementById('open-drawer-btn');
+  const registration = doc.getElementById('tenant-registration');
+  const slug = doc.getElementById('slug-input');
+  const preview = doc.getElementById('slug-preview');
+  const error = doc.getElementById('tenant-registration-error');
+  const submit = registration.querySelector('[type="submit"]');
+  const cancel = doc.getElementById('cancel-drawer-btn');
+  const close = doc.getElementById('close-drawer-btn');
+  drawer.setAttribute('data-wired', '');
+
+  function updatePreview() {
+    slug.value = slug.value.toLowerCase();
+    preview.textContent = slug.value ? `${slug.value}.arkela.id` : '—';
+  }
+  slug.oninput = updatePreview;
+  bind(open, () => {
+    registration.reset();
+    updatePreview();
+    error.hidden = true;
+    drawer.hidden = false;
+    registration.elements.namedItem('name').focus();
+  });
+  function dismiss() {
+    if (submit.disabled) return;
+    drawer.hidden = true;
+    open.focus();
+  }
+  bind(cancel, dismiss);
+  bind(close, dismiss);
+  drawer.onkeydown = (event) => {
+    if (event.key === 'Escape') dismiss();
+  };
+
+  registration.onsubmit = async (event) => {
+    event.preventDefault();
+    if (submit.disabled || drawer.hidden) return;
+    error.hidden = true;
+    const body = {};
+    for (const [key, value] of new doc.defaultView.FormData(registration)) {
+      if (value.trim()) body[key] = value.trim();
+    }
+    if (body.owner_phone) {
+      body.owner_phone = body.owner_phone.replace(/[\s()-]/g, '').replace(/^\+62/, '62').replace(/^0/, '62');
+    }
+    submit.disabled = cancel.disabled = close.disabled = true;
+    submit.textContent = 'Mendaftarkan…';
+    let tenant;
+    try {
+      tenant = await api('/platform/api/v1/tenants', { method: 'POST', idempotent: true, body });
+    } catch (err) {
+      error.textContent = err.details?.issues?.[0]?.message || err.message;
+      error.hidden = false;
+      return;
+    } finally {
+      submit.disabled = cancel.disabled = close.disabled = false;
+      submit.textContent = 'Buat Tenant';
+    }
+    dismiss();
+    toast(tenant.owner_pending ? 'Tenant terdaftar. Pembuatan akun Owner masih diproses.' : 'Tenant didaftarkan.');
+    reload();
+  };
+}
+
 export async function wireKonsolTenant(doc, { api, form, toast, reload }) {
   const tenants = listOf(await api('/platform/api/v1/tenants?limit=100'));
   const tbody = doc.querySelector('tbody');
@@ -93,7 +159,7 @@ export async function wireKonsolTenant(doc, { api, form, toast, reload }) {
       fill(cells[0], t.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase(), t.name, `${t.slug}.arkela.id`);
       fill(cells[1], t.owner_email, t.owner_phone || (t.owner_pending ? 'Menunggu aktivasi owner' : '—'));
       fill(cells[2], PLAN(t.plan_code));
-      fill(cells[3], 'Belum tersedia');
+      setText(cells[3], 'Belum tersedia');
       badge(cells[4].querySelector('span'), ...STATUS[t.status]);
       fill(cells[5], tanggal(t.created_at));
       const button = cells[6].querySelector('button');
@@ -107,23 +173,7 @@ export async function wireKonsolTenant(doc, { api, form, toast, reload }) {
   plan.onchange = render;
   render();
 
-  bind(doc.querySelector('#open-drawer-btn'), () => form({
-    title: 'Daftarkan Tenant Baru',
-    fields: [
-      { name: 'name', label: 'Nama lembaga', required: true },
-      { name: 'slug', label: 'Subdomain (huruf kecil, angka, tanda hubung)', required: true },
-      { name: 'owner_name', label: 'Nama owner', required: true },
-      { name: 'owner_email', label: 'Email owner', type: 'email', required: true },
-      { name: 'owner_phone', label: 'Nomor owner (62…)' },
-      { name: 'city', label: 'Kota' },
-      { name: 'plan_code', label: 'Kode paket', type: 'select', options: ['starter', 'reguler', 'bisnis'].map((p) => [p, PLAN(p)]) },
-    ],
-    onSubmit: async (v) => {
-      await api('/platform/api/v1/tenants', { method: 'POST', idempotent: true, body: Object.fromEntries(Object.entries(v).filter(([, value]) => value !== '')) });
-      toast('Tenant didaftarkan.');
-      reload();
-    },
-  }));
+  wireRegistration(doc, { api, toast, reload });
 }
 
 export async function wireKonsolPaket(doc, { api, form, toast }) {

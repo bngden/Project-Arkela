@@ -1715,9 +1715,9 @@ input:where([type='file']):focus {
     </main>
   </div>
 
-  <!-- OPEN RIGHT SLIDE-OVER DRAWER: "Daftarkan Tenant Baru" -->
-  <div id="onboarding-drawer-backdrop" class="fixed inset-0 z-40 bg-tinta/30 flex justify-end">
-    <aside aria-label="Daftarkan Tenant Baru" class="w-full max-w-[460px] bg-light-surface min-h-[1024px] arkela-drawer-shadow border-l border-border-subtle flex flex-col justify-between overflow-y-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- PANEL PENDAFTARAN: "Daftarkan Tenant Baru" -->
+  <div id="onboarding-drawer-backdrop" hidden class="fixed inset-0 z-40 bg-tinta/30 flex justify-end">
+    <aside aria-label="Daftarkan Tenant Baru" class="w-full max-w-[460px] bg-light-surface arkela-drawer-shadow border-l border-border-subtle flex flex-col justify-between overflow-y-auto">
       <div class="flex flex-col">
         <!-- Drawer Header -->
         <div class="px-page-pad py-4 border-b border-border-subtle flex items-center justify-between gap-gutter-md">
@@ -1731,22 +1731,22 @@ input:where([type='file']):focus {
         </div>
 
         <!-- Drawer Form Body -->
-        <form class="p-page-pad flex flex-col gap-gutter-lg" onsubmit="return false;">
+        <form class="p-page-pad flex flex-col gap-gutter-lg" id="tenant-registration">
           <!-- Nama Lembaga -->
           <label class="flex flex-col gap-gutter-xs">
             <span data-design-text-token="label-md" class="font-label text-label-md text-tinta">Nama Lembaga</span>
-            <input type="text" value="Bimbel Mentari Edu" class="w-full min-h-11 px-3.5 py-2.5 rounded-md border border-border-input bg-light-surface font-body text-body-md text-tinta focus:border-indigo-arkela focus:ring-2 focus:ring-primary-tint focus:outline-none">
+            <input type="text" name="name" required maxlength="120" class="w-full min-h-11 px-3.5 py-2.5 rounded-md border border-border-input bg-light-surface font-body text-body-md text-tinta focus:border-indigo-arkela focus:ring-2 focus:ring-primary-tint focus:outline-none">
           </label>
 
           <!-- Subdomain Slug + Live Preview -->
           <div class="flex flex-col gap-gutter-xs">
             <label for="slug-input" data-design-text-token="label-md" class="font-label text-label-md text-tinta">Subdomain Slug</label>
             <div class="flex items-stretch">
-              <input id="slug-input" type="text" value="mentariedu" class="flex-1 min-h-11 px-3.5 py-2.5 rounded-l-md border border-border-input bg-light-surface font-mono text-mono-code text-tinta focus:border-indigo-arkela focus:ring-2 focus:ring-primary-tint focus:outline-none">
+              <input id="slug-input" type="text" name="slug" required minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]" title="Gunakan 3–30 huruf kecil atau angka. Tanda hubung hanya boleh di tengah." class="flex-1 min-h-11 px-3.5 py-2.5 rounded-l-md border border-border-input bg-light-surface font-mono text-mono-code text-tinta focus:border-indigo-arkela focus:ring-2 focus:ring-primary-tint focus:outline-none">
               <span class="inline-flex items-center px-3 rounded-r-md border border-l-0 border-border-input bg-canvas-bg font-mono text-mono-code text-text-secondary">.arkela.id</span>
             </div>
             <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">
-              Pratinjau: <strong class="font-mono text-indigo-arkela">mentariedu.arkela.id</strong>
+              Pratinjau: <strong id="slug-preview" class="font-mono text-indigo-arkela">—</strong>
             </span>
           </div>
 
@@ -1754,110 +1754,68 @@ input:where([type='file']):focus {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             <label class="flex flex-col gap-gutter-xs">
               <span data-design-text-token="label-md" class="font-label text-label-md text-tinta">Zona Waktu</span>
-              <select class="w-full min-h-11 px-3 py-2.5 rounded-md border border-border-input bg-light-surface font-body text-body-sm text-tinta focus:border-indigo-arkela focus:ring-2 focus:ring-primary-tint focus:outline-none">
-                <option selected>WIB (Asia/Jakarta)</option>
-                <option>WITA (Asia/Makassar)</option>
-                <option>WIT (Asia/Jayapura)</option>
+              <select name="timezone" class="w-full min-h-11 px-3 py-2.5 rounded-md border border-border-input bg-light-surface font-body text-body-sm text-tinta focus:border-indigo-arkela focus:ring-2 focus:ring-primary-tint focus:outline-none">
+                <option value="Asia/Jakarta" selected>WIB (Asia/Jakarta)</option>
+                <option value="Asia/Makassar">WITA (Asia/Makassar)</option>
+                <option value="Asia/Jayapura">WIT (Asia/Jayapura)</option>
               </select>
             </label>
 
             <label class="flex flex-col gap-gutter-xs">
               <span data-design-text-token="label-md" class="font-label text-label-md text-tinta">Pilihan Paket</span>
-              <select class="w-full min-h-11 px-3 py-2.5 rounded-md border border-border-input bg-light-surface font-body text-body-sm text-tinta focus:border-indigo-arkela focus:ring-2 focus:ring-primary-tint focus:outline-none">
-                <option>Starter (Rp199rb/bln)</option>
-                <option selected>Reguler (Rp299rb/bln)</option>
-                <option>Bisnis (Rp749rb/bln)</option>
+              <select name="plan_code" class="w-full min-h-11 px-3 py-2.5 rounded-md border border-border-input bg-light-surface font-body text-body-sm text-tinta focus:border-indigo-arkela focus:ring-2 focus:ring-primary-tint focus:outline-none">
+                <option value="starter">Starter</option>
+                <option value="reguler">Reguler</option>
+                <option value="bisnis">Bisnis</option>
               </select>
             </label>
           </div>
 
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-tinta">Kota (opsional)</span>
+            <input name="city" maxlength="80" class="w-full min-h-11 px-3 py-2.5 rounded-md border border-border-input">
+          </label>
+
           <!-- Nama Owner -->
           <label class="flex flex-col gap-gutter-xs">
             <span data-design-text-token="label-md" class="font-label text-label-md text-tinta">Nama Owner</span>
-            <input type="text" placeholder="Contoh: Ibu Kartika Wulandari" class="w-full min-h-11 px-3.5 py-2.5 rounded-md border border-border-input bg-light-surface font-body text-body-md text-tinta placeholder:text-text-subtle focus:border-indigo-arkela focus:ring-2 focus:ring-primary-tint focus:outline-none">
+            <input type="text" name="owner_name" required maxlength="120" class="w-full min-h-11 px-3.5 py-2.5 rounded-md border border-border-input bg-light-surface font-body text-body-md text-tinta placeholder:text-text-subtle focus:border-indigo-arkela focus:ring-2 focus:ring-primary-tint focus:outline-none">
           </label>
 
           <!-- Email & WhatsApp Owner -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             <label class="flex flex-col gap-gutter-xs">
               <span data-design-text-token="label-md" class="font-label text-label-md text-tinta">Email Owner</span>
-              <input type="email" placeholder="owner@mentariedu.id" class="w-full min-h-11 px-3 py-2.5 rounded-md border border-border-input bg-light-surface font-body text-body-sm text-tinta placeholder:text-text-subtle focus:border-indigo-arkela focus:ring-2 focus:ring-primary-tint focus:outline-none">
+              <input type="email" name="owner_email" required maxlength="160" class="w-full min-h-11 px-3 py-2.5 rounded-md border border-border-input bg-light-surface font-body text-body-sm text-tinta placeholder:text-text-subtle focus:border-indigo-arkela focus:ring-2 focus:ring-primary-tint focus:outline-none">
             </label>
             <label class="flex flex-col gap-gutter-xs">
-              <span data-design-text-token="label-md" class="font-label text-label-md text-tinta">WhatsApp Owner</span>
-              <input type="tel" placeholder="+62 812-xxxx-xxxx" class="w-full min-h-11 px-3 py-2.5 rounded-md border border-border-input bg-light-surface font-mono text-mono-code text-tinta placeholder:text-text-subtle focus:border-indigo-arkela focus:ring-2 focus:ring-primary-tint focus:outline-none">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-tinta">WhatsApp Owner (opsional)</span>
+              <input type="tel" name="owner_phone" placeholder="62812..." class="w-full min-h-11 px-3 py-2.5 rounded-md border border-border-input bg-light-surface font-mono text-mono-code text-tinta placeholder:text-text-subtle focus:border-indigo-arkela focus:ring-2 focus:ring-primary-tint focus:outline-none">
             </label>
           </div>
 
-          <!-- Trial & Master Global Note -->
+          <!-- Status awal -->
           <div class="flex items-start gap-gutter-sm px-3.5 py-3 rounded-md bg-info-bg border border-border-subtle text-on-info-bg">
             <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">info</span>
             <span data-design-text-token="body-sm" class="font-body text-body-sm">
-              Status awal: <strong>Trial 14 hari</strong> • Master global disalin otomatis ke workspace lembaga baru.
+              Tenant baru dimulai dengan status <strong>Trial</strong>.
             </span>
           </div>
 
+          <p id="tenant-registration-error" role="alert" hidden style="color:#b42318"></p>
           <!-- Submit Actions -->
           <div class="flex items-center justify-end gap-gutter-sm pt-2 border-t border-border-subtle">
             <button type="button" id="cancel-drawer-btn" class="min-h-11 px-4 py-2.5 rounded-md border border-border-input bg-light-surface text-tinta hover:bg-canvas-bg font-label text-label-md">
               Batal
             </button>
             <button type="submit" class="min-h-11 px-5 py-2.5 rounded-md bg-indigo-arkela text-on-indigo-arkela hover:bg-primary-hover font-label text-label-md">
-              Buat Tenant &amp; Kirim Akses
+              Buat Tenant
             </button>
           </div>
         </form>
       </div>
-
-      <!-- Subtle Yellow Impersonation Audit Mode Bar inside Drawer Footer -->
-      <div class="px-page-pad py-3 bg-warning-bg border-t border-warning/30 text-on-warning-bg flex items-center gap-gutter-sm" style="display:none">
-        <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">policy</span>
-        <span data-design-text-token="body-sm" class="font-body text-body-sm">
-          Impersonation Audit Mode: Masuk sebagai Owner membutuhkan alasan tertulis &amp; tercatat di Platform Audit Log
-        </span>
-      </div>
     </aside>
   </div>
-
-  <script>
-    (function () {
-      var drawer = document.getElementById('onboarding-drawer-backdrop');
-      var openBtn = document.getElementById('open-drawer-btn');
-      var closeBtn = document.getElementById('close-drawer-btn');
-      var cancelBtn = document.getElementById('cancel-drawer-btn');
-
-      if (openBtn && drawer) {
-        openBtn.addEventListener('click', function () {
-          drawer.hidden = false;
-        });
-      }
-      [closeBtn, cancelBtn].forEach(function (btn) {
-        if (btn && drawer) {
-          btn.addEventListener('click', function () {
-            drawer.hidden = true;
-          });
-        }
-      });
-
-      var statusButtons = document.querySelectorAll('.status-filter-btn');
-      var rows = document.querySelectorAll('.tenant-row');
-      statusButtons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var selected = btn.getAttribute('data-status-filter');
-          statusButtons.forEach(function (b) {
-            if (b === btn) {
-              b.className = 'status-filter-btn min-h-10 px-3 py-1.5 rounded-full bg-indigo-arkela text-on-indigo-arkela font-label text-label-sm';
-            } else {
-              b.className = 'status-filter-btn min-h-10 px-3 py-1.5 rounded-full bg-canvas-bg border border-border-subtle text-text-secondary hover:text-tinta font-label text-label-sm';
-            }
-          });
-          rows.forEach(function (row) {
-            row.hidden = !(selected === 'all' || row.getAttribute('data-status') === selected);
-          });
-        });
-      });
-    })();
-  </script>
 
 
 <script src="bridge.js"></script>

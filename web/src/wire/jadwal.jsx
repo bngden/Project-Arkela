@@ -24,7 +24,56 @@ export default async function wireJadwal(doc, { api, form, toast, reload }) {
   const panel = aside.querySelector('section');
 
   setText(byText(doc, 'span', 'Minggu 50'), '7 hari lalu – 45 hari ke depan');
-  bind(byText(doc, 'button', 'Kalender'), () => toast('Tampilan kalender belum tersambung; gunakan daftar.'));
+  const calendar = doc.querySelector('#view-calendar');
+  const list = doc.querySelector('#view-list');
+  const week = new Date();
+  week.setHours(0, 0, 0, 0);
+  week.setDate(week.getDate() - (week.getDay() + 6) % 7);
+  if (calendar && list) {
+    for (const mode of ['calendar', 'list']) {
+      bind(doc.querySelector('#btn-view-' + mode), () => {
+        doc.defaultView.switchView(mode);
+        render();
+      });
+    }
+  }
+
+  function renderWeek(rows) {
+    const date = (offset) => {
+      const d = new Date(week);
+      d.setDate(d.getDate() + offset);
+      return d;
+    };
+    calendar.replaceChildren();
+    for (const [label, offset] of [['Minggu sebelumnya', -7], ['Minggu berikutnya', 7]]) {
+      const button = Object.assign(doc.createElement('button'), { type: 'button', textContent: label, className: 'p-3 border rounded-md' });
+      button.disabled = offset < 0 ? date(0) <= new Date(range.get('from')) : date(7) > new Date(range.get('to'));
+      bind(button, () => { week.setDate(week.getDate() + offset); render(); });
+      calendar.append(button);
+    }
+    let first;
+    for (let i = 0; i < 7; i++) {
+      const start = date(i);
+      const end = date(i + 1);
+      const label = start.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+      calendar.append(Object.assign(doc.createElement('h3'), { textContent: label, className: 'p-3 font-headline' }));
+      const daily = rows.filter((s) => new Date(s.starts_at) >= start && new Date(s.starts_at) < end)
+        .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+      if (!daily.length) calendar.append(doc.createTextNode('—'));
+      for (const session of daily) {
+        first ??= session;
+        const button = Object.assign(doc.createElement('button'), {
+          type: 'button', className: 'block p-3 border rounded-md',
+          textContent: [jam(session.starts_at), dir.tutor(session.tutor_id), dir.students(session.student_ids),
+            SESI[session.status]?.[0] || session.status].join(' · '),
+        });
+        bind(button, () => show(session));
+        calendar.append(button);
+      }
+    }
+    panel.style.display = first ? '' : 'none';
+    if (first) show(first);
+  }
 
   const queue = doc.querySelector('#reschedule-queue-card');
   queue.querySelectorAll('article, p').forEach((el) => el.remove());
@@ -67,6 +116,7 @@ export default async function wireJadwal(doc, { api, form, toast, reload }) {
     const [branch, tutor, status] = filters.map((f) => f.value);
     const rows = sessions.filter((s) => (!branch || s.branch_id === branch) && (!tutor || s.tutor_id === tutor) && (!status || s.status === status));
     setText(total, `Menampilkan ${rows.length} sesi`);
+    if (calendar && list && !calendar.hidden) return renderWeek(rows);
     panel.style.display = rows.length ? '' : 'none';
     if (!rows.length) return emptyRow(tbody, 6, sessions.length ? 'Tidak ada sesi yang cocok.' : 'Belum ada sesi. Sesi muncul setelah jadwal kontrak dikunci.');
     tbody.replaceChildren(...rows.map(toRow));

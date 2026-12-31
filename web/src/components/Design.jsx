@@ -6,7 +6,7 @@ import { DESIGN, targetOf } from '../screens/design.jsx';
 import { api, getSession, logout } from '../lib/api.jsx';
 import { hasRole, toast } from '../lib/ui.jsx';
 import { WIRED } from '../wire/index.jsx';
-import { bind } from '../wire/dom.jsx';
+import { bind, byText, setText } from '../wire/dom.jsx';
 
 // Sidebar setinggi layar: hanya daftar menu yang digulir, nama akun dan Logout tetap di bawah.
 const SIDEBAR_CSS = `
@@ -25,8 +25,25 @@ function pinSidebar(doc) {
   doc.head.append(Object.assign(doc.createElement('style'), { textContent: SIDEBAR_CSS }));
 }
 
+function showPlatformAccount(menu, user) {
+  // Angka pada desain statis bukan jumlah tiket dari server.
+  const tickets = byText(menu, 'a', 'Tiket Dukungan');
+  tickets?.querySelector(':scope > span.tabular-nums')?.remove();
+
+  const account = menu.closest('aside')?.querySelector(':scope > div:last-child > div:first-child');
+  if (!account) return;
+  const name = user?.roles?.includes('super_admin') && user.full_name?.trim();
+  const initials = name ? name.split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase() : 'SA';
+  const [avatar, details] = account.children;
+  setText(avatar, initials);
+  setText(details?.firstElementChild, name || 'Konsol Platform');
+  setText(details?.lastElementChild, name ? 'Super Admin' : 'Pratinjau');
+}
+
 // Ganti nama contoh di sidebar dan kepala layar dengan akun yang sedang masuk.
 function showAccount(doc, user) {
+  const menu = doc.querySelector('nav[aria-label="Menu Konsol Platform"]');
+  if (menu) return showPlatformAccount(menu, user);
   if (!user?.full_name) return;
   const initials = user.full_name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   for (const el of doc.querySelectorAll('aside *, header *')) {
@@ -64,7 +81,7 @@ export default function Design({ route, onLive }) {
     const doc = frame.current.contentDocument;
     pinSidebar(doc);
     showAccount(doc, getSession()?.user);
-    if (getSession()) showTenant(doc);
+    if (getSession() && !route.startsWith('/konsol')) showTenant(doc);
     bell.current = getSession() && /^\/(admin|keluarga|belajar)(\/|$)/.test(route) ? doc.querySelector('a[aria-label^="Notifikasi"], button[aria-label^="Notifikasi"]') : null;
     if (bell.current) {
       const current = bell.current;
@@ -82,7 +99,10 @@ export default function Design({ route, onLive }) {
       }
       const today = [...doc.querySelectorAll('header span')].find((el) => /^\s*\w{3}, \d+ \w{3} \d{4}\s*$/.test(el.textContent));
       if (today) today.textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
-      await wired.run(doc, { api, navigate, form: setForm, toast, reload: () => setVersion((v) => v + 1) });
+      await wired.run(doc, { api, navigate, form: setForm, toast, reload: () => {
+        setStatus('');
+        setVersion((v) => v + 1);
+      } });
       setStatus('ready');
     } catch (err) {
       setStatus(err.message);
@@ -110,6 +130,17 @@ export default function Design({ route, onLive }) {
 
   // Data contoh desain disembunyikan sampai data server terpasang.
   const hidden = wired && status !== 'ready';
+  if (import.meta.env.PROD && route.startsWith('/konsol') && route !== '/konsol/error' && !wired) {
+    const admin = hasRole('super_admin');
+    return (
+      <main style={{ padding: '4rem 1rem', textAlign: 'center' }}>
+        <p>{admin ? 'Fitur konsol ini belum tersedia.' : 'Masuk sebagai Super Admin untuk membuka konsol.'}</p>
+        <button className="link" onClick={() => navigate(admin ? '/konsol' : '/konsol/masuk')}>
+          {admin ? 'Kembali ke dasbor' : 'Masuk'}
+        </button>
+      </main>
+    );
+  }
   return (
     <>
       <iframe ref={frame} key={`${route}:${version}`} className="design" style={{ opacity: hidden ? 0 : 1 }} title="Layar Arkela" src={`/desain/${DESIGN[route]}.html`} onLoad={onLoad} />

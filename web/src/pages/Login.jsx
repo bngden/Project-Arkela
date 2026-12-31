@@ -22,6 +22,7 @@ export default function Login() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const familyDemo = import.meta.env.DEV && TENANT_SLUG === 'demo' && tab === 'family';
 
   if (canUseBackOffice(getSession()?.user)) return <Navigate to="/" replace />;
 
@@ -32,13 +33,13 @@ export default function Login() {
     setBusy(true);
     setError('');
     try {
-      const session = await login({ ...form, device_label: 'Web Back-Office' });
-      if (!canUseBackOffice(session.user)) {
-        setError('Akun ini bukan Owner atau Admin lembaga.');
+      const session = await login({ ...form, device_label: familyDemo ? 'Web Keluarga' : 'Web Back-Office' });
+      if (familyDemo ? !session.user.roles.includes('parent') : !canUseBackOffice(session.user)) {
+        setError(familyDemo ? 'Gunakan akun orang tua.' : 'Akun ini bukan Owner atau Admin lembaga.');
         return;
       }
       saveSession(session, remember);
-      navigate('/', { replace: true });
+      navigate(familyDemo ? '/keluarga/tagihan' : '/', { replace: true });
     } catch (err) {
       setError(err.code === 'INVALID_CREDENTIALS' ? 'Email atau kata sandi salah.' : err.message);
     } finally {
@@ -85,20 +86,26 @@ export default function Login() {
           <p className="sub">Pilih peran Anda untuk melanjutkan ke akun lembaga.</p>
           <div className="tabs" role="tablist">
             {TABS.map(([key, label]) => (
-              <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>
+              <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => {
+                setTab(key);
+                setForm({ email: '', password: '' });
+                setError('');
+                setShow(false);
+              }}>
                 {label}
               </button>
             ))}
           </div>
 
           {tab === 'tutor' && <OtpForm />}
-          {tab === 'family' && (
+          {tab === 'family' && !familyDemo && (
             <p className="notice">
               Orang tua masuk lewat tautan ajaib yang dikirim admin ke WhatsApp. <Link to="/keluarga/masuk">Buka portal keluarga</Link> atau{' '}
               <Link to="/belajar/masuk">akun siswa</Link>.
             </p>
           )}
-          {tab === 'staff' && (
+          {familyDemo && <p className="notice">Demo lokal · Masuk dengan akun orang tua untuk melihat tagihan dan kuitansi.</p>}
+          {(tab === 'staff' || familyDemo) && (
             <form onSubmit={submit}>
               <label htmlFor="email">Alamat Email</label>
               <div className="field">
@@ -120,7 +127,7 @@ export default function Login() {
                 Ingat perangkat ini
               </label>
               {error && <p className="error" role="alert">{error}</p>}
-              <button className="btn primary" disabled={busy}>{busy ? 'Memproses…' : 'Masuk ke Dashboard'}</button>
+              <button className="btn primary" disabled={busy}>{busy ? 'Memproses…' : familyDemo ? 'Lihat Tagihan Keluarga' : 'Masuk ke Dashboard'}</button>
             </form>
           )}
         </div>
