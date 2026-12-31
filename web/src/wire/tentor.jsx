@@ -333,6 +333,7 @@ export async function bantuan(doc, { api, toast, reload }) {
   const subject = doc.querySelector('#ticket-subject');
   const desc = doc.querySelector('#ticket-desc');
   [subject, desc].forEach((el) => el.setAttribute('data-wired', ''));
+  bind(byText(doc, 'a, button', '+ Buat Tiket'), () => subject.focus());
   bind(byText(doc, 'button', 'Kirim Tiket'), async () => {
     if (subject.value.trim().length < 3) return toast('Isi subjek minimal 3 huruf.');
     try {

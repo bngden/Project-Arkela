@@ -52,6 +52,8 @@ function showAccount(doc, user) {
     if (/^(Dina Wulandari|Budi Hartono|Rina Nirmala)$/.test(text)) el.textContent = user.full_name;
     else if (/^(DW|BH|RN)$/.test(text)) el.textContent = initials;
     else if (text === 'Admin / Manajer' && user.roles.includes('owner')) el.textContent = 'Owner';
+    // Akun Saya dan Jurnal memakai desain Owner untuk kedua peran.
+    else if (text === 'Owner' && user.roles.includes('admin') && !user.roles.includes('owner') && el.closest('aside')) el.textContent = 'Admin';
   }
 }
 
