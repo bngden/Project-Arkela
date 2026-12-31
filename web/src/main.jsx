@@ -6,6 +6,7 @@ import Design from './components/Design.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Leads from './pages/Leads.jsx';
 import Login from './pages/Login.jsx';
+import Profil from './pages/Profil.jsx';
 import { Index, MagicLink, PlatformLogin, PortalLogin } from './pages/Public.jsx';
 import { canUseBackOffice, getSession } from './lib/api.jsx';
 import { hasRole, Toast } from './lib/ui.jsx';
@@ -66,6 +67,7 @@ const groups = [
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <Routes>
+      <Route path="/profil" element={<Profil />} />
       <Route path="/masuk" element={<Login />} />
       <Route path="/masuk/tautan" element={<MagicLink />} />
       {/* Alamat yang dikirim server lewat WhatsApp. */}
